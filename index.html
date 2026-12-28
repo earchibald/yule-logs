@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brick fireplace yule log</title>
+<meta name="claude:search" content="A digital yule log for a TV or screen: a fireplace built from toy-brick pieces, with burning logs, flames, embers and smoke animated like stop motion. It is generated live and never loops. Press start for a soft crackle that matches each spark, and choose full screen in the controls. Also known as a fireplace video, fireplace screensaver or ambient fire.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120805">
+<style>
+:root{color-scheme:dark;--ink:#ffeedd;--glow:#ff8a1f;--wood:#2a1208;--edge:#5a2a12}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#120805;color:var(--ink);overflow:hidden;font:500 18px/1.45 ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Nunito,"Trebuchet MS",system-ui,sans-serif}
+#fire{position:fixed;top:0;left:0;width:100%;height:100%;display:block;object-fit:cover;opacity:0;outline:0;transition:opacity .9s}
+#fire.on{opacity:1}
+.quiet,.quiet *{cursor:none!important}
+#build{position:fixed;left:50%;top:50%;width:320px;max-width:60vw;transform:translate(-50%,-50%);text-align:center;text-shadow:0 1px 6px #000}
+#build i{display:block;height:16px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,var(--glow) calc(var(--p,0)*100%),#3a1a0c 0);box-shadow:inset 0 0 0 2px #0006}
+#card{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:20px 24px;border-radius:10px;background:#1c0b05e8;box-shadow:0 0 0 2px var(--edge),0 14px 50px #000a;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s .4s,visibility 0s .4s}
+#card.on{opacity:1;visibility:visible}
+h1{margin:0 0 14px;font-size:34px;line-height:1.05;font-weight:800}
+#card p{margin:14px 0 0;font-size:16px;color:#e5c4a8;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end}
+button,select{font:inherit;color:var(--ink);min-height:48px;padding:8px 20px;border:0;border-radius:6px;background:var(--edge);box-shadow:inset 0 2px 0 #ffffff24,inset 0 -3px 0 #0005;cursor:pointer}
+button:hover,select:hover{filter:brightness(1.2)}
+#loud{background:var(--glow);color:#240c00;font-weight:800}
+:focus-visible{outline:4px solid #ffd45c;outline-offset:3px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:40px 16px 18px;background:linear-gradient(transparent,#120603f2 45%);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+#bar.on{opacity:1;visibility:visible}
+#bar label{display:grid;gap:4px;font-size:15px;color:#e5c4a8;text-align:left}
+#bar select{padding:8px 12px}
+input[type=range]{width:170px;height:48px;margin:0;accent-color:var(--glow)}
+#sleep{margin:12px 0 0;text-align:center;font-size:15px;color:#e5c4a8}
+#note{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 16px;border-radius:8px;background:#1c0b05f0;box-shadow:0 0 0 2px var(--edge);font-size:16px;z-index:2}
+#about{margin:10px 0 0;text-align:center;font-size:14px;color:#c9a78b;overflow-wrap:anywhere}
+#sorry{position:fixed;top:0;left:0;right:0;bottom:0;display:grid;place-content:center;padding:24px;text-align:center}
+#sorry p{max-width:34em;margin:8px auto}
+@media(max-width:700px){#bar{max-height:70vh;overflow:auto}input[type=range]{width:140px}}
+</style>
+</head>
+<body>
+<canvas id="fire" tabindex="-1" role="img" aria-label="A fire burning in a fireplace built from toy bricks"></canvas>
+<div id="build" role="status">Laying the bricks<i></i></div>
+<main id="card">
+  <h1>Brick fireplace</h1>
+  <div class="row"><button id="loud">Light it with sound</button><button id="soft">Light it silently</button></div>
+  <p>For full screen, press the button in the controls or the F key. Move the pointer, tap or press any key to bring the controls back. The H key keeps them hidden until you press H again.</p>
+</main>
+<div id="bar" hidden>
+  <div class="row">
+    <button id="mute">Turn sound off</button>
+    <label for="vol">Volume<input id="vol" type="range" min="0" max="100"></label>
+    <label for="delay"><span>Sound timing: <span id="delayv">even</span></span><input id="delay" type="range" min="-200" max="200" step="10"></label>
+    <label for="look">Fireplace<select id="look"><option value="surprise">Surprise me</option></select></label>
+    <button id="fresh">Build a new one</button>
+    <label for="quality">Picture<select id="quality"><option value="auto">Automatic</option><option value="high">Best</option><option value="medium">Medium</option><option value="light">Lighter, for TVs</option></select></label>
+    <button id="fullb">Full screen</button>
+  </div>
+  <p id="sleep" hidden>This browser can't hold the screen awake. Turn off sleep on this device to leave the fire running.</p>
+  <p id="about"></p>
+</div>
+<p id="note" role="status" hidden></p>
+<div id="sorry" hidden><h1>The fire can't be drawn here</h1><p>The drawing failed in this browser. Try a current Chrome, Edge, Safari or Firefox, or plug a computer into the TV.</p><p id="why"></p></div>
+<script>
+/* ==== shared/bricks.js ==== */
+/* bricks.js: the only shapes this project is allowed to draw.
+   Units are LDU (LDraw units): 20 = one stud pitch (8 mm), 8 = one plate, 24 = one brick.
+   A part is a list of primitives in its own space, x right, y up, z forward, origin at the
+   centre of its footprint on its underside. Nothing outside this table may be drawn, and no
+   part is ever scaled: scale numbers below ARE the real part's dimensions. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  // Primitive meshes. box/cyl/cone are unit shapes sized by a part's real dimensions;
+  // cheese, the flames and the leaf are modelled straight in LDU.
+  const BOX = 0, CYL = 1, CONE = 2, CHEESE = 3, FLAME = 4, FLAMELET = 5, LEAF = 6, BOLT = 7, BOLTL = 8, KINDS = 9;
+  const STUD_R = 6, STUD_H = 4;
+  const box = (w, h, d, studs) => {              // w,d in studs, h in plates
+    const p = [[BOX, 0, h * 4, 0, w * 10, h * 4, d * 10]];
+    if (studs) for (let i = 0; i < w; i++) for (let k = 0; k < d; k++)
+      p.push([CYL, (i - (w - 1) / 2) * 20, h * 8 + STUD_H / 2, (k - (d - 1) / 2) * 20, STUD_R, STUD_H / 2, STUD_R]);
+    return p;
+  };
+  const stud = (x, y, z) => [CYL, x, y + STUD_H / 2, z, STUD_R, STUD_H / 2, STUD_R];
+  const ring4 = y => {                             // the 12 studs outside the 2x2 centre of a 4x4 round, plus 4 inside
+    const s = [];
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++)
+      if (!((i === 0 || i === 3) && (k === 0 || k === 3))) s.push(stud(i * 20 - 30, y, k * 20 - 30));
+    return s;
+  };
+  const P = {
+    // id: [name, dimensions in studs (plates high), primitives]
+    '3005': ['Brick 1 x 1', [1, 3, 1], box(1, 3, 1, 1)],
+    '3065': ['Brick 1 x 2 without bottom tube', [2, 3, 1], box(2, 3, 1, 1)],
+    '3004': ['Brick 1 x 2', [2, 3, 1], box(2, 3, 1, 1)],
+    '3622': ['Brick 1 x 3', [3, 3, 1], box(3, 3, 1, 1)],
+    '3010': ['Brick 1 x 4', [4, 3, 1], box(4, 3, 1, 1)],
+    '3008': ['Brick 1 x 8', [8, 3, 1], box(8, 3, 1, 1)],
+    '22886': ['Brick 1 x 2 x 3', [2, 9, 1], box(2, 9, 1, 1)],
+    '14716': ['Brick 1 x 1 x 3', [1, 9, 1], box(1, 9, 1, 1)],
+    '3024': ['Plate 1 x 1', [1, 1, 1], box(1, 1, 1, 1)],
+    '3023': ['Plate 1 x 2', [2, 1, 1], box(2, 1, 1, 1)],
+    '15573': ['Plate 1 x 2 with 1 centre stud (jumper)', [2, 1, 1], [...box(2, 1, 1, 0), stud(0, 8, 0)]],
+    '3623': ['Plate 1 x 3', [3, 1, 1], box(3, 1, 1, 1)],
+    '3710': ['Plate 1 x 4', [4, 1, 1], box(4, 1, 1, 1)],
+    '3460': ['Plate 1 x 8', [8, 1, 1], box(8, 1, 1, 1)],
+    '3020': ['Plate 2 x 4', [4, 1, 2], box(4, 1, 2, 1)],
+    '3034': ['Plate 2 x 8', [8, 1, 2], box(8, 1, 2, 1)],
+    '3070': ['Tile 1 x 1', [1, 1, 1], box(1, 1, 1, 0)],
+    '3069': ['Tile 1 x 2', [2, 1, 1], box(2, 1, 1, 0)],
+    '2431': ['Tile 1 x 4', [4, 1, 1], box(4, 1, 1, 0)],
+    '3068': ['Tile 2 x 2', [2, 1, 2], box(2, 1, 2, 0)],
+    '87079': ['Tile 2 x 4', [4, 1, 2], box(4, 1, 2, 0)],
+    '4162': ['Tile 1 x 8', [8, 1, 1], box(8, 1, 1, 0)],
+    '6141': ['Plate, round 1 x 1', [1, 1, 1], [[CYL, 0, 1.5, 0, 8, 1.5, 8], [CYL, 0, 5.5, 0, 10, 2.5, 10], stud(0, 8, 0)]],
+    '85861': ['Plate, round 1 x 1 with open stud', [1, 1, 1], [[CYL, 0, 1.5, 0, 8, 1.5, 8], [CYL, 0, 5.5, 0, 10, 2.5, 10], stud(0, 8, 0)]],
+    '98138': ['Tile, round 1 x 1', [1, 1, 1], [[CYL, 0, 4, 0, 10, 4, 10]]],
+    '3062': ['Brick, round 1 x 1', [1, 3, 1], [[CYL, 0, 2, 0, 8, 2, 8], [CYL, 0, 14, 0, 10, 10, 10], stud(0, 24, 0)]],
+    '4032': ['Plate, round 2 x 2', [2, 1, 2], [[CYL, 0, 4, 0, 20, 4, 20], stud(-10, 8, -10), stud(10, 8, -10), stud(-10, 8, 10), stud(10, 8, 10)]],
+    '14769': ['Tile, round 2 x 2', [2, 1, 2], [[CYL, 0, 4, 0, 20, 4, 20]]],
+    '3941': ['Brick, round 2 x 2', [2, 3, 2], [[CYL, 0, 12, 0, 20, 12, 20], stud(-10, 24, -10), stud(10, 24, -10), stud(-10, 24, 10), stud(10, 24, 10)]],
+    '87081': ['Brick, round 4 x 4', [4, 3, 4], [[CYL, 0, 12, 0, 40, 12, 40], ...ring4(24)]],
+    '60474': ['Plate, round 4 x 4', [4, 1, 4], [[CYL, 0, 4, 0, 40, 4, 40], ...ring4(8)]],
+    '4589': ['Cone 1 x 1', [1, 3, 1], [[CONE, 0, 12, 0, 10, 12, 10], stud(0, 24, 0)]],
+    '54200': ['Slope 1 x 1 x 2/3 (cheese)', [1, 2, 1], [[CHEESE, 0, 0, 0, 1, 1, 1]]],
+    '6126': ['Flame with 2 base pins', [1, 9.5, .6], [[FLAME, 0, 0, 0, 1, 1, 1]]],
+    '37775': ['Small flame with pin', [.6, 4, .3], [[FLAMELET, 0, 0, 0, 1, 1, 1]]],
+    // both branching flames have a plain bar at each end; the lower bar slides down into a hollow stud, so it can be turned to any angle
+    '35032c': ['Power burst bolt, small, with bar ends', [1.2, 8, .3], [[BOLT, 0, 0, 0, 1, 1, 1]]],
+    '35032b': ['Power burst bolt, large, with bar ends', [1.9, 10, .3], [[BOLTL, 0, 0, 0, 1, 1, 1]]],
+    '32607': ['Plate, round 1 x 1 with 3 leaves', [2, 1, 2], [[LEAF, 0, 0, 0, 1, 1, 1], stud(0, 8, 0)]],
+  };
+
+  // Plastic colours. Third value: 1 = transparent.
+  const C = {
+    'Black': [0, [.014, .013, .014]], 'Dark Bluish Gray': [0, [.075, .077, .080]], 'Light Bluish Gray': [0, [.33, .35, .37]],
+    'Reddish Brown': [0, [.150, .050, .022]], 'Dark Brown': [0, [.055, .026, .014]], 'Dark Red': [0, [.200, .018, .022]],
+    'Tan': [0, [.72, .55, .33]], 'Dark Tan': [0, [.32, .24, .13]], 'Medium Nougat': [0, [.42, .19, .075]], 'Dark Orange': [0, [.40, .10, .015]],
+    'Dark Green': [0, [.012, .075, .035]], 'Green': [0, [.01, .21, .055]], 'Red': [0, [.52, .012, .012]], 'White': [0, [.82, .82, .80]],
+    'Pearl Gold': [0, [.45, .26, .07]], 'Dark Blue': [0, [.010, .032, .095]], 'Sand Green': [0, [.16, .28, .21]],
+    'Trans-Yellow': [1, [1, .50, .035]], 'Trans-Light Orange': [1, [1, .27, .014]], 'Trans-Orange': [1, [1, .125, .006]],
+    'Trans-Neon Orange': [1, [1, .055, .008]], 'Trans-Red': [1, [.85, .016, .010]], 'Trans-Black': [1, [.075, .068, .062]],
+  };
+  for (const k in C) C[k] = { name: k, trans: C[k][0], rgb: C[k][1] };
+
+  // ---- meshes: arrays of [px,py,pz,nx,ny,nz]
+  const tri = (o, a, b, c, na, nb, nc) => { for (const [p, n] of [[a, na], [b, nb || na], [c, nc || na]]) o.push(...p, ...n); };
+  const quad = (o, a, b, c, d, n) => { tri(o, a, b, c, n); tri(o, a, c, d, n); };
+  const norm = v => { const l = Math.hypot(...v) || 1; return v.map(x => x / l); };
+  const sub = (a, b) => a.map((x, i) => x - b[i]);
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const flat = (o, a, b, c) => tri(o, a, b, c, norm(cross(sub(b, a), sub(c, a))));
+
+  function mBox() {
+    const o = [];
+    quad(o, [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1], [0, 0, 1]);
+    quad(o, [1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1], [0, 0, -1]);
+    quad(o, [1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1], [1, 0, 0]);
+    quad(o, [-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1], [-1, 0, 0]);
+    quad(o, [-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1], [0, 1, 0]);
+    quad(o, [-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1], [0, -1, 0]);
+    return o;
+  }
+  function mCyl(seg, top) {                          // top = radius at the top relative to the base
+    const o = [];
+    for (let i = 0; i < seg; i++) {
+      const a = i / seg * 6.283185307, b = (i + 1) / seg * 6.283185307;
+      const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+      const ny = (1 - top) * .42, na = norm([sa, ny, ca]), nb = norm([sb, ny, cb]);
+      const p0 = [sa, -1, ca], p1 = [sb, -1, cb], p2 = [sb * top, 1, cb * top], p3 = [sa * top, 1, ca * top];
+      tri(o, p0, p1, p2, na, nb, nb); tri(o, p0, p2, p3, na, nb, na);
+      tri(o, [0, 1, 0], p3, p2, [0, 1, 0]); tri(o, [0, -1, 0], p1, p0, [0, -1, 0]);
+    }
+    return o;
+  }
+  function mCheese() {                               // high side at -x, thin lip at +x
+    const o = [], h = 16, l = 3;
+    const A = [-10, 0, 10], B = [10, 0, 10], D = [10, l, 10], E = [-10, h, 10], a = [-10, 0, -10], b = [10, 0, -10], d = [10, l, -10], e = [-10, h, -10];
+    const n = norm([h - l, 20, 0]);
+    quad(o, A, B, D, E, [0, 0, 1]); quad(o, b, a, e, d, [0, 0, -1]);
+    quad(o, a, A, E, e, [-1, 0, 0]); quad(o, B, b, d, D, [1, 0, 0]);
+    quad(o, E, D, d, e, n); quad(o, a, b, B, A, [0, -1, 0]);
+    return o;
+  }
+  // A flame is a flattened, tapering, S-curved plume. rings: [y, centre x, half width, half depth]
+  function mFlame(rings) {
+    const o = [], S = 10, pt = (r, i) => { const a = i / S * 6.283185307; return [r[1] + Math.sin(a) * r[2], r[0], Math.cos(a) * r[3]]; };
+    const nr = (r, i) => { const a = i / S * 6.283185307; return norm([Math.sin(a) / (r[2] + .3), .12, Math.cos(a) / (r[3] + .3)].map((v, j) => j === 1 ? v / (r[3] + .3) : v)); };
+    for (let k = 0; k + 1 < rings.length; k++) for (let i = 0; i < S; i++) {
+      const p = rings[k], q = rings[k + 1];
+      tri(o, pt(p, i), pt(p, i + 1), pt(q, i + 1), nr(p, i), nr(p, i + 1), nr(q, i + 1));
+      tri(o, pt(p, i), pt(q, i + 1), pt(q, i), nr(p, i), nr(q, i + 1), nr(q, i));
+    }
+    return o;
+  }
+  const flameRings = [[0, 0, 3.5, 3.5], [8, 0, 4, 4], [9, 0, 6, 5], [16, -1.6, 8.4, 6.2], [25, -2.6, 9.4, 6.3], [34, -1.4, 8.6, 5.8], [43, 1.2, 7, 5], [52, 3.2, 5.4, 4.2], [61, 3.4, 3.8, 3.2], [69, 1.8, 2.2, 2.2], [76, -.6, .3, .3]];
+  const flameletRings = [[0, 0, 1.8, 1.8], [6, 0, 1.8, 1.8], [7, 0, 3.6, 2.4], [12, -.7, 5.6, 3], [17, -.7, 5.2, 3], [22, .4, 3.8, 2.5], [27, 1.1, 2.2, 1.8], [32, .5, .3, .3]];
+  /* The branching flame: a flat piece with five fingers. Its outline, traced from a photo of the small one: [x, y] up from the
+     stud it stands in. The large one follows the same outline at its own listed size. */
+  const TR = [235,930, 228,850, 205,790, 165,735, 150,705, 165,685, 190,690, 215,725, 245,745, 270,735, 285,700, 262,660, 225,600, 190,540, 165,450, 155,385, 165,350, 185,345, 205,365, 225,405, 250,425, 272,415, 268,350, 262,270, 275,180, 300,110, 325,62, 342,50, 362,62, 362,95, 345,170, 332,250, 335,305, 350,330, 380,335, 400,310, 412,250, 425,225, 448,220, 463,240, 458,320, 435,405, 400,480, 355,545, 343,575, 355,600, 385,605, 410,570, 430,555, 443,572, 440,600, 410,640, 370,690, 340,740, 318,800, 305,860, 298,930];
+  const bolt = (kx, ky, bar, flip) => { const o = [[-3.8 * flip, -bar], [-3.8 * flip, 2]]; for (let i = 0; i < TR.length; i += 2) o.push([(TR[i] - 266) / 14.2 * kx * flip, 4 + (930 - TR[i + 1]) / 14.2 * ky]); o.push([3.8 * flip, 2], [3.8 * flip, -bar]); return flip < 0 ? o.reverse() : o; };
+  const boltRing = bolt(1.1, 1.02, 14, 1), boltLRing = bolt(1.62, 1.29, 16, -1);
+  function mBolt(p) { // p runs clockwise seen from the front
+    const o = [], n = p.length, D = 3.2, area = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), id = p.map((_, i) => i).reverse();
+    for (let guard = 0; id.length > 2 && guard < 9999; guard++) { const m = id.length, i = guard % m, a = p[id[(i + m - 1) % m]], b = p[id[i]], c = p[id[(i + 1) % m]]; if (area(a, b, c) <= 1e-6) continue;
+      if (id.some(k => { const q = p[k]; return q !== a && q !== b && q !== c && area(a, b, q) >= 0 && area(b, c, q) >= 0 && area(c, a, q) >= 0; })) continue;
+      tri(o, [a[0], a[1], D], [b[0], b[1], D], [c[0], c[1], D], [0, 0, 1]); tri(o, [c[0], c[1], -D], [b[0], b[1], -D], [a[0], a[1], -D], [0, 0, -1]); id.splice(i, 1); }
+    for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], N = norm([-(b[1] - a[1]), b[0] - a[0], 0]); quad(o, [a[0], a[1], -D], [a[0], a[1], D], [b[0], b[1], D], [b[0], b[1], -D], N); }
+    return o;
+  }
+  function mLeaf() {                                 // round 1x1 body with three pointed leaves in plan
+    const o = [];
+    const body = mCyl(12, 1);
+    for (let i = 0; i < body.length; i += 6) o.push(body[i] * 9, body[i + 1] * 4 + 4, body[i + 2] * 9, body[i + 3], body[i + 4], body[i + 5]);
+    for (let l = 0; l < 3; l++) {
+      const a = l * 2.0943951, ca = Math.cos(a), sa = Math.sin(a), R = (u, v, y) => [u * ca - v * sa, y, u * sa + v * ca];
+      const pr = [[6, 0], [13, 6.5], [21, 5], [27, 0]];
+      for (let i = 0; i < 3; i++) {
+        const [u, v] = pr[i], [s, t] = pr[i + 1];
+        for (const m of [1, -1]) {
+          const q = [R(u, 0, 7.2), R(s, 0, 7.2), R(s, t * m, 5), R(u, v * m, 5)];
+          if (m > 0) { flat(o, q[0], q[3], q[2]); flat(o, q[0], q[2], q[1]); } else { flat(o, q[0], q[2], q[3]); flat(o, q[0], q[1], q[2]); }
+          const g = [R(s, t * m, 5), R(u, v * m, 5), R(u, v * m, 2), R(s, t * m, 2)];
+          if (m > 0) { flat(o, g[0], g[1], g[2]); flat(o, g[0], g[2], g[3]); } else { flat(o, g[0], g[2], g[1]); flat(o, g[0], g[3], g[2]); }
+        }
+      }
+    }
+    return o;
+  }
+  const meshes = seg => [mBox(), mCyl(seg, 1), mCyl(seg, .6), mCheese(), mFlame(flameRings), mFlame(flameletRings), mLeaf(), mBolt(boltRing), mBolt(boltLRing)].map(a => new Float32Array(a));
+
+  // ---- quaternions [x,y,z,w]
+  const Q = {
+    id: [0, 0, 0, 1],
+    axis: (x, y, z, a) => { const s = Math.sin(a / 2); return [x * s, y * s, z * s, Math.cos(a / 2)]; },
+    mul: (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]],
+    rot: (q, x, y, z) => {
+      const tx = 2 * (q[1] * z - q[2] * y), ty = 2 * (q[2] * x - q[0] * z), tz = 2 * (q[0] * y - q[1] * x);
+      return [x + q[3] * tx + q[1] * tz - q[2] * ty, y + q[3] * ty + q[2] * tx - q[0] * tz, z + q[3] * tz + q[0] * ty - q[1] * tx];
+    },
+  };
+
+  /* A Pile is a growable, reused list of placed parts, stored per primitive mesh as
+     16 floats: position 3, glow, size 3, flicker, quaternion 4, colour 3, material. */
+  const STRIDE = 16;
+  class Pile {
+    constructor() { this.a = []; this.n = new Int32Array(KINDS); for (let i = 0; i < KINDS; i++) this.a.push(new Float32Array(STRIDE * 64)); this.count = 0; }
+    clear() { this.n.fill(0); this.count = 0; }
+    /* hideStuds drops studs that another part covers; glow is light given off; flick 0..1 picks a flicker channel */
+    add(id, color, x, y, z, q, glow, flick, hideStuds, tint) {
+      const prims = P[id][2], c = C[color], rgb = c.rgb, k = tint || 1;
+      q = q || Q.id; this.count++;
+      for (let i = 0; i < prims.length; i++) {
+        const p = prims[i], m = p[0];
+        if (hideStuds && i > 0 && p[4] === STUD_R) continue;
+        let a = this.a[m], o = this.n[m] * STRIDE;
+        if (o + STRIDE > a.length) { const b = new Float32Array(a.length * 2); b.set(a); this.a[m] = a = b; }
+        const r = q === Q.id ? null : Q.rot(q, p[1], p[2], p[3]);
+        a[o] = x + (r ? r[0] : p[1]); a[o + 1] = y + (r ? r[1] : p[2]); a[o + 2] = z + (r ? r[2] : p[3]); a[o + 3] = glow || 0;
+        a[o + 4] = p[4]; a[o + 5] = p[5]; a[o + 6] = p[6]; a[o + 7] = flick || 0;
+        a[o + 8] = q[0]; a[o + 9] = q[1]; a[o + 10] = q[2]; a[o + 11] = q[3];
+        a[o + 12] = rgb[0] * k; a[o + 13] = rgb[1] * k; a[o + 14] = rgb[2] * k; a[o + 15] = c.trans;
+        this.n[m]++;
+      }
+    }
+  }
+  Yule.bricks = { P, C, Q, Pile, STRIDE, meshes, KINDS, outlines: { 4: flameRings, 5: flameletRings, 7: boltRing, 8: boltLRing } };
+}
+</script>
+<script>
+/* ==== shared/render.js ==== */
+/* render.js: WebGL 1 renderer for brick scenes with a fixed camera.
+   The room never moves, so its light is worked out once at start: soft shadows and falloff from
+   seven points in the fire are baked into screen-sized maps. Each frame then only blends those maps
+   by how strongly each part of the fire is burning, and draws the moving pieces on top. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { Pile, STRIDE, meshes, KINDS } = Yule.bricks;
+  const NL = 7;
+
+  const VS = `
+attribute vec3 aP,aN; attribute vec4 iP,iS,iQ,iC;
+uniform mat4 uVP;
+varying vec3 vL,vN,vH,vW; varying vec4 vQ,vC; varying vec2 vF;
+vec3 rot(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
+void main(){ vec3 l=aP*iS.xyz; vL=l; vN=aN; vH=iS.xyz; vQ=iQ; vC=iC; vF=vec2(iP.w,iS.w);
+ vW=iP.xyz+rot(iQ,l); gl_Position=uVP*vec4(vW,1.); }`;
+
+  const HEAD = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+`;
+  // Rounded edges and the hairline gap between neighbours, from the piece's own dimensions.
+  const SURF = `
+uniform float uShape;
+varying vec3 vL,vN,vH,vW; varying vec4 vQ,vC; varying vec2 vF;
+vec3 rot(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
+float gEdge; vec3 surf(){
+ vec3 n=vN; gEdge=9.;
+ if(uShape<.5){ vec3 d=vH-abs(vL)+abs(n)*50.; gEdge=min(d.x,min(d.y,d.z));
+   vec3 t=clamp(1.-d/1.5,0.,1.); n+=sign(vL)*t*t*.9; }
+ else if(uShape<1.5){ float r=length(vL.xz); vec2 o=vL.xz/max(r,.01);
+   if(abs(n.y)>.5){ gEdge=vH.x-r; float t=clamp(1.-gEdge/1.3,0.,1.); n.xz+=o*t*t*.9; }
+   else { gEdge=vH.y-abs(vL.y); float t=clamp(1.-gEdge/1.3,0.,1.); n.y+=sign(vL.y)*t*t*.9; } }
+ return normalize(rot(vQ,normalize(n))); }
+vec4 pack(float v){ v=clamp(v,0.,.99999); vec4 e=fract(v*vec4(1.,255.,65025.,16581375.)); return e-e.yzww*vec4(1./255.,1./255.,1./255.,0.); }
+`;
+  const UNPACK = `float unpack(vec4 c){return dot(c,vec4(1.,1./255.,1./65025.,1./16581375.));}`;
+  const FS = {
+    alb: SURF + `void main(){ surf(); float g=mix(.30,1.,smoothstep(.0,.75,gEdge)); gl_FragColor=vec4(sqrt(vC.rgb*g),1.); }`,
+    nrm: SURF + `void main(){ gl_FragColor=vec4(surf()*.5+.5,1.); }`,
+    dep: SURF + `uniform vec3 uEye,uFwd; uniform vec2 uRange; void main(){ gl_FragColor=pack((dot(vW-uEye,uFwd)-uRange.x)/(uRange.y-uRange.x)); }`,
+    sha: SURF + `uniform vec3 uLight; void main(){ gl_FragColor=pack(length(vW-uLight)/2600.); }`,
+    black: SURF + `void main(){ gl_FragColor=vec4(0.,0.,0.,1.); }`,
+    solid: SURF + `
+uniform vec3 uEye,uLP[7],uAmb,uFire,uEmb; uniform float uLW[7]; uniform vec4 uFl; uniform float uExp,uF;
+void main(){ vec3 n=surf(),v=normalize(uEye-vW); float line=mix(.22,1.,smoothstep(.0,.8,gEdge));
+ vec3 lit=uAmb*(.55+.45*n.y); float sp=0.;
+ for(int i=0;i<7;i++){ vec3 d=uLP[i]-vW; float r=length(d); d/=r; float a=uLW[i]/(1.+r*r/(16000.*uF));
+  float nl=max(0.,(dot(n,d)+.22)/1.22); vec3 c=i==6?uEmb:uFire; lit+=c*a*nl*nl;
+  vec3 h=normalize(d+v); sp+=a*pow(max(dot(n,h),0.),38.)*step(0.,dot(n,d)); }
+ float fl=mix(mix(uFl.x,uFl.y,clamp(vF.y*3.,0.,1.)),mix(uFl.z,uFl.w,clamp(vF.y*3.-2.,0.,1.)),clamp(vF.y*3.-1.,0.,1.));
+ vec3 c=vC.rgb*lit*line+uFire*sp*.075;
+ if(vC.a>.5){ float e=smoothstep(0.,5.,gEdge); c+=vC.rgb*vF.x*fl*mix(.45,1.1,e)*line; }
+ gl_FragColor=vec4(pow(1.-exp(-c*uExp),vec3(.4545)),1.); }`,
+    clear: SURF + `
+uniform vec3 uEye,uLP[7],uAmb,uFire,uEmb; uniform float uLW[7]; uniform vec4 uFl; uniform float uExp,uAlpha,uF;
+void main(){ vec3 n=surf(),v=normalize(uEye-vW); float nv=max(dot(n,v),0.);
+ float line=mix(.30,1.,smoothstep(.0,.9,gEdge));
+ float sp=pow(max(dot(n,normalize(vec3(-.35,.75,.62))),0.),24.);
+ float fl=mix(mix(uFl.x,uFl.y,clamp(vF.y*3.,0.,1.)),mix(uFl.z,uFl.w,clamp(vF.y*3.-2.,0.,1.)),clamp(vF.y*3.-1.,0.,1.));
+ vec3 c,base=vC.rgb; float a=uAlpha;
+ if(uShape>3.5&&uShape<5.5){ float y=clamp(vL.y/(uShape<4.5?76.:32.),0.,1.); gEdge=9.; float core=nv*nv; base*=vec3(mix(.62,1.,core),mix(.45,1.,core)*mix(2.1,.55,y),.6); }
+ if(uShape>6.5){ float y=clamp(vL.y/(uShape<7.5?67.:84.),0.,1.); gEdge=9.; base*=vec3(1.,mix(2.2,.8,y),.6); }
+ if(vF.x>.001){ float e=smoothstep(0.,6.,gEdge); float g=vF.x*fl;
+  float up=clamp(n.y,0.,1.);
+  c=base*g*mix(.42,1.,e)*(.72+.28*nv)*line*(1.+.55*up);
+  c+=vec3(1.,.55,.2)*sp*.13*g + vec3(1.,.8,.5)*pow(1.-nv,3.)*.06*g; }
+ else { vec3 lit=uAmb; for(int i=0;i<7;i++){ vec3 d=uLP[i]-vW; float r=length(d); d/=r; float w=uLW[i]/(1.+r*r/(16000.*uF));
+   lit+=(i==6?uEmb:uFire)*w*(.25+.75*max(0.,dot(n,d))); }
+  c=vC.rgb*lit*line*1.6+uFire*sp*.02; a=mix(.72,.5,nv); }
+ gl_FragColor=vec4(pow(1.-exp(-c*uExp),vec3(.4545)),a); gl_FragColor.rgb*=mix(a,1.,.35); }`,
+  };
+  const QVS = `attribute vec2 aP; varying vec2 vU; void main(){vU=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}`;
+  const RAY = UNPACK + `
+varying vec2 vU; uniform sampler2D tN,tD; uniform vec3 uEye,uFwd,uRt,uUp; uniform vec2 uTan,uRange,uJit;
+float zAt(vec2 u){ return uRange.x+unpack(texture2D(tD,u))*(uRange.y-uRange.x); }
+vec3 wAt(vec2 u){ vec2 s=(u*2.-1.-uJit)*uTan; return uEye+(uFwd+uRt*s.x+uUp*s.y)*zAt(u); }
+vec3 nAt(vec2 u){ return normalize(texture2D(tN,u).xyz*2.-1.); }
+`;
+  const QFS = {
+    occl: RAY + `uniform vec3 uL; uniform vec3 uAx,uAy,uAz; uniform sampler2D tS; uniform float uK;
+void main(){ vec3 p=wAt(vU),n=nAt(vU),d=p-uL; vec3 q=vec3(dot(d,uAx),dot(d,uAy),dot(d,uAz));
+ if(q.z<=0.||abs(q.x)>q.z||abs(q.y)>q.z) discard;
+ float r=length(d); float nl=dot(n,-d/r); d=p+n*(1.3+2.2*(1.-max(nl,0.)))-uL; q=vec3(dot(d,uAx),dot(d,uAy),dot(d,uAz)); r=length(d);
+ vec2 u=q.xy/q.z*.5+.5; float s=0.; const float t=.7/512.;
+ s+=step(r-.8,unpack(texture2D(tS,u+vec2(-t,-t)))*2600.); s+=step(r-.8,unpack(texture2D(tS,u+vec2(t,-t)))*2600.);
+ s+=step(r-.8,unpack(texture2D(tS,u+vec2(-t,t)))*2600.); s+=step(r-.8,unpack(texture2D(tS,u+vec2(t,t)))*2600.);
+ gl_FragColor=vec4(s*.25*uK); }`,
+    ao: RAY + `uniform float uSeed; uniform vec2 uPx;
+void main(){ vec3 p=wAt(vU),n=nAt(vU); float o=0.,z=zAt(vU);
+ float a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233))+uSeed*3.7)*43758.5453)*6.2832;
+ for(int i=0;i<18;i++){ float f=(float(i)+.5)/18.; a+=2.39996; float R=4.+90.*f*f;
+  vec2 u=vU+vec2(cos(a),sin(a))*R*uPx/z; vec3 d=wAt(u)-p; float l=length(d)+.01;
+  o+=max(0.,dot(n,d)/l-.06)*smoothstep(110.,20.,l); }
+ gl_FragColor=vec4(clamp(1.-o/18.*2.1,0.,1.)); }`,
+    lightA: RAY + `uniform sampler2D tV; uniform vec3 uLP[7]; uniform float uF;
+float e(vec3 p,vec3 n,vec3 l){ vec3 d=l-p; float r=length(d); return max(0.,(dot(n,d/r)+.06)/1.06)/(1.+r*r/(16000.*uF)); }
+void main(){ vec3 p=wAt(vU),n=nAt(vU); vec4 v=texture2D(tV,vU);
+ gl_FragColor=sqrt(vec4(e(p,n,uLP[0]),e(p,n,uLP[1]),e(p,n,uLP[2]),e(p,n,uLP[3]))*v); }`,
+    // rgb: last three lights. a: light bounced off the glowing hearth and firebox.
+    lightB: RAY + `uniform sampler2D tV; uniform vec3 uLP[7]; uniform vec4 uBox; uniform float uF;
+float e(vec3 p,vec3 n,vec3 l){ vec3 d=l-p; float r=length(d); return max(0.,(dot(n,d/r)+.06)/1.06)/(1.+r*r/(16000.*uF)); }
+void main(){ vec3 p=wAt(vU),n=nAt(vU); vec4 v=texture2D(tV,vU); float b=0.;
+ for(int i=0;i<8;i++) for(int k=0;k<3;k++){ vec3 q=vec3((float(i)-3.5)/4.*uBox.x,uBox.w,uBox.y+(float(k)+.5)/3.*(uBox.z-uBox.y));
+  vec3 d=q-p; float r=length(d); d/=r; b+=max(0.,dot(n,d))*max(0.,-d.y+.12)/(1.+r*r/(9000.*uF)); }
+ float in_=step(abs(p.x),uBox.x+1.)*step(p.z,1.); b=b/24.*1.9+in_*.075;
+ gl_FragColor=sqrt(vec4(vec3(e(p,n,uLP[4]),e(p,n,uLP[5]),e(p,n,uLP[6]))*v.rgb,b*v.a)); }`,
+    spec: RAY + `uniform sampler2D tV,tW; uniform vec3 uLP[7]; uniform float uF;
+float s(vec3 p,vec3 n,vec3 v,vec3 l){ vec3 d=l-p; float r=length(d); vec3 h=normalize(d/r+v); return pow(max(dot(n,h),0.),42.)/(1.+r*r/(30000.*uF)); }
+void main(){ vec3 p=wAt(vU),n=nAt(vU),w=normalize(uEye-p); vec4 a=texture2D(tV,vU),b=texture2D(tW,vU);
+ gl_FragColor=sqrt(vec4(s(p,n,w,uLP[0])*a.x+s(p,n,w,uLP[3])*a.w,s(p,n,w,uLP[1])*a.y+s(p,n,w,uLP[4])*b.x,s(p,n,w,uLP[2])*a.z+s(p,n,w,uLP[5])*b.y,s(p,n,w,uLP[6])*b.z)*.5); }`,
+    albedo: `varying vec2 vU; uniform sampler2D tA,tV; void main(){ gl_FragColor=vec4(texture2D(tA,vU).rgb,texture2D(tV,vU).a); }`,
+    room: `varying vec2 vU; uniform sampler2D tA,tLA,tLB,tSp; uniform vec4 uWA,uWB,uWS; uniform vec3 uAmb,uFire,uEmb; uniform float uExp,uSeed;
+void main(){ vec4 a=texture2D(tA,vU),A=texture2D(tLA,vU),B=texture2D(tLB,vU),S=texture2D(tSp,vU); a.rgb*=a.rgb; A*=A; B*=B; S*=S;
+ float f=dot(A,uWA)+dot(B.xy,uWB.xy);
+ vec3 c=a.rgb*(uFire*(f+B.a*uWB.w)+uEmb*B.z*uWB.z+uAmb*a.a*a.a)+uFire*dot(S.xyz,uWS.xyz)*.055+uEmb*S.w*uWS.w*.1;
+ c=pow(1.-exp(-c*uExp),vec3(.4545));
+ c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
+ gl_FragColor=vec4(c,1.); }`,
+    blur: `varying vec2 vU; uniform sampler2D tA; uniform vec2 uD; void main(){ vec3 c=texture2D(tA,vU).rgb*.227;
+ c+=(texture2D(tA,vU+uD*1.385).rgb+texture2D(tA,vU-uD*1.385).rgb)*.316; c+=(texture2D(tA,vU+uD*3.231).rgb+texture2D(tA,vU-uD*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`,
+    glow: `varying vec2 vU; uniform sampler2D tA; uniform float uK; void main(){ vec3 c=texture2D(tA,vU).rgb; gl_FragColor=vec4(c*c*uK,1.); }`,
+  };
+
+  const v3 = {
+    sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    norm: a => { const l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; },
+  };
+  // column-major view-projection from an eye and three axes (rt, up, fwd)
+  function viewProj(e, r, u, f, tx, ty, n, far, jx, jy) {
+    const A = (far + n) / (far - n), B = -2 * far * n / (far - n), m = new Float32Array(16);
+    for (let i = 0; i < 3; i++) { m[i * 4] = r[i] / tx + f[i] * jx; m[i * 4 + 1] = u[i] / ty + f[i] * jy; m[i * 4 + 2] = f[i] * A; m[i * 4 + 3] = f[i]; }
+    const er = v3.dot(e, r), eu = v3.dot(e, u), ef = v3.dot(e, f);
+    m[12] = -er / tx - ef * jx; m[13] = -eu / ty - ef * jy; m[14] = -ef * A + B; m[15] = -ef; return m;
+  }
+
+  class Renderer {
+    constructor(canvas, opt) {
+      this.canvas = canvas; this.opt = opt = Object.assign({ seg: 16, aa: 4, soft: 5, bloom: true, msaa: true, shadow: 512 }, opt); this.kind = '3D';
+      const gl = this.gl = opt.gl || canvas.getContext('webgl', { antialias: opt.msaa, alpha: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep });
+      if (!gl) throw new Error('This browser has no WebGL');
+      this.inst = gl.getExtension('ANGLE_instanced_arrays');
+      if (!this.inst) throw new Error('This browser cannot draw many copies of a shape at once');
+      this.prog = {}; this.mesh = meshes(opt.seg).map(a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return { b, n: a.length / 6 }; });
+      this.quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      this.px = new Uint8Array(4); this.piles = new Map(); this.targets = {}; this.ready = false;
+    }
+    program(name) {
+      if (this.prog[name]) return this.prog[name];
+      const gl = this.gl, q = !!QFS[name], p = gl.createProgram();
+      for (const [t, s] of [[gl.VERTEX_SHADER, q ? QVS : VS], [gl.FRAGMENT_SHADER, HEAD + (q ? QFS : FS)[name]]]) {
+        const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getShaderInfoLog(sh));
+        gl.attachShader(p, sh);
+      }
+      ['aP', 'aN', 'iP', 'iS', 'iQ', 'iC'].forEach((a, i) => gl.bindAttribLocation(p, i, a));
+      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0;
+      for (let i = 0; i < n; i++) { const x = gl.getActiveUniform(p, i), k = x.name.replace('[0]', ''); u[k] = { l: gl.getUniformLocation(p, x.name), t: x.type }; }
+      return this.prog[name] = { p, u };
+    }
+    use(name, set) {
+      const gl = this.gl, P = this.program(name); gl.useProgram(P.p); let unit = 0;
+      for (const k in set) {
+        const u = P.u[k]; if (!u) continue; const v = set[k];
+        if (u.t === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(u.l, unit++); }
+        else if (u.t === gl.FLOAT) typeof v === 'number' ? gl.uniform1f(u.l, v) : gl.uniform1fv(u.l, v);
+        else if (u.t === gl.FLOAT_VEC2) gl.uniform2fv(u.l, v);
+        else if (u.t === gl.FLOAT_VEC3) gl.uniform3fv(u.l, v);
+        else if (u.t === gl.FLOAT_VEC4) gl.uniform4fv(u.l, v);
+        else gl.uniformMatrix4fv(u.l, false, v);
+      }
+      return P;
+    }
+    target(w, h, depth, linear) {
+      const gl = this.gl, t = { w, h, tex: gl.createTexture(), fb: gl.createFramebuffer() };
+      gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      const f = linear ? gl.LINEAR : gl.NEAREST;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+      if (depth) { t.rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, t.rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, t.rb); }
+      const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER); if (st !== gl.FRAMEBUFFER_COMPLETE && !gl.isContextLost()) throw new Error('The graphics chip refused a ' + w + ' by ' + h + ' picture (code ' + st + ')');
+      return t;
+    }
+    free(t) { if (!t) return; const gl = this.gl; gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); if (t.rb) gl.deleteRenderbuffer(t.rb); }
+    bind(t, clear) {
+      const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null); gl.viewport(0, 0, t ? t.w : this.W, t ? t.h : this.H);
+      if (clear) { gl.clearColor(...clear); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
+    }
+    fill(name, set) { const gl = this.gl; this.use(name, set); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+      for (let i = 1; i < 6; i++) { this.inst.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    /* send a pile's placed pieces to the graphics chip; call again after it changes */
+    upload(pile) {
+      const gl = this.gl; let g = this.piles.get(pile); if (!g) this.piles.set(pile, g = pile.a.map(() => ({ b: gl.createBuffer(), cap: 0, n: 0 })));
+      for (let m = 0; m < KINDS; m++) {
+        const n = pile.n[m], s = g[m]; s.n = n; if (!n) continue; gl.bindBuffer(gl.ARRAY_BUFFER, s.b);
+        if (n > s.cap) { s.cap = Math.max(32, n * 1.5 | 0); gl.bufferData(gl.ARRAY_BUFFER, s.cap * STRIDE * 4, gl.DYNAMIC_DRAW); }
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, pile.a[m].subarray(0, n * STRIDE));
+      }
+    }
+    drop(pile) { const g = this.piles.get(pile); if (g) for (const s of g) this.gl.deleteBuffer(s.b); this.piles.delete(pile); }
+    draw(name, set, pile) {
+      const gl = this.gl, g = this.piles.get(pile), P = this.use(name, set), I = this.inst; if (!g) return;
+      gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+      for (let i = 0; i < 6; i++) { gl.enableVertexAttribArray(i); I.vertexAttribDivisorANGLE(i, i < 2 ? 0 : 1); }
+      for (let m = 0; m < KINDS; m++) {
+        if (!g[m].n) continue; if (P.u.uShape) gl.uniform1f(P.u.uShape.l, m);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.mesh[m].b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+        gl.bindBuffer(gl.ARRAY_BUFFER, g[m].b); for (let i = 0; i < 4; i++) gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, STRIDE * 4, i * 16);
+        I.drawArraysInstancedANGLE(gl.TRIANGLES, 0, this.mesh[m].n, g[m].n);
+      }
+      for (let i = 2; i < 6; i++) I.vertexAttribDivisorANGLE(i, 0);
+    }
+    /* scene: { camera:{eye,look,width,height,near,far}, still:Pile, shadow:Pile, mask:Pile, lights:[{p,j}], bounce } */
+    setScene(scene, W, H) {
+      for (const p of [...this.piles.keys()]) this.drop(p);
+      this.scene = scene; this.W = W; this.H = H; const c = scene.camera;
+      const f = v3.norm(v3.sub(c.look, c.eye)), r = v3.norm(v3.cross(f, [0, 1, 0])), u = v3.cross(r, f), dist = Math.hypot(...v3.sub(c.look, c.eye));
+      const asp = W / H; let w = c.width, h = w / asp; if (h < c.height) { h = c.height; w = h * asp; }
+      this.cam = { eye: c.eye, f, r, u, tx: w / 2 / dist, ty: h / 2 / dist, near: c.near, far: c.far };
+      this.LP = new Float32Array(NL * 3); scene.lights.forEach((l, i) => this.LP.set(l.p, i * 3));
+      this.VP = this.vp(0, 0); this.ready = false; this.fine = false; this.release();
+      for (const p of [scene.still, scene.shadow, scene.mask]) this.upload(p);
+      if (this.opt.bloom) { const w = Math.max(16, W >> 2), h = Math.max(16, H >> 2); this.targets.g1 = this.target(w, h, true, true); this.targets.g2 = this.target(w, h, false, true); }
+      this.job = this.light();
+    }
+    release() { for (const k in this.targets) this.free(this.targets[k]); for (const k in this.work || {}) this.free(this.work[k]); this.targets = {}; this.work = {}; }
+    /* First a quick, rougher light so the fire moves almost at once, then the careful one, worked out between
+       pictures while the fire is already burning, and swapped in when it is finished. */
+    *light() {
+      yield* this.bake(1, 2, .999); this.ready = true; yield 1;
+      if (this.opt.aa > 1 || this.opt.soft > 2) yield* this.bake(this.opt.aa, this.opt.soft, 2);
+      this.fine = true;
+    }
+    vp(jx, jy) { const c = this.cam; return viewProj(c.eye, c.r, c.u, c.f, c.tx, c.ty, c.near, c.far, jx, jy); }
+    /* One step of the light work per call; returns progress 0..1. Runs a slice at a time so the page never freezes. */
+    bakeStep(budget) { const t = performance.now(); let r; do { r = this.job.next(); if (r.done) return 1; if (r.value === 1) return 1;
+      this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, this.px); } while (performance.now() - t < budget); return r.value; } // reading one pixel waits for the graphics chip, so weak ones are not flooded
+    *bake(AA, N, scale) {
+      const gl = this.gl, { W, H, cam, scene, opt } = this, T = this.work = {}, S = opt.shadow;
+      for (const k of ['A', 'LA', 'LB', 'Sp']) { T[k] = this.target(W, H, false, false); this.bind(T[k], [0, 0, 0, 0]); }
+      const a = this.target(W, H, true), n = this.target(W, H, true), d = this.target(W, H, true), va = this.target(W, H), vb = this.target(W, H), s = this.target(S, S, true);
+      Object.assign(T, { t1: a, t2: n, t3: d, t4: va, t5: vb, t6: s });
+      const range = [cam.near, cam.far], AX = [[[0, 0, -1], [0, 1, 0], [1, 0, 0]], [[0, 0, 1], [0, 1, 0], [-1, 0, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[1, 0, 0], [0, 0, 1], [0, -1, 0]], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 1, 0], [0, 0, -1]]];
+      // axes as [right, up, forward]; only the frusta matter, so handedness is fixed by drawing without culling below
+      let done = 0; const total = AA * (4 + NL * N);
+      const rnd = Yule.rng(scene.seed + ':light');
+      for (let j = 0; j < AA; j++) {
+        const jx = ((j + .5) / AA * 2 - 1) / W, jy = (((j * 2 + 1) % AA + .5) / AA * 2 - 1) / H, vp = this.vp(jx, jy);
+        const base = { uVP: vp, uEye: cam.eye, uFwd: cam.f, uRt: cam.r, uUp: cam.u, uTan: [cam.tx, cam.ty], uRange: range, uJit: [jx, jy], uF: scene.scale, tN: n, tD: d, uLP: this.LP };
+        gl.disable(gl.BLEND); gl.colorMask(true, true, true, true);
+        this.bind(a, [0, 0, 0, 1]); this.draw('alb', base, scene.still);
+        this.bind(n, [.5, .5, 1, 1]); this.draw('nrm', base, scene.still);
+        this.bind(d, [1, 1, 1, 1]); this.draw('dep', base, scene.still);
+        this.bind(va, [0, 0, 0, 0]); this.bind(vb, [0, 0, 0, 0]);
+        gl.colorMask(false, false, false, true); this.fill('ao', { ...base, uSeed: j + 1, uPx: [.5 / cam.tx, .5 / cam.ty] }); gl.colorMask(true, true, true, true);
+        done += 2; yield done / total * scale;
+        for (let l = 0; l < NL; l++) for (let k = 0; k < N; k++) {
+          const L = scene.lights[l], q = [0, 1, 2].map(i => L.p[i] + L.j[i] * (rnd() * 2 - 1));
+          for (const ax of AX) {
+            if (ax[2][1] > 0) continue;                       // nothing the viewer sees is lit straight upward
+            gl.disable(gl.BLEND); this.bind(s, [1, 1, 1, 1]);
+            const m = viewProj(q, ax[0], ax[1], ax[2], 1, 1, 8, 2600, 0, 0);
+            const hand = v3.dot(v3.cross(ax[0], ax[1]), ax[2]); gl.frontFace(hand > 0 ? gl.CW : gl.CCW);
+            this.draw('sha', { uVP: m, uLight: q }, scene.shadow); gl.frontFace(gl.CCW);
+            this.bind(l < 4 ? va : vb); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+            const ch = l % 4; gl.colorMask(ch === 0, ch === 1, ch === 2, ch === 3);
+            this.fill('occl', { ...base, uL: q, uAx: ax[0], uAy: ax[1], uAz: ax[2], tS: s, uK: 1 / N }); gl.colorMask(true, true, true, true);
+          }
+          done++; yield done / total * scale;
+        }
+        gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / AA); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE);
+        const ls = { ...base, uBox: scene.bounce };
+        this.bind(T.A); this.fill('albedo', { tA: a, tV: vb });
+        this.bind(T.LA); this.fill('lightA', { ...ls, tV: va });
+        this.bind(T.LB); this.fill('lightB', { ...ls, tV: vb });
+        this.bind(T.Sp); this.fill('spec', { ...ls, tV: va, tW: vb });
+        gl.disable(gl.BLEND); done += 2; yield done / total * scale;
+      }
+      for (const k of ['t1', 't2', 't3', 't4', 't5', 't6']) { this.free(T[k]); delete T[k]; }
+      for (const k in T) { this.free(this.targets[k]); this.targets[k] = T[k]; } this.work = {};
+    }
+    /* f: { solids:[Pile], clears:[{pile,alpha}], w:Float32Array(7), bounce, flick:[4], amb, fire, ember, exposure, glow } */
+    frame(f) {
+      const gl = this.gl, T = this.targets, w = f.w; if (!this.ready) return;
+      gl.colorMask(true, true, true, true); gl.depthMask(true); gl.frontFace(gl.CCW); gl.disable(gl.BLEND);
+      const u = { uVP: this.VP, uEye: this.cam.eye, uLP: this.LP, uLW: w, uAmb: f.amb, uFire: f.fire, uEmb: f.ember, uFl: f.flick, uExp: f.exposure, uF: this.scene.scale };
+      const clears = (nm) => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); for (const c of f.clears) this.draw(nm, { ...u, uAlpha: c.alpha }, c.pile); gl.disable(gl.BLEND); };
+      if (T.g1) {
+        gl.disable(gl.BLEND); this.bind(T.g1, [0, 0, 0, 1]); this.draw('black', u, this.scene.mask);
+        for (const p of f.solids) this.draw(p.glows ? 'solid' : 'black', p.glows ? { ...u, uLW: new Float32Array(7), uAmb: [0, 0, 0] } : u, p); clears('clear');
+        for (let i = 0; i < 2; i++) { const k = i ? 2.6 : 1.1; this.bind(T.g2); this.fill('blur', { tA: T.g1, uD: [k / T.g1.w, 0] }); this.bind(T.g1); this.fill('blur', { tA: T.g2, uD: [0, k / T.g1.h] }); }
+      }
+      gl.disable(gl.BLEND); this.bind(null, [0, 0, 0, 1]);
+      this.fill('room', { tA: T.A, tLA: T.LA, tLB: T.LB, tSp: T.Sp, uWA: [w[0], w[1], w[2], w[3]], uWB: [w[4], w[5], w[6], f.bounce], uWS: [(w[0] + w[3]) , (w[1] + w[4]), (w[2] + w[5]), w[6] * 2], uAmb: f.amb, uFire: f.fire, uEmb: f.ember, uExp: f.exposure });
+      gl.colorMask(false, false, false, false); this.draw('black', u, this.scene.mask); gl.colorMask(true, true, true, true);
+      for (const p of f.solids) this.draw('solid', u, p);
+      clears('clear');
+      if (T.g1 && f.glow) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.fill('glow', { tA: T.g1, uK: f.glow }); gl.disable(gl.BLEND); }
+    }
+    /* a few rows of the picture just drawn, boiled down to one number, to tell whether it changed */
+    sample() {
+      const gl = this.gl, w = Math.max(1, this.W * .4 | 0), a = new Uint8Array(w * 4); let h = 7, light = 0; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      for (const k of [.42, .5, .58, .66]) { gl.readPixels(this.W * .3 | 0, this.H * k | 0, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, a); for (let i = 0; i < a.length; i++) { h = Math.imul(h ^ a[i], 16777619); if (i % 4 < 3) light += a[i]; } } this.dark = light / w / 12 < 3; return h;
+    }
+    /* are the moving pieces really reaching the screen? Draw with and without them and compare. */
+    check(f) {
+      const gl = this.gl; for (let i = 0; i < 8 && gl.getError(); i++); this.frame(f); const e = gl.getError(), a = this.sample(); this.frame({ ...f, solids: [], clears: [] }); const b = this.sample(), dark = this.dark; this.frame(f);
+      if (gl.isContextLost()) return; if (e) throw new Error('The graphics chip reported error ' + e); if (dark) throw new Error('The graphics chip drew nothing'); if (a === b) throw new Error('The graphics chip drew the room but not the fire');
+    }
+    get about() { const x = this.gl.getExtension('WEBGL_debug_renderer_info'); return '3D, ' + this.W + ' by ' + this.H + (x ? ', ' + this.gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''); }
+    destroy() {
+      const gl = this.gl; this.release(); for (const p of [...this.piles.keys()]) this.drop(p); for (const m of this.mesh) gl.deleteBuffer(m.b); gl.deleteBuffer(this.quad);
+      for (const k in this.prog) gl.deleteProgram(this.prog[k].p); this.prog = {}; this.ready = false;
+    }
+  }
+
+  /* Seeded random numbers and value noise. The noise hashes whole 32-bit lattice numbers, so unlike a
+     table-based noise it has no short period to loop on. */
+  Yule.rng = seed => { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    let a = h, b = h ^ 0x9e3779b9, c = 0x243f6a88, d = 1; const f = () => { const t = (a + b | 0) + d | 0; d = d + 1 | 0; a = b ^ b >>> 9; b = c + (c << 3) | 0; c = c << 21 | c >>> 11; c = c + t | 0; return (t >>> 0) / 4294967296; };
+    for (let i = 0; i < 12; i++) f(); return f; };
+  const hash = (x, y, z) => { let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x9e3779b1); h = Math.imul(h ^ h >>> 15, 0x85ebca6b); h = Math.imul(h ^ h >>> 13, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  Yule.hash = hash;
+  Yule.noise = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let u = x - X, v = y - Y, w = z - Z; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); w *= w * (3 - 2 * w);
+    const l = (a, b, t) => a + (b - a) * t;
+    return l(l(l(hash(X, Y, Z), hash(X + 1, Y, Z), u), l(hash(X, Y + 1, Z), hash(X + 1, Y + 1, Z), u), v), l(l(hash(X, Y, Z + 1), hash(X + 1, Y, Z + 1), u), l(hash(X, Y + 1, Z + 1), hash(X + 1, Y + 1, Z + 1), u), v), w) * 2 - 1; };
+  Yule.Renderer = Renderer;
+}
+</script>
+<script>
+/* ==== shared/flat.js ==== */
+/* flat.js: the plain way to draw the same pieces, with an ordinary 2D canvas. Used when 3D graphics are
+   missing or misbehave. Same parts, same places, same pictures; simpler light. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { Q, STRIDE, outlines, KINDS } = Yule.bricks, N = 9, ring = Array.from({ length: N }, (_, i) => [Math.sin(i / N * 6.2832), Math.cos(i / N * 6.2832)]);
+  const hull = p => { // outline round a set of points
+    p.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = q => { const o = []; for (const c of q) { while (o.length > 1 && (o[o.length - 1][0] - o[o.length - 2][0]) * (c[1] - o[o.length - 2][1]) - (o[o.length - 1][1] - o[o.length - 2][1]) * (c[0] - o[o.length - 2][0]) <= 0) o.pop(); o.push(c); } o.pop(); return o; };
+    return half(p).concat(half(p.slice().reverse()));
+  };
+  const LEAF = [[6, 0], [13, 6.5], [21, 5], [27, 0], [21, -5], [13, -6.5]];
+  class FlatRenderer {
+    constructor(canvas, opt) { this.kind = 'simple'; this.canvas = canvas; this.opt = Object.assign({}, opt); this.c = canvas.getContext('2d', { alpha: false }); if (!this.c) throw new Error('This browser cannot draw pictures on a page'); this.ready = false; this.fine = true; }
+    setScene(scene, W, H) {
+      const c = scene.camera, sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => a.map(x => x / Math.hypot(...a)), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const f = unit(sub(c.look, c.eye)), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), d = Math.hypot(...sub(c.look, c.eye)); let w = c.width, h = w * H / W; if (h < c.height) { h = c.height; w = h * W / H; }
+      this.W = W; this.H = H; this.open = scene.open; const kx = W * d / w, ky = H * d / h, e = c.eye;
+      this.at = (x, y, z) => { x -= e[0]; y -= e[1]; z -= e[2]; const q = x * f[0] + y * f[1] + z * f[2]; return [W / 2 + (x * r[0] + y * r[1] + z * r[2]) / q * kx, H / 2 - (x * u[0] + y * u[1] + z * u[2]) / q * ky]; };
+      const back = this.back = this.canvas.ownerDocument.createElement('canvas'); back.width = W; back.height = H; const g = back.getContext('2d'); g.fillStyle = '#080506'; g.fillRect(0, 0, W, H);
+      this.lamp = (x, y, z, rgb) => { const O = scene.open, inside = z < 0 && Math.abs(x) < O.x + 25, r = Math.hypot(x, (y - O.y * .46) * .9, z + 140), k = (inside || y < 3 ? 1.5 : .16) * Math.exp(-r / (O.y * .56)); return [rgb[0] * (.10 + k), rgb[1] * (.09 + k * .5), rgb[2] * (.10 + k * .2)]; };
+      this.pieces(g, [scene.still], 1); this.glow = null; this.ready = true;
+    }
+    bakeStep() { return 1; }
+    upload() {} drop() {}
+    css(c, k, a) { const v = c.map(x => Math.pow(1 - Math.exp(-x * k * 1.9), .4545) * 255 | 0); return a < 1 ? `rgba(${v},${a})` : `rgb(${v})`; }
+    pieces(g, piles, alpha) {
+      const L = []; for (const p of piles) for (let m = 0; m < KINDS; m++) for (let i = 0; i < p.n[m]; i++) L.push([p.a[m], i * STRIDE, m]);
+      if (alpha === 1) L.sort((a, b) => a[0][a[1] + 2] + a[0][a[1] + 6] * .5 - b[0][b[1] + 2] - b[0][b[1] + 6] * .5 || a[0][a[1] + 1] - b[0][b[1] + 1]);
+      g.lineWidth = Math.max(.5, this.W / 1500); g.lineJoin = 'round'; for (const [a, o, m] of L) this.piece(g, a, o, m, alpha);
+    }
+    moving(g, piles) { // everything that moves, farthest first, so logs cover the flames behind them
+      const L = []; for (const p of piles) for (let m = 0; m < KINDS; m++) for (let i = 0; i < p.n[m]; i++) L.push([p.a[m], i * STRIDE, m]); const z = e => e[0][e[1] + 2], y = e => e[0][e[1] + 1];
+      L.sort((a, b) => z(a) - z(b) || y(a) - y(b)); for (const [a, o, m] of L) this.piece(g, a, o, m, .85);
+    }
+    poly(g, p, fill, edge) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); g.fillStyle = fill; g.fill(); if (edge) { g.strokeStyle = edge; g.stroke(); } }
+    piece(g, a, o, m, alpha) {
+      const x = a[o], y = a[o + 1], z = a[o + 2], lit = a[o + 3]; let w = a[o + 4], h = a[o + 5], d = a[o + 6]; const q = [a[o + 8], a[o + 9], a[o + 10], a[o + 11]], rgb = [a[o + 12], a[o + 13], a[o + 14]], at = this.at;
+      const c = lit > .001 ? rgb.map(v => v * lit) : this.lamp(x, y, z, rgb), A = lit > .001 ? Math.max(alpha, .85) : a[o + 15] ? .5 : 1, front = this.css(c, 1, A), top = this.css(c, 1.7, A), edge = this.css(c, .45, .8);
+      const up = Math.abs(q[0]) + Math.abs(q[2]) < .001, turn = Math.abs(q[1]), put = (X, Y, Z) => { const v = Q.rot(q, X, Y, Z); return at(x + v[0], y + v[1], z + v[2]); };
+      if (m === 0 && up && (turn < .01 || turn > .99 || Math.abs(turn - .7071) < .01)) { if (Math.abs(turn - .7071) < .01) [w, d] = [d, w];
+        if (Math.abs(x) === this.open.x + 10) { const s = x > 0 ? -w : w; this.poly(g, [at(x + s, y - h, z + d), at(x + s, y - h, z - d), at(x + s, y + h, z - d), at(x + s, y + h, z + d)], this.css(c, .8, A), edge); }
+        this.poly(g, [at(x - w, y + h, z + d), at(x + w, y + h, z + d), at(x + w, y + h, z - d), at(x - w, y + h, z - d)], top, edge); this.poly(g, [at(x - w, y - h, z + d), at(x + w, y - h, z + d), at(x + w, y + h, z + d), at(x - w, y + h, z + d)], front, edge); return; }
+      if (m === 1 && up && w <= 10) { // an upright stud or small round piece: a short band and an oval on top
+        const p = at(x, y + h, z), b = at(x, y - h, z), R = at(x + w, y + h, z)[0] - p[0], e = R * .34; g.beginPath(); g.moveTo(p[0] - R, p[1]); g.lineTo(b[0] - R, b[1]); g.ellipse(b[0], b[1], R, e, 0, Math.PI, 0, true); g.lineTo(p[0] + R, p[1]); g.fillStyle = front; g.fill(); if (w > 7) { g.strokeStyle = edge; g.stroke(); }
+        g.beginPath(); g.ellipse(p[0], p[1], R, e, 0, 0, 6.2832); g.fillStyle = top; g.fill(); return; }
+      if (m === 1 || m === 2) { const t = m === 2 ? .6 : 1, lo = ring.map(([s, k]) => put(s * w, -h, k * d)), hi = ring.map(([s, k]) => put(s * w * t, h, k * d * t)); let fill = front;
+        if (!up && w > 30 && !(lit > .001)) { const p = at(x, y + w, z), b = at(x, y - w, z), l = fill = g.createLinearGradient(0, p[1], 0, b[1]); l.addColorStop(0, this.css(c, 2.6, 1)); l.addColorStop(.35, front); l.addColorStop(1, this.css(c, .3, 1)); }
+        this.poly(g, hull(lo.concat(hi)), fill, edge); if (up) this.poly(g, hi, top, edge); else if (h < 5 && w < 30) this.poly(g, hi, top, edge); return; }
+      if (m === 3) { this.poly(g, [put(10, 3, 10), put(-10, 16, 10), put(-10, 16, -10), put(10, 3, -10)], top, edge); this.poly(g, Math.abs(q[1]) > .99 ? [put(-10, 0, -10), put(10, 0, -10), put(10, 3, -10), put(-10, 16, -10)] : [put(-10, 0, 10), put(10, 0, 10), put(10, 3, 10), put(-10, 16, 10)], front, edge); return; }
+      if (m === 4 || m === 5) { const R = outlines[m], P = R.map(r => put(r[1] - r[2], r[0], 0)).concat(R.slice().reverse().map(r => put(r[1] + r[2], r[0], 0))); let fill = front;
+        if (up && lit > .001) { const p = at(x, y, z), t = at(x, y + (m === 4 ? 76 : 32), z), l = fill = g.createLinearGradient(0, p[1], 0, t[1]); l.addColorStop(0, this.css([c[0], c[1] * 2.1, c[2]], 1, A)); l.addColorStop(1, this.css([c[0], c[1] * .5, c[2]], .85, A)); } this.poly(g, P, fill, edge); return; }
+      if (m > 6) { let fill = front; if (lit > .001) { const p = at(x, y, z), t = at(x, y + (m === 7 ? 67 : 85), z), l = fill = g.createLinearGradient(0, p[1], 0, t[1]); l.addColorStop(0, this.css([c[0], c[1] * 1.9, c[2]], 1, A)); l.addColorStop(1, this.css([c[0], c[1] * .7, c[2]], .95, A)); } this.poly(g, outlines[m].map(r => put(r[0], r[1], 0)), fill, edge); return; }
+      if (m === 6) { for (let l = 0; l < 3; l++) { const k = Math.cos(l * 2.0944), s = Math.sin(l * 2.0944); this.poly(g, LEAF.map(([u, v]) => put(u * k - v * s, 6, u * s + v * k)), front, edge); } return; }
+      this.poly(g, hull([-1, 1].flatMap(i => [-1, 1].flatMap(j => [-1, 1].map(k => put(i * w, j * h, k * d))))), front, edge);
+    }
+    frame(f) {
+      if (!this.ready) return; const g = this.c, { W, H, at } = this; g.globalCompositeOperation = 'source-over'; g.drawImage(this.back, 0, 0);
+      let s = 0; for (let i = 0; i < 6; i++) s += f.w[i]; const O = this.open, p = at(0, O.y * .58, -190), r = Math.abs(at(O.x * 1.3, O.y * .58, -190)[0] - p[0]), l = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], r), k = Math.min(.42, s * .045 * f.flick[1]); // light on the back wall
+      l.addColorStop(0, `rgba(255,140,45,${k})`); l.addColorStop(1, 'rgba(255,90,20,0)'); g.save(); const a = at(-O.x, O.y, 30), b = at(O.x, O.y, 30); g.beginPath(); g.rect(a[0], a[1], b[0] - a[0], H - a[1]); g.clip();
+      g.fillStyle = l; g.fillRect(0, 0, W, H); this.moving(g, f.solids.concat(f.clears.slice(0, -1).map(c => c.pile))); g.restore(); this.pieces(g, [f.clears[f.clears.length - 1].pile], .95);
+    }
+    sample() { const w = this.W * .4 | 0; let h = 7; for (const k of [.36, .44, .52]) { const a = this.c.getImageData(this.W * .3 | 0, this.H * k | 0, Math.max(1, w), 1).data; for (let i = 0; i < a.length; i++) h = Math.imul(h ^ a[i], 16777619); } return h; }
+    check() {}
+    get about() { return 'simple drawing, ' + this.W + ' by ' + this.H; }
+    destroy() { this.ready = false; this.back = null; }
+  }
+  Yule.FlatRenderer = FlatRenderer;
+}
+</script>
+<script>
+/* ==== shared/sound.js ==== */
+/* sound.js: fire sounds made from scratch, nothing recorded.
+   bed() follows the size of the flames; hit() plays one crackle for one visible event. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const TAU = 6.283185307;
+  // one tiny fracture: a burst of noise and a few quickly dying resonances of the wood around it
+  function crack(out, sr, at, amp, bright, r) {
+    const i0 = at * sr | 0, tn = (.0004 + r() * .0016) * sr, n = Math.min(out.length - i0, sr * .05 | 0), m = [];
+    for (let k = 0; k < 3; k++) m.push([(900 + r() * r() * 5200) * bright, (.0012 + r() * .006) * sr, .25 + r() * .5, r() * TAU]);
+    let lp = 0; for (let i = 0; i < n; i++) { const w = r() * 2 - 1; lp += (w - lp) * .55; let v = (w * .5 + lp * .7) * Math.exp(-i / tn); for (const [f, t, a, p] of m) v += Math.sin(TAU * f * i / sr + p) * a * Math.exp(-i / t); out[i0 + i] += v * amp; }
+  }
+  const body = (out, sr, at, amp, f, tau, r) => { const i0 = at * sr | 0, n = Math.min(out.length - i0, tau * 7 * sr | 0), at2 = .0012 * sr; for (let i = 0; i < n; i++) { const k = i / sr; out[i0 + i] += Math.sin(TAU * f * (k - k * k * .9)) * amp * Math.exp(-k / tau) * Math.min(1, i / at2); } };
+  /* returns mono samples whose loudest moment is right at the start (a hiss swells instead). e, 0 to 1, is how big the event is */
+  Yule.makeHit = (kind, e, sr, r) => {
+    const len = { tick: .12, pop: .32, snap: .75, settle: 1.5, shift: .9, hiss: 1.5, drop: .16, click: .09 }[kind], o = new Float32Array(len * sr | 0);
+    if (kind === 'tick') { crack(o, sr, 0, .10 + e * .22, .8 + r() * .6, r); for (let i = r() * 2 | 0; i > 0; i--) crack(o, sr, .006 + r() * .05, (.10 + e * .2) * (.2 + r() * .4), 1.1, r); }
+    else if (kind === 'pop') { crack(o, sr, 0, .3 + e * .4, .6 + r() * .3, r); body(o, sr, 0, .10 + e * .22, 260 + r() * 240, .016 + r() * .012, r); for (let i = 2 + r() * 4 | 0; i > 0; i--) crack(o, sr, .012 + r() * r() * .2, .05 + r() * .16 * e, 1, r); }
+    else if (kind === 'snap') { crack(o, sr, 0, .28 + .44 * e, .5, r); crack(o, sr, .0025, .4 * e, .8, r); body(o, sr, 0, .36 * e, 170 + r() * 110, .034, r); for (let i = 9 + r() * 9 | 0; i > 0; i--) { const t = r() * r() * .55; crack(o, sr, .018 + t, (.05 + r() * .22) * e * Math.exp(-t * 3.2), .9 + r() * .4, r); } }
+    else if (kind === 'settle') {
+      body(o, sr, 0, .55, 74, .10, r); body(o, sr, 0, .26, 143, .055, r); crack(o, sr, 0, .18, .35, r); body(o, sr, .13, .24, 88, .07, r);
+      let lp = 0; for (let i = 0; i < o.length; i++) { const k = i / sr; lp += ((r() * 2 - 1) - lp) * .06; o[i] += lp * .5 * Math.exp(-k * 4.5) * Math.min(1, k * 60); }
+      for (let i = 0; i < 26; i++) { const t = r() * r() * 1.1; crack(o, sr, .03 + t, (.04 + r() * .16) * Math.exp(-t * 1.8), .9, r); }
+    } else if (kind === 'shift') { // a log slips a little: a dull knock, a scrape, a few crumbs
+      body(o, sr, 0, .20 + .3 * e, 92 + r() * 30, .06, r); crack(o, sr, 0, .10 + .1 * e, .35, r); let lp = 0; for (let i = 0; i < o.length; i++) { const k = i / sr; lp += ((r() * 2 - 1) - lp) * .11; o[i] += lp * .34 * e * Math.exp(-k * 8) * Math.min(1, k * 90); }
+      for (let i = 0; i < 9; i++) crack(o, sr, .03 + r() * r() * .6, (.03 + r() * .12) * e, .9, r);
+    } else if (kind === 'hiss') { // steam finding its way out of damp wood
+      let lp = 0, hp = 0, w = 1; for (let i = 0; i < o.length; i++) { const k = i / sr, n = r() * 2 - 1; lp += (n - lp) * .62; hp += (lp - hp) * .22; if (i % 900 === 0) w = .6 + r() * .4; o[i] = (lp - hp) * .075 * (.5 + e) * w * Math.min(1, k / .10) * Math.exp(-k * 2.4) * Math.min(1, (o.length - i) / sr / .2); }
+    } else if (kind === 'drop') { // a small piece lands on the hearth
+      for (const [f, a, t] of [[1450, .20, .006], [2700, .13, .0036], [4300, .07, .002]]) { const g = f * (.9 + r() * .2); for (let i = 0; i < o.length; i++) o[i] += Math.sin(TAU * g * i / sr) * a * (.25 + e) * Math.exp(-i / sr / t) * Math.min(1, i / 8); }
+    } else { // two pieces pressed together: hard, small, plastic
+      for (const [f, a, t] of [[2150, .16, .0035], [3720, .12, .0024], [5900, .07, .0016], [820, .10, .005]]) { const g = f * (.94 + r() * .12); for (let i = 0; i < o.length; i++) o[i] += Math.sin(TAU * g * i / sr) * a * (.5 + e) * Math.exp(-i / sr / t) * Math.min(1, i / 8); }
+    }
+    return o;
+  };
+  class FireSound {
+    constructor(ctx, seed, light) {
+      this.ctx = ctx; const r = this.r = Yule.rng(seed + ':sound'), sr = ctx.sampleRate, G = v => { const g = ctx.createGain(); g.gain.value = v; g.gain.setValueAtTime(v, ctx.currentTime); return g; };  // said both ways: some browsers forget a plain value once a change is booked
+      this.out = G(0); this.fade = G(1); const press = ctx.createDynamicsCompressor(); press.threshold.value = -14; press.ratio.value = 3; press.attack.value = .003; press.release.value = .18;
+      const floor = ctx.createBiquadFilter(); floor.type = 'highpass'; floor.frequency.value = 48; floor.Q.value = .6; // below this, small speakers only rattle
+      this.out.connect(floor); floor.connect(this.fade); this.fade.connect(press); press.connect(ctx.destination);
+      // Two long noise beds of unrelated length, each drifting in speed, so their mix never comes round again.
+      const noise = (sec, brown) => { const b = ctx.createBuffer(1, sec * sr | 0, sr), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = r() * 2 - 1; if (brown) { l = l * .996 + w * .062; d[i] = l; } else d[i] = w * .5; } for (let i = 0, f = sr * .05 | 0; i < f; i++) { const k = i / f; d[i] = d[i] * k + d[d.length - f + i] * (1 - k); } const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = b.duration - .05; s.start(0, r() * sec * .8); s.playbackRate.setValueAtTime(1, ctx.currentTime); return s; };
+      this.a = noise(light ? 11.3 : 19.3, true); this.b = noise(light ? 7.7 : 13.7, false);
+      const band = (src, type, f, q) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; const g = G(0); src.connect(x); x.connect(g); g.connect(this.out); return g; };
+      this.low = band(this.a, 'lowpass', 130, .5); this.roar = band(this.a, 'bandpass', 260, .45); this.lap = band(this.b, 'bandpass', 620, .5); this.air = band(this.b, 'bandpass', 4200, .4);
+      if (!light) { const n = sr * .5 | 0, ir = ctx.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += ((r() * 2 - 1) - l) * .35; d[i] = l * Math.exp(-i / sr * 11) * (i > sr * .006 ? 1 : 0); } } this.room = ctx.createConvolver(); this.room.buffer = ir; const w = G(.16); this.room.connect(w); w.connect(this.out); }
+      this.live = 0; this.beds = 0;
+    }
+    glide(p, v, sec) { const t = this.ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + sec); }
+    volume(v, sec) { this.glide(this.out.gain, v * v * 1.25, sec || .15); }
+    hush(on) { this.glide(this.fade.gain, on ? 0 : 1, .3); }
+    /* level: how much flame there is; change: how much it just grew or shrank */
+    bed(level, change, at) {
+      if (this.beds++ % 3) return;                           // four times a second is plenty for a slow roar
+      // straight ramps from point to point, with the easing done here, so every browser plays the same curve
+      const t = this.bedAt = Math.max(at + .25, this.ctx.currentTime + .01, (this.bedAt || 0) + .005), L = Math.min(1.5, level), f = Math.min(1, Math.abs(change) * 5);
+      const ease = (p, v, k) => { const now = p.now === undefined ? v : p.now + (v - p.now) * k; p.now = now; p.linearRampToValueAtTime(now, t); };
+      ease(this.low.gain, .045 + L * .10, .45); ease(this.roar.gain, .06 + L * .36, .55); ease(this.lap.gain, .010 + L * .050 + f * .070, .8); ease(this.air.gain, .0025 + L * .0065 + f * .006, .7);
+      ease(this.a.playbackRate, .86 + L * .12 + (this.r() - .5) * .10, .15); ease(this.b.playbackRate, .92 + (this.r() - .5) * .12, .15);
+    }
+    hit(ev, at) {
+      const c = this.ctx; if (this.live > 24) return; const o = Yule.makeHit(ev.kind, ev.e, c.sampleRate, this.r), b = c.createBuffer(1, o.length, c.sampleRate); b.getChannelData(0).set(o);
+      const s = c.createBufferSource(); s.buffer = b; const g = c.createGain(); g.gain.value = ev.kind === 'click' ? .5 : .8; s.connect(g); let end = g;
+      if (c.createStereoPanner) { end = c.createStereoPanner(); end.pan.value = Math.max(-.7, Math.min(.7, ev.x / 420)); g.connect(end); }
+      end.connect(this.out); if (this.room) end.connect(this.room); this.live++;
+      s.onended = () => { this.live--; s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(Math.max(at, c.currentTime)); return s;
+    }
+  }
+  Yule.FireSound = FireSound;
+}
+</script>
+<script>
+/* ==== logs/brick-fireplace/fireplace.js ==== */
+/* fireplace.js: the first log in the set. Builds a fireplace, three logs, flames, embers, sparks and
+   smoke out of thousands of small whole pieces, and decides 12 times a second which pieces sit where, the
+   way a stop-motion animator would. Everything heard comes from the events this file returns. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { Q, Pile } = Yule.bricks, { rng: makeRng, noise, hash } = Yule;
+  const TICK = 12, DT = 1 / TICK, LEAD = 3;   // each sound is announced 3 pictures early, so it can leave the speaker exactly on its picture
+  const OX = 520, OY = 672, BACK = -420, FRONT = 20, SIDE = 780, U = 1.6;  // the opening, in LDU; U: the scene's scale for light and sound
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
+  const BRICK = { 1: '3005', 2: '3004', 3: '3622', 4: '3010' }, PLATE = { 1: '3024', 2: '3023', 3: '3623', 4: '3710' };
+  const HALF = Q.axis(0, 1, 0, Math.PI), turn = a => Q.axis(0, 1, 0, a), QUARTER = Q.axis(0, 1, 0, Math.PI / 2), FACE = Q.axis(1, 0, 0, Math.PI / 2);
+
+  /* How many moving pieces each picture quality may use. The fire behaves the same; lighter ones use fewer layers
+     of flame, some bigger pieces inside the flames, and fewer embers and smoke studs. */
+  const BUDGET = {
+    high: { sheets: 11, big: 0, embers: 430, smoke: 120, fuel: 1.3 },
+    medium: { sheets: 9, big: .35, embers: 320, smoke: 90, fuel: 1.15 },
+    light: { sheets: 7, big: .8, embers: 220, smoke: 60, fuel: 1 },
+  };
+  const LOOKS = [
+    { name: 'Red brick', wall: [['Dark Red', 14], ['Reddish Brown', 5], ['Dark Brown', 2], ['Red', .15]], key: 'Tan', lintel: ['Dark Red', 'Reddish Brown'], room: ['Dark Blue'], hearth: ['Dark Bluish Gray', 'Dark Bluish Gray', 'Black', 'Light Bluish Gray'] },
+    { name: 'Gray stone', wall: [['Dark Bluish Gray', 12], ['Light Bluish Gray', 6], ['Dark Tan', 2], ['Black', 1]], key: 'Light Bluish Gray', lintel: ['Dark Bluish Gray', 'Light Bluish Gray'], room: ['Dark Red'], hearth: ['Light Bluish Gray', 'Dark Bluish Gray', 'Dark Bluish Gray'] },
+    { name: 'Tan stone', wall: [['Dark Tan', 9], ['Tan', 8], ['Medium Nougat', 3], ['Light Bluish Gray', 1]], key: 'Reddish Brown', lintel: ['Tan', 'Dark Tan'], room: ['Dark Green'], hearth: ['Dark Tan', 'Reddish Brown', 'Dark Tan', 'Medium Nougat'] },
+  ];
+
+  /* ------------------------------------------------------------------ fixed room */
+  function buildRoom(seed, look, tallView, shapes) {
+    const r = makeRng(seed + ':room'), still = new Pile(), shadow = new Pile(), mask = new Pile(), grate = new Pile(), lights = new Pile();
+    const both = (id, c, x, y, z, q, g, f, hide, t) => { still.add(id, c, x, y, z, q, 0, 0, hide, t); if (Math.abs(x) < 860 && y < 760) shadow.add(id, c, x, y, z, q, 0, 0, hide || y > 0, t); };
+    const tint = () => .88 + r() * .24, pick = list => { let t = 0; for (const [, w] of list) t += w; let v = r() * t; for (const [n, w] of list) if ((v -= w) < 0) return n; return list[0][0]; };
+    /* one course, 24 high, from a to b in whole studs, with no seam over the seam below. Some stretches are laid as
+       three plates instead of a brick, and some pieces stand half a stud proud. */
+    const course = (a, b, y, fixed, along, color, last, sizes, jut, thin) => {
+      const seams = new Set(), lay = (id, c, x, yy, out, hide) => both(id, c, along ? fixed : x, yy, along ? x : fixed + out, along ? QUARTER : null, 0, 0, hide, tint()); let x = a;
+      while (x < b - 1) {
+        const left = Math.round((b - x) / 20); let opts = sizes.filter(s => s <= left && (s === left || !last.has(x + s * 20))); if (!opts.length) opts = [1, 2, 3, 4].filter(s => s <= left);
+        const w = opts[r() * opts.length | 0], m = x + w * 10;
+        if (thin && r() < thin) for (let k = 0; k < 3; k++) { const out = jut && r() < jut * .7 ? 10 : 0; if (w > 1 && r() < .4) { const u = w >> 1; lay(PLATE[u], color(m, y), x + u * 10, y + k * 8, out, !out); lay(PLATE[w - u], color(m, y), x + u * 20 + (w - u) * 10, y + k * 8, 0, true); } else lay(PLATE[w], color(m, y), m, y + k * 8, out, !out); }
+        else { const out = jut && r() < jut ? 10 : 0; lay(BRICK[w], color(m, y), m, y, out, !out); }
+        x += w * 20; seams.add(x);
+      } return seams;
+    };
+    // a floor of small tiles: each 2x2 square is one tile, two, three or four
+    const mosaic = (x0, x1, z0, z1, y, color, studded) => {
+      for (let x = x0; x < x1; x += 40) for (let z = z0; z < z1; z += 40) { const k = r(), put = (id, X, Z, q) => both(id, color(X, Z), X, y, Z, q, 0, 0, 0, tint()), s = studded && studded(x, z);
+        if (s) { for (const i of [0, 1]) if (r() < .5) put('3023', x + 20, z + 10 + i * 20); else { put('3024', x + 10, z + 10 + i * 20); put(r() < .3 ? '6141' : '3024', x + 30, z + 10 + i * 20); } }
+        else if (k < .22) put('3068', x + 20, z + 20); else if (k < .55) { put('3069', x + 20, z + 10); put('3069', x + 20, z + 30); } else if (k < .78) { put('3069', x + 10, z + 20, QUARTER); put('3070', x + 30, z + 10); put('3070', x + 30, z + 30); } else for (const i of [10, 30]) for (const j of [10, 30]) put('3070', x + i, z + j); }
+    };
+    const stone = () => pick(look.wall), paint = () => look.room[r() * look.room.length | 0], small = [1, 2, 2, 3, 3, 4];
+    const soot = (x, y) => { const k = 1.5 - Math.abs(x) / (OX + 10) + y / 1800 + (r() - .5) * .8; return k > .42 ? 'Black' : k > .1 ? 'Dark Brown' : pick([['Dark Bluish Gray', 3], ['Dark Brown', 2], [look.wall[0][0], 1]]); };
+    let L = new Set(), R = L, WL = L, WR = L, B = L, S1 = L, S2 = L, A = L; const top = tallView ? 78 : 50;
+    for (let i = 0; i < top; i++) {
+      const y = i * 24, inner = i >= 28 && i < 31 ? OX + 40 : OX; if (i > 30 && i < 34) continue;    // the mantel sits here
+      if (i < 31) { L = course(-SIDE, -inner, y, 10, 0, stone, L, small, .1, .3); R = course(inner, SIDE, y, 10, 0, stone, R, small, .1, .3); } else A = course(-SIDE, SIDE, y, 10, 0, stone, A, small, .05, .2);
+      if (i * 24 < OY + 24) { B = course(-OX, OX, y, BACK - 10, 0, soot, B, small, 0, .22); S1 = course(BACK, 0, y, -OX - 10, 1, (z, yy) => soot(OX * .55, yy), S1, small, 0, .1); S2 = course(BACK, 0, y, OX + 10, 1, (z, yy) => soot(OX * .55, yy), S2, small, 0, .1); }
+    }
+    for (let i = -2; i < top; i++) { WL = course(-1620, -SIDE, i * 24, -10, 0, paint, WL, [2, 3, 4, 4], 0, 0); WR = course(SIDE, 1620, i * 24, -10, 0, paint, WR, [2, 3, 4, 4], 0, 0); }
+    // soldier course over the opening, with a keystone, then a row of dentils
+    for (let x = -OX - 40, i = 0; x < OX + 40; i++) {
+      const key = x === -20, w = key ? 2 : x === -40 || x + 20 >= OX + 40 || i % 3 === 2 ? 1 : 2, W = x < -20 && x + w * 20 > -20 ? 1 : w;
+      both(W === 2 ? '22886' : '14716', key ? look.key : look.lintel[i % look.lintel.length], x + W * 10, OY, key ? 30 : 20, null, 0, 0, !key, tint()); x += W * 20;
+    }
+    for (let x = -SIDE; x < SIDE; x += 20) both('3005', (x / 20 & 1) ? 'Dark Brown' : 'Reddish Brown', x + 10, 744, (x / 20 & 1) ? 10 : 30, null, 0, 0, true, tint());
+    // mantel: two thin steps, a timber beam of short bricks, a shelf
+    for (let x = -SIDE - 20, s = 0; x < SIDE + 20; x += 80, s++) {
+      both('3020', 'Dark Brown', x + 40, 768, 30, null, 0, 0, true, tint()); both('3020', 'Reddish Brown', x + 40, 776, 42, null, 0, 0, true, tint());
+      both('3010', r() < .3 ? 'Dark Brown' : 'Reddish Brown', x + 40, 784, 62, null, 0, 0, true, tint()); both('3020', 'Reddish Brown', x + 40, 808, 64, null, 0, 0, false, tint()); both('3020', 'Dark Brown', x + 40, 808, 24, null, 0, 0, false, tint());
+    }
+    // firebox floor, hearth, its riser and the boards
+    mosaic(-OX, OX, BACK, -20, -8, () => r() < .5 ? 'Black' : r() < .8 ? 'Dark Bluish Gray' : 'Dark Brown'); const H = look.hearth, h = () => H[r() * H.length | 0];
+    mosaic(-840, 840, -20, 220, -8, h, (x, z) => z >= 180 || x <= -800 || x >= 760);
+    for (const y of [-32, -56]) course(-840, 840, y, 210, 0, stone, new Set(), small, 0, .4);
+    for (let k = 0; k < (tallView ? 88 : 40); k++) for (let x = -1700 + (k * 60) % 160; x < 1700; x += 160) { const z = 10 + k * 20; if (z < 220 && Math.abs(x + 80) < 760) continue; both('4162', r() < .3 ? 'Dark Brown' : 'Reddish Brown', x + 80, -64, z, null, 0, 0, 0, .8 + r() * .35); }
+    // greenery, berries and small lights pinned along the beam
+    const n = 270, swags = 5;
+    for (let i = 0; i < n; i++) {
+      const u = (i + .5) / n, x = -SIDE + u * SIDE * 2, s = Math.sin((u * swags % 1) * Math.PI), y = 806 - s * 30 + (r() - .5) * 26;
+      still.add('32607', r() < .3 ? 'Green' : 'Dark Green', x, y, 78 + (i % 4) * 6, Q.mul(FACE, Q.axis(0, 1, 0, r() * 6.28)), 0, 0, 0, tint());
+      if (i % 11 === 5) for (let b = 0; b < 3; b++) still.add('6141', 'Red', x + (b - 1) * 16, y - 6 + (b === 1 ? 14 : 0), 100, FACE);
+      if (i % 11 === 0) lights.add('6141', 'Trans-Light Orange', x + 4, y - 4 - r() * 12, 101, FACE, .62 + r() * .2, r());
+    }
+    // grate and andirons: black, with gold finials
+    for (let x = -320; x <= 320; x += 80) { for (const z of [-350, -200, -50]) { grate.add('3062', 'Black', x, 0, z, null, 0, 0, true); grate.add('6141', 'Black', x, 24, z, null, 0, 0, true); } for (const z of [-280, -120]) grate.add('3460', 'Black', x, 32, z, QUARTER); }
+    for (const x of [-350, 350]) {
+      grate.add('4032', 'Black', x, 0, 2, null, 0, 0, true); let y = 8; for (const [id, c, hh] of [['3062', 'Black', 24], ['3062', 'Black', 24], ['6141', 'Pearl Gold', 8], ['3062', 'Black', 24], ['3062', 'Black', 24], ['6141', 'Pearl Gold', 8], ['3062', 'Black', 24], ['4032', 'Pearl Gold', 8], ['3062', 'Pearl Gold', 24], ['6141', 'Pearl Gold', 8], ['4589', 'Pearl Gold', 24]]) { grate.add(id, c, x, y, 2, null, 0, 0, id !== '4589'); y += hh; }
+    }
+    const merge = p => { for (let m = 0; m < 7; m++) if (p.n[m]) { const need = (shadow.n[m] + p.n[m]) * 16; if (shadow.a[m].length < need) { const b = new Float32Array(need * 2); b.set(shadow.a[m]); shadow.a[m] = b; } shadow.a[m].set(p.a[m].subarray(0, p.n[m] * 16), shadow.n[m] * 16); shadow.n[m] += p.n[m]; } };
+    merge(grate); const lp = new Pile(); for (const l of shapes) l.draw(lp, 0, true); merge(lp);  // the grate and logs cast shadows too
+    // invisible stand-ins that hide moving pieces behind the front of the fireplace
+    const slab = (x0, x1, y0, y1, z1) => { const a = mask.a[0], o = mask.n[0]++ * 16; a.set([(x0 + x1) / 2, (y0 + y1) / 2, z1 - 10, 0, (x1 - x0) / 2, (y1 - y0) / 2, 10, 0, 0, 0, 0, 1, 0, 0, 0, 0], o); };
+    slab(-1700, -OX, -70, 1900, FRONT); slab(OX, 1700, -70, 1900, FRONT); slab(-OX, OX, OY, 1900, 30); slab(-OX, OX, -70, -8, 0);
+    return { still, shadow, mask, grate, lights };
+  }
+
+  /* ------------------------------------------------------------------ logs
+     A log is a stack of ordinary rectangular bricks and plates lying along x. Each log grows its own shape first: a
+     bent, tapering core with rough bark, knots, a split or two, bare patches and sometimes a branch stub. That shape
+     is then rounded to whole plates in height and whole or half studs in depth, and filled with pieces.
+     The same grid (one cell per stud and plate) carries the burning. */
+  const ROWS = 20, RY = 72, RZ = 80, LOW = ROWS * 4;                       // rows of plates, half height, half depth
+  const SLOTS = [{ x: -10, y: 40 + RY, z: -266, yaw: .03, tilt: 0 }, { x: 14, y: 40 + RY, z: -98, yaw: -.026, tilt: 0 }, { x: 4, y: 40 + RY + 128, z: -182, yaw: .075, tilt: .028 }]; // back, front, on top
+  const DROP = 6;                                      // pictures a log takes to fall into place
+  const pose = s => Q.mul(Q.axis(0, 1, 0, s.yaw), Q.axis(0, 0, 1, s.tilt));
+  const WOODS = [
+    { name: 'oak', odds: 4, bark: [['Dark Brown', 9], ['Reddish Brown', 6], ['Dark Tan', 1], ['Dark Bluish Gray', .8]], wood: [['Medium Nougat', 3], ['Dark Tan', 2]], end: [['Tan', 5], ['Medium Nougat', 3], ['Dark Tan', 2]], rough: 13, patch: .16 },
+    { name: 'cherry', odds: 3, bark: [['Reddish Brown', 11], ['Dark Red', 1.2], ['Dark Brown', 3], ['Dark Orange', 1]], wood: [['Dark Orange', 2], ['Medium Nougat', 4]], end: [['Medium Nougat', 5], ['Tan', 3], ['Dark Orange', 1]], rough: 8, patch: .10 },
+    { name: 'pine', odds: 3, bark: [['Reddish Brown', 6], ['Dark Orange', 4], ['Dark Brown', 3], ['Medium Nougat', 1.5]], wood: [['Medium Nougat', 3], ['Tan', 2]], end: [['Tan', 7], ['Medium Nougat', 2]], rough: 11, patch: .24 },
+    { name: 'birch', odds: 1.6, bark: [['White', 6], ['Light Bluish Gray', 4], ['Tan', 2.5]], wood: [['Dark Orange', 2], ['Medium Nougat', 3]], end: [['Tan', 6], ['Medium Nougat', 2]], rough: 5, patch: .14, dash: ['Black', 'Dark Brown', 'Dark Bluish Gray'] },
+  ];
+  const draw1 = (r, list) => { let t = 0; for (const [, w] of list) t += w; let v = r() * t; for (const [n, w] of list) if ((v -= w) < 0) return n; return list[0][0]; };
+  class Log {
+    constructor(r, slot, whole) {
+      this.p = Object.assign({}, SLOTS[slot]); this.slot = slot; this.q = pose(this.p); this.r = r; const S = this.S = 27 + (r() * 9 | 0), id = this.id = r() * 1e6 | 0, W = this.wood = WOODS[draw1(r, WOODS.map((w, i) => [i, w.odds]))], n = S * ROWS;
+      this.len = S * 20; const parts = this.parts = [], F = this.F = new Float32Array(n).fill(NaN), B = this.B = new Float32Array(n), kind = this.kind = new Uint8Array(n), out = this.out = new Float32Array(n); // kind: 1 bark, 2 bare wood, 3 inside a split, 4 knot, 5 cut end
+      // the shape
+      const thick = .93 + r() * .1, taper = (r() - .5) * .22, bendY = (r() - .5) * 30, bendZ = (r() - .5) * 44, turnAt = .3 + r() * .4, lean = (r() - .5) * 14, broken = [r() < .4 ? 2 + r() * 3 : .8, r() < .4 ? 2 + r() * 3 : .8];
+      const knots = Array.from({ length: 1 + (r() * 3 | 0) }, () => ({ x: 3 + r() * (S - 7) | 0, row: 6 + (r() * 7 | 0), s: 2.2 + r() * 1.6 })), splits = Array.from({ length: r() < .75 ? 1 + (r() * 2 | 0) : 0 }, () => { const l = 7 + r() * 12, left = r() < .5; return { a: left ? 0 : S - l, b: left ? l : S, row: 5 + r() * 9, k: r() * 99 }; });
+      for (let x = 0; x < S; x++) {
+        const u = (x + .5) / S, arch = u < turnAt ? u / turnAt : (1 - u) / (1 - turnAt), k = thick * (1 + taper * (u - .5) * 2) * (1 + .075 * noise(x / 4.2, id, 1)), ry = RY * k, rz = RZ * k, yc = bendY * (arch - .5) + noise(x / 6, id, 3) * 9, zc = bendZ * (arch - .5) + lean * (u - .5) + noise(x / 6, id, 4) * 7;
+        for (let row = 0; row < ROWS; row++) {
+          const i = row * S + x, y = row * 8 + 4 - LOW, d = Math.abs((y - yc) / ry), e0 = broken[0] * (.5 + .5 * noise(row / 2.1, id, 8)), e1 = broken[1] * (.5 + .5 * noise(row / 2.1, id, 9)); if (d >= 1 || x < Math.round(e0) || x >= S - Math.round(e1)) continue;
+          const h = rz * Math.pow(1 - Math.pow(d, 2.25), .5); let z = zc + h, t = 1; z += W.rough * (noise(x / 5.5, row / 1.35, id) * 1.1 + noise(x / 1.9, row / 1.1, id + 9) * .45);
+          if (noise(x / 5, row / 3.4, id + 21) > .62 - W.patch * 1.4) { t = 2; z -= 10; }
+          for (const s of splits) if (x >= s.a && x < s.b) { const c = s.row + noise(x / 4, s.k, 2) * 1.8, w = .55 + .9 * Math.abs((s.a === 0 ? s.b - x : x - s.a) / (s.b - s.a)); if (Math.abs(row - c) < w) { t = 3; z = zc + h - 22; } }
+          for (const o of knots) { const q = Math.hypot(x - o.x - .5, (row - o.row - 2) / 2.5) / o.s; if (q < 1.25) { z = Math.max(z, zc + h + 16 * (1 - q * .7)); if (t !== 1) t = 1; } }
+          F[i] = Math.round(z / 10) * 10; B[i] = Math.round((zc - h) / 10) * 10; if (F[i] - B[i] < 20) B[i] = F[i] - 20; kind[i] = t;
+        }
+      }
+      for (const o of knots) { let z = -1e9; for (let a = 0; a < 2; a++) for (let b = 0; b < 5; b++) { const v = F[(o.row + b) * S + o.x + a]; if (v > z) z = v; } o.z = z; o.ok = z > -1e8; if (o.ok) for (let a = 0; a < 2; a++) for (let b = 0; b < 5; b++) { const i = (o.row + b) * S + o.x + a; if (isNaN(F[i])) o.ok = false; else { F[i] = z; kind[i] = 4; } } }
+      const has = (x, row) => x >= 0 && x < S && row >= 0 && row < ROWS && F[row * S + x] === F[row * S + x]; this.has = has;
+      for (let row = 0; row < ROWS; row++) for (let x = 0; x < S; x++) if (has(x, row) && kind[row * S + x] !== 4 && (!has(x - 1, row) || !has(x + 1, row))) kind[row * S + x] = 5;
+      // char cracks across the grain, a few studs apart: these are where a burning log glows first
+      const crack = this.crack = new Uint8Array(n); for (let x = 1 + r() * 2 | 0; x < S; x += 2 + (r() * 3 | 0)) { const a = r() * 7 | 0, b = a + 5 + (r() * 11 | 0); let X = x; for (let row = a; row < b; row++) { if (r() < .16) X += r() < .5 ? -1 : 1; if (has(X, row) && kind[row * S + X] < 4) crack[row * S + X] = 1; } } for (let i = 0; i < n; i++) if (kind[i] === 3) crack[i] = 1;
+      // fill it with pieces; `full` remembers every half stud of depth already taken, so no two pieces can share space
+      const D = 34, full = new Uint8Array(n * D), slotOf = z => Math.round(z / 10) + (D >> 1), take = (x, row, w, h, z) => { const k = slotOf(z) - 1; for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) for (let c = 0; c < 2; c++) full[((row + b) * S + x + a) * D + k + c] = 1; }, clear = (x, row, w, h, z) => { const k = slotOf(z) - 1; if (k < 0 || k + 1 >= D || row + h > ROWS || x + w > S) return false; for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) for (let c = 0; c < 2; c++) if (full[((row + b) * S + x + a) * D + k + c]) return false; return true; };
+      const add = (what, part, w, h, x, row, z, stud, c) => { take(x, row, w, h, z); parts.push({ kind: what, id: part || (h === 3 ? BRICK[w] : PLATE[w]), w, h, row, ci: Math.min(ROWS - 1, row + (h >> 1)) * S + x + (w >> 1), x: (x - S / 2 + w / 2) * 20, y: row * 8 - LOW, z, stud, c, j: r(), f: r(), hot: 0, jump: 0, on: whole, due: whole, t: (.86 + r() * .28) * (.66 + .46 * Math.sin((row + 2) / (ROWS + 3) * 2.6)) }); };
+      const paint = (t, x, row) => t === 5 ? draw1(r, W.end) : t === 2 || t === 3 ? draw1(r, W.wood) : W.dash && noise(x / 2.2, row / .9, id + 60) > .34 ? W.dash[r() * W.dash.length | 0] : draw1(r, W.bark);
+      const above = (x, row) => has(x, row + 1) ? F[(row + 1) * S + x] : has(x, row) ? B[row * S + x] : -999, used = new Uint8Array(n);
+      for (let row = 0; row < ROWS; row++) {
+        for (let x = 0; x < S;) { const i = row * S + x; if (!has(x, row) || used[i]) { x++; continue; }
+          const z = F[i], t = kind[i], want = 1 + (r() * 4 | 0); let w = 1; while (w < want && has(x + w, row) && !used[i + w] && F[i + w] === z && kind[i + w] === t && !crack[i + w] && !crack[i]) w++;
+          let h = 1; if (r() < .2) { h = 3; for (let b = 1; b < 3; b++) for (let a = 0; a < w; a++) if (!has(x + a, row + b) || used[i + b * S + a] || F[i + b * S + a] !== z || kind[i + b * S + a] !== t || crack[i + b * S + a] !== crack[i]) h = 1; }
+          for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) used[i + b * S + a] = 1; let lo = 1e9, hi = -1e9; for (let a = 0; a < w; a++) { const v = above(x + a, row + h - 1); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+          const jumper = h === 1 && w === 2 && lo === hi && lo === z - 10; add(t === 5 ? 'end' : 'bark', jumper ? '15573' : null, w, h, x, row, z - 10, hi <= z - 20, paint(t, x, row)); x += w; }
+        // ledges: wherever the row above steps back by more than this piece's depth, more pieces behind
+        for (let layer = 1; layer < 10; layer++) for (let x = 0; x < S;) { const i = row * S + x, open = X => has(X, row) && F[row * S + X] - 20 * layer > Math.max(above(X, row), B[row * S + X] + 10); if (!open(x)) { x++; continue; }
+          const z = F[i] - 20 * layer; let w = 1; const want = 1 + (r() * 4 | 0); while (w < want && open(x + w) && F[i + w] - 20 * layer === z) w++; if (!clear(x, row, w, 1, z - 10)) { x++; continue; } let hi = -1e9; for (let a = 0; a < w; a++) hi = Math.max(hi, above(x + a, row)); add('bark', null, w, 1, x, row, z - 10, hi <= z - 20, paint(1, x, row)); x += w; }
+      }
+      // the inside, one layer deep behind the bark, seen where a piece has popped or burnt off
+      for (let row = 1; row < ROWS - 1; row++) for (let x = 0; x < S;) { let done = 0; if (has(x, row)) for (const h of [3, 1]) { for (let w = 4; w > 0 && !done; w--) { let z = 1e9, ok = true; for (let a = 0; a < w && ok; a++) for (let b = 0; b < h && ok; b++) { if (!has(x + a, row + b)) ok = false; else z = Math.min(z, F[(row + b) * S + x + a] - 30); } if (ok) for (let a = 0; a < w && ok; a++) for (let b = 0; b < h; b++) if (F[(row + b) * S + x + a] - 30 - z > 10 || full[((row + b) * S + x + a) * D + slotOf(z)] || z - 10 < B[(row + b) * S + x + a]) ok = false; if (ok && clear(x, row, w, h, z)) { add('core', null, w, h, x, row, z, false, draw1(r, W.wood)); done = w; } } if (done) break; } x += done || 1; }
+      // knots: a round tile facing out, with an eye; stubs: a short branch, built out from the face or standing on top
+      const extra = (what, part, x, y, z, q, c, ci) => parts.push({ kind: what, id: part, w: 1, h: 1, row: ci / S | 0, ci, x, y, z, q, stud: true, c, j: r(), f: r(), hot: 0, jump: 0, on: whole, due: whole, t: .95 });
+      const X = x => (x - S / 2) * 20; for (const o of knots) { if (!o.ok) continue; const x = X(o.x + 1), y = (o.row + 2.5) * 8 - LOW, i = (o.row + 2) * S + o.x, stub = !this.stub && r() < .5; out[i] = stub ? 40 : 12;
+        if (stub) { this.stub = true; const l = 1 + (r() * 2 | 0); for (let k = 0; k < l; k++) extra('knot', '3941', x, y, o.z + k * 24, FACE, draw1(r, W.bark), i); extra('knot', '4032', x, y, o.z + l * 24, FACE, draw1(r, W.end), i); }
+        else { extra('knot', '14769', x, y, o.z, FACE, W.dash ? 'Dark Bluish Gray' : 'Dark Brown', i); extra('eye', '98138', x, y, o.z + 8, FACE, 'Medium Nougat', i); } }
+      if (slot === 2 && r() < .7) { const x = 4 + r() * (S - 8) | 0; let row = ROWS - 1; while (row > 8 && !has(x, row)) row--; const z = F[row * S + x] - 10, l = 1 + (r() * 3 | 0), i = row * S + x; let y = (row + 1) * 8 - LOW; for (let k = 0; k < l; k++, y += 24) extra('twig', '3062', X(x) + 10, y, z, null, draw1(r, W.bark), i); extra('twig', '6141', X(x) + 10, y, z, null, draw1(r, W.end), i); }
+      parts.sort((a, b) => a.row - b.row || a.x - b.x); this.bark = parts.filter(g => g.kind === 'bark' || g.kind === 'end');
+      /* burning: every cell warms, dries, catches, gives off flame while its gas lasts, then glows as char and greys to ash */
+      this.cells = []; for (let i = 0; i < n; i++) if (F[i] === F[i]) this.cells.push(i);
+      this.T = new Float32Array(n); this.gas = new Float32Array(n).fill(1); this.fire = new Float32Array(n); this.ash = new Float32Array(n); this.wet = new Float32Array(n); this.last = new Float32Array(n); this.top = new Float32Array(S); this.face = new Float32Array(S); this.heat = new Float32Array(S);
+      for (const i of this.cells) { const x = i % S, row = i / S | 0; this.last[i] = 360 * (.65 + .8 * hash(x >> 1, row >> 1, id)) * (kind[i] === 4 ? 2.2 : kind[i] === 2 ? .8 : 1); this.wet[i] = Math.max(0, .5 + 1.1 * noise(x / 5, row / 5, id + 40) + (kind[i] === 4 ? .9 : 0) - (kind[i] === 5 || kind[i] === 3 ? .5 : 0)); }
+      this.holds = .34 + r() * .3; this.bare = new Uint8Array(n); this.burn = 0; this.flame = 0; this.glowing = 0;
+    }
+    light(x, row) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (this.has(x + a, row + b)) { const i = (row + b) * this.S + x + a; this.T[i] = 3; this.wet[i] = 0; } }
+    glow(i) { return smooth(.93, .35, this.gas[i]) * (1 - smooth(.1, .95, this.ash[i])); }
+    /* dt seconds of burning. warmth(x) is what reaches this column from the embers and the other logs. */
+    age(dt, warmth, drop) {
+      const { S, T, gas, fire, ash, wet, last, top, face, heat, cells } = this, next = this.nx || (this.nx = new Float32Array(T.length)); let used = 0, fl = 0, gl = 0;
+      for (const i of cells) { const x = i % S, row = i / S | 0, g = j => fire[j] + .3 * this.glow(j); let q = 0; if (fire[i] < .02 && gas[i] < .5) { next[i] = 0; continue; }
+        if (x) q += .5 * g(i - 1); if (x < S - 1) q += .5 * g(i + 1); if (row) q += .62 * g(i - S); if (row < ROWS - 1) q += .33 * g(i + S); q += warmth[x] * (row < 7 ? 1 : row < 12 ? .35 : .1); next[i] = q; }
+      for (const i of cells) {
+        if (gas[i] > .999 || fire[i] < .02) { T[i] += dt * (.155 * next[i] - .040 * T[i]); if (T[i] > .55 && wet[i] > 0) wet[i] -= dt * .05 * T[i]; if (T[i] > .9 && wet[i] > .02) T[i] = .9; }
+        const lit = T[i] > 1 || gas[i] < .999; if (lit && gas[i] > 0) { gas[i] = Math.max(0, gas[i] - dt * (.25 + fire[i]) / last[i]); fire[i] += (.25 + .75 * smooth(0, .45, gas[i]) - fire[i]) * Math.min(1, dt * .25); } else if (gas[i] <= 0) { fire[i] *= Math.max(0, 1 - dt * .12); ash[i] = Math.min(1.5, ash[i] + dt / 170 * (.6 + .8 * hash(i, this.id, 5))); }
+        used += (1 - gas[i]) * .7 + Math.min(1, ash[i]) * .3; fl += fire[i]; gl += this.glow(i);
+      }
+      this.burn = used / cells.length; this.flame = fl / cells.length; this.glowing = gl / cells.length;
+      for (let x = 0; x < S; x++) { let a = 0, na = 0, b = 0, nb = 0; for (let row = 0; row < ROWS; row++) { const i = row * S + x; if (!this.has(x, row)) continue; if (row > 10) { a += fire[i]; na++; } else { b += fire[i]; nb++; } } top[x] = na ? a / na : 0; face[x] = nb ? b / nb : 0; heat[x] = (a + b) / Math.max(1, na + nb); }
+      if (drop) for (const g of this.parts) if (g.on && g.kind !== 'core' && ash[g.ci] > .45 + g.j * 1.6) drop(g);
+    }
+    at(x, y, z) { const p = Q.rot(this.q, x, y, z); return [this.p.x + p[0], this.p.y + p[1], this.p.z + p[2]]; }
+    column(X) { return clamp(Math.floor((X - this.p.x) / 20 + this.S / 2), 0, this.S - 1); }
+    color(g, now) { // [colour, light given off]
+      const i = g.ci, T = this.T[i], j = g.j, gas = this.gas[i], gl = this.glow(i), ash = this.ash[i], lit = v => [v > .86 ? 'Trans-Orange' : v > .5 ? 'Trans-Neon Orange' : 'Trans-Red', .3 + v * .95];
+      if (g.hot > .3) return lit(g.hot); const draw = noise(j * 90, now * .16, 7), wide = noise(g.x / 70, now * .11, this.id);  // the draught makes coals brighten and dim together
+      if (g.kind === 'core') { const v = gl * (.78 + .35 * wide) * (gas < .9 ? 1 : 0); return v > .3 ? lit(v) : gas < .95 ? ['Black', 0] : [g.c, 0]; }
+      if (gas < .999) { const edge = this.fire[i] * smooth(.72, .97, gas) * .75, v = Math.max(this.crack[i] ? gl * (.52 + .85 * noise(g.x / 46, now * .14, this.id + (g.row >> 2) * 3) + .35 * draw) : j < .13 ? gl * (.55 + .5 * wide + .3 * draw) : 0, j < .4 ? edge * (.8 + .5 * draw) : 0); if (v > .3) return lit(v);
+        if (ash > .3 + j * .5) return [j < .36 ? 'Light Bluish Gray' : j < .44 ? 'White' : j < .72 ? 'Dark Bluish Gray' : 'Black', 0]; return [j > .80 && gas > .3 ? 'Dark Brown' : j > .74 ? 'Dark Bluish Gray' : 'Black', 0]; }
+      if (T > .5 + j * .55) return [T > .85 && j < .6 ? 'Black' : 'Dark Brown', 0]; return [g.c, 0];
+    }
+    lose(g) { g.on = false; if (g.kind === 'core') return; const x = g.ci % this.S, row = g.ci / this.S | 0; for (let a = -3; a < 4; a++) for (let b = -3; b < 4; b++) if (this.has(x + a, row + b)) this.bare[(row + b) * this.S + x + a] = 1; }
+    /* pieces nobody can see are left out: the inside until something has come off it, and the low front of the log at the back */
+    draw(pile, now, plain, behind) {
+      this.q = pose(this.p); for (const g of this.parts) { if (!g.on || g.kind === 'core' && !this.bare[g.ci] && this.done && !plain || behind && g.row < 9 && Math.abs(g.x) < this.len / 2 - 90) { if (g.hot) g.hot *= .8; if (g.jump) g.jump--; continue; } const J = g.jump ? (g.jump === 2 ? 11 : 6) : 0, p = this.at(g.x, g.y + (g.row > 12 ? J : 0), g.z + (g.row > 12 ? 0 : J)), c = plain ? ['Black', 0] : this.color(g, now); if (g.jump && !plain) g.jump--; if (!plain) g.hot *= .8; pile.add(g.id, c[0], p[0], p[1], p[2], g.q ? Q.mul(this.q, g.q) : this.q, c[1], g.f, plain || !g.stud, g.t); }
+    }
+  }
+
+  /* ------------------------------------------------------------------ flames
+     A fire is many separate licks. Each one is born over a burning spot, stretches, leans, narrows where the rising
+     swirl pinches it, sometimes splits or lets its tip go, and dies. Wide ones pulse slowly, narrow ones quickly, as real flames do.
+     Each layer is one stud deep. Every picture, the licks in a layer are laid on its grid and filled with whole pieces. */
+  class Sheet {
+    constructor(o) {
+      Object.assign(this, o); const m = this.studs * this.rows; this.licks = []; this.occ = new Uint8Array(m); this.used = new Uint8Array(m); this.heat = new Float32Array(m); this.own = new Int16Array(m); this.block = new Uint8Array(m); this.foot = new Int16Array(this.studs); this.x0 = this.x - this.studs * 10;
+    }
+    /* move every lick on by one picture and lay it on the grid */
+    step(dt, t) {
+      const { studs: W, rows: H, occ, heat, own, block, licks } = this; occ.fill(0); heat.fill(0); own.fill(-1);
+      for (let i = licks.length - 1; i >= 0; i--) if ((licks[i].age += dt) > licks[i].life) { licks[i] = licks[licks.length - 1]; licks.pop(); }
+      for (let n = 0; n < licks.length; n++) {
+        const L = licks[n], u = L.age / L.life, beat = L.age / L.per + L.ph, grow = smooth(0, L.rise, u), lift = u > L.let ? (u - L.let) / (1 - L.let) : 0, h = L.h * (.25 + .75 * grow) * (1 + L.pulse * Math.sin(beat * 6.283)) * (1 + lift * .15), b0 = L.k + lift * lift * L.h * .75, b = Math.max(L.k, b0), top = b0 + h * (1 - lift * .45), len = top - b; if (len < 1.5) continue;
+        const neck = beat - Math.floor(beat), w0 = L.w * (.55 + .45 * grow) * (1 - lift * .5), a = Math.max(0, b | 0), z = Math.min(H - 1, Math.ceil(top + 3));
+        for (let k = a; k <= z; k++) {
+          const s = (k + .5 - b) / len, q = Math.min(1, s), e = (q - neck) / .10, pinch = 1 - L.pinch * (.25 + .75 * neck) * Math.exp(-e * e), prof = (q < .24 ? .5 + .5 * q / .24 : Math.pow((1 - q) / .76, 1.05)) * pinch, hw = w0 * prof, solid = L.w > .95 ? hw > .6 : q < .3;
+          const way = (k + .5 - L.k), c0 = L.x + L.lean * Math.pow(q, 1.6) * len / 11 + Math.sin(q * 5.2 - beat * 5 + L.ph * 9) * L.sway * q + noise((this.x0 / 20 + L.x) / 9, (k * 8 - t * 330) / 150, t * .5 + this.id * 3) * Math.min(4.2, way / 8) + (L.fork && q > .45 ? L.fork * (q - .45) * len / 9 : 0);
+          const x0 = Math.max(0, Math.floor(c0 - hw - 1.2)), x1 = Math.min(W - 1, Math.ceil(c0 + hw + 1.2)); for (let c = x0; c <= x1; c++) { const o = k * W + c, d = Math.abs(c + .5 - c0); if (block[o]) continue;
+            if (s <= 1 && solid && d <= Math.max(hw, .5)) { const v = L.hot * (1 - .60 * s) * (.52 + .48 * (1 - d / (hw + .6))) + .06 * noise(c / 2, (k * 8 - t * 300) / 40, n); occ[o] = 1; if (v > heat[o]) { heat[o] = v; own[o] = n; } }
+            else if (d <= hw + .75 && heat[o] < .1) { heat[o] = .1; if (own[o] < 0) own[o] = n; } }
+        }
+      }
+      for (let k = 0; k < H; k++) for (let c = 0; c < W; c++) { const o = k * W + c; if (occ[o] && !(c && occ[o - 1]) && !(c < W - 1 && occ[o + 1]) && !(k && occ[o - W]) && !(k < H - 1 && occ[o + W])) occ[o] = 0; } // a piece needs a neighbour
+    }
+    /* fill the hot cells with pieces, then finish the tops with flame pieces, cones and slopes. Adds light to zones. */
+    build(pile, zone, t, big) {
+      const { studs: W, rows: H, occ, used, heat, own, block, id, licks } = this; let area = 0; used.fill(0);
+      const band = o => { const c = o % W; let s = heat[o] * 2, n = 2; for (const d of [-1, 1]) if (c + d >= 0 && c + d < W && occ[o + d]) { s += heat[o + d]; n++; } const v = s / n + .10 * (hash(c, o / W | 0, id) - .5); return v > .75 ? 0 : v > .57 ? 1 : v > .36 ? 2 : 3; }; // yellow core, then orange, then red
+      const X = c => this.x0 + (c + .5) * 20, Yy = k => this.y + k * 8, z = this.z, COL = ['Trans-Yellow', 'Trans-Light Orange', 'Trans-Orange', 'Trans-Neon Orange'], G = [1.55, 1.38, 1.2, .95];
+      const put = (part, b, x, y, q, cells, hide) => { const g = G[b] * this.glow * (.86 + .28 * hash(x | 0, y | 0, id)); pile.add(part, COL[b], x, y, z, q, g, clamp(.5 + x / 580, 0, 1), hide); area += cells;
+        const li = cells * (1.25 - b * .22); for (let i = 0; i < 6; i++) { const l = zone.p[i], dx = x - l[0], dy = y - l[1]; zone.w[i] += li * Math.exp(-(dx * dx) / 23000 - dy * dy / 16600); } };
+      const at = (c, k) => c >= 0 && c < W && k >= 0 && k < H && occ[k * W + c];
+      for (let k = 0; k < H; k++) for (let c = 0; c < W; c++) {
+        const o = k * W + c; if (!occ[o] || used[o]) continue; const thin = !at(c - 1, k) && !at(c + 1, k), crown = !at(c, k + 1);
+        if (thin && at(c, k + 1) && at(c, k + 2) && !used[o + W] && !used[o + 2 * W] && !at(c - 1, k + 1) && !at(c + 1, k + 1) && !at(c - 1, k + 2) && !at(c + 1, k + 2)) { used[o] = used[o + W] = used[o + 2 * W] = 1; put('3062', Math.min(3, band(o + W)), X(c), Yy(k), null, 3, at(c, k + 3)); continue; } // a narrow stem is round bricks
+        const b = band(o), h0 = hash(c, k, id + 40), ok = (dc, dk) => { const p = o + dc + dk * W; return c + dc < W && k + dk < H && occ[p] && !used[p] && band(p) === b; };
+        const pair = !crown && at(c + 1, k + 1) && ((c + k + id) % 2 === 0 || !(c + 1 < W) || used[o + 1]), two = pair && h0 < .62 && ok(1, 0), up = !crown && h0 < big && ok(0, 1) && ok(0, 2) && at(c, k + 3); let w = 1, h = 1; if (two && up && ok(1, 1) && ok(1, 2) && at(c + 1, k + 3)) { w = 2; h = 3; } else if (up) h = 3; else if (two) w = 2;
+        for (let a = 0; a < w; a++) for (let q = 0; q < h; q++) used[o + a + q * W] = 1;
+        const rim = w === 1 && h === 1 && ((!at(c - 1, k) || !at(c + 1, k)) && h0 > .45 || h0 > .95), hide = at(c, k + h) && (w === 1 || at(c + 1, k + h));
+        put(w === 2 ? (h === 3 ? '3065' : '3023') : h === 3 ? '3005' : crown ? '85861' : rim ? '6141' : '3024', b, X(c) + (w - 1) * 10, Yy(k), null, w * h, hide);
+      }
+      /* Tops. Every column of a lick ends in a round piece with a hollow stud, and in it stands whichever real flame piece
+         fits the room above: the big five-fingered one, the small one, the plain wavy one or the teardrop. */
+      const open = (c, k, n) => { for (let q = k; q < k + n; q++) if (c < 0 || c >= W || q >= H || block[q * W + c] || used[q * W + c]) return false; return true; }, claim = (c, k, n) => { for (let q = k; q < k + n; q++) used[q * W + c] = 1; };
+      for (let k = H - 3; k >= 0; k--) for (let c = 0; c < W; c++) {
+        const o = k * W + c; if (!occ[o] || at(c, k + 1) || own[o] < 0) continue; const L = licks[own[o]]; if (!L) continue; const y = Yy(k + 1), l = at(c - 1, k + 1), rr = at(c + 1, k + 1), pick = hash(c, L.seed, k >> 3), b = Math.max(1, band(o)), yaw = L.yaw + .75 * Math.sin(L.age * (1.7 + pick) + pick * 6.28) + (pick < .5 ? 0 : Math.PI);
+        let reach = 0; while (reach < 13 && k + 1 + reach < H && !at(c, k + 1 + reach) && heat[(k + 1 + reach) * W + c] > .05) reach++; if (!l && !rr) reach += L.tip; const F = (dc, dk, n) => open(c + dc, k + dk, n);
+        if (reach >= 8 && L.big && pick < .8 && F(0, 1, 11) && F(-1, 3, 9) && F(1, 3, 9)) { put('35032b', Math.max(2, b), X(c), y, turn(yaw * .7), 6, 0); claim(c, k + 1, 11); claim(c - 1, k + 3, 9); claim(c + 1, k + 3, 9); }
+        else if (reach >= 6 && pick < .86 && F(0, 1, 8) && F(-1, 3, 8) && F(1, 3, 8)) { if (pick < .55) put('35032c', Math.max(2, b), X(c), y, turn(yaw), 4, 0); else put('6126', b, X(c), y, pick > .7 ? null : HALF, 5, 0); claim(c, k + 1, pick < .55 ? 8 : 10); claim(c - 1, k + 3, 8); claim(c + 1, k + 3, 8); }
+        else if (reach >= 2 && pick < (l || rr ? .52 : .95) && F(0, 1, 4)) { put('37775', b, X(c), y, turn(yaw), 1, 0); claim(c, k + 1, 4); }
+        else if (l !== rr && F(0, 1, 2)) { put('54200', Math.min(3, b + 1), X(c), y, l ? null : HALF, 1, 0); claim(c, k + 1, 2); }
+        else if (!l && !rr && F(0, 1, 3)) { put('4589', Math.min(3, b + 1), X(c), y, null, 2, 0); claim(c, k + 1, 3); }
+      }
+      return area;
+    }
+  }
+
+  /* ------------------------------------------------------------------ the whole fire */
+  class BrickFireplace {
+    constructor(seed, o) {
+      o = o || {}; this.seed = seed; const r = this.r = makeRng(seed); this.look = LOOKS[o.look != null ? o.look : r() * LOOKS.length | 0]; this.tallView = !!o.tall;
+      this.speed = o.speed || 1;                                          // >1 only used to test long burns quickly
+      this.logs = [new Log(r, 0, true), new Log(r, 1, true), new Log(r, 2, true)]; for (const l of this.logs) l.done = true;
+      this.logs.forEach((l, i) => { const w = new Float32Array(l.S).fill(.08); for (let k = 0; k < 2; k++) l.light(2 + r() * (l.S - 4) | 0, 3 + r() * (i < 2 ? 12 : 5) | 0); for (let s = 0, n = [560, 330, 110][i] + r() * 50; s < n; s++) l.age(1, w); });
+      this.room = buildRoom(seed, this.look, this.tallView, this.logs); this.n = 0; this.t = r() * 1000; this.next = null; this.wait = 0; this.crumble = null;
+      const A = 40 + RY * 2, C = SLOTS[2].y + RY, S = (rank, z, y, rows, slot, face, glow) => ({ rank, z, y, rows, slot, face, glow });
+      this.sheets = [ // back to front. slot: whose flames; face: licks that climb the front of that log. rank: which go first when fewer are allowed
+        S(8, -372, 96, 72, 0, 0, .80), S(0, -334, A - 24, 62, 0, 0, .88), S(10, -300, A - 16, 58, 0, 0, .92),
+        S(5, -240, C - 72, 58, 2, 0, .97), S(1, -206, C - 40, 54, 2, 0, 1), S(7, -172, C - 40, 52, 2, 0, 1.03), S(9, -136, C - 64, 50, 2, 0, 1.03), S(2, -82, A - 40, 36, 2, 1, 1),
+        S(4, -56, A - 48, 38, 1, 0, 1), S(6, -28, A - 72, 38, 1, 0, 1), S(3, 8, 0, 34, 1, 1, .95)].map((s, i) => new Sheet(Object.assign(s, { id: i, x: i % 2 ? 10 : 0, studs: i % 2 ? 37 : 38 })));
+      this.maskSheets();
+      this.lights = [[-176, 350, -96, 72, 26, 40], [0, 376, -176, 80, 34, 60], [176, 350, -96, 72, 26, 40], [-160, 470, -200, 80, 70, 60], [0, 500, -200, 80, 70, 60], [160, 470, -200, 80, 70, 60], [0, 30, -70, 224, 10, 90]].map(a => ({ p: a.slice(0, 3), j: a.slice(3) }));
+      this.zone = { p: this.lights.map(l => l.p), w: new Float64Array(7) }; this.want = new Float32Array(7).fill(.4); this.w = new Float32Array(7); this.level = .5; this.calm = .8; this.area = 0; this.gust = 1;
+      this.solid = new Pile(); this.solid.glows = true; this.bed = new Pile(); this.bed.glows = true; this.flames = this.sheets.map(() => new Pile()); this.smokePile = new Pile(); this.chunkPile = new Pile(); this.chunkPile.glows = true; this.sparkPile = new Pile();
+      this.sparks = []; this.puffs = []; this.chunks = []; this.chips = []; this.jets = []; this.embers = []; this.excite = 0; this.nextSnap = 5 + r() * 6; this.nextShift = 40 + r() * 60; this.nextHiss = 12 + r() * 20; this.nextFlare = 15 + r() * 25; this.flareUp = null; this.events = []; this.todo = []; const seen = new Map();
+      for (let i = 0; i < 620 && this.embers.length < BUDGET.high.embers; i++) {
+        const x = Math.round((r() + r() + r() - 1.5) * 15) * 20 + 10, z = -390 + (r() * 19 | 0) * 20, key = x + ':' + z, y = seen.get(key) || 0; if (y > 16 || Math.abs(x) > 330) continue; if (!y && (x + 320) % 80 === 0 && [-350, -200, -50].some(g => Math.abs(z - g) < 20)) continue; seen.set(key, y + 8);
+        this.embers.push({ x, y, z, part: ['6141', '6141', '3024', '54200', '98138'][r() * 5 | 0], q: Q.axis(0, 1, 0, (r() * 4 | 0) * Math.PI / 2), s: r() * 99, f: r(), hot: 0, hop: 0, dead: ['Black', 'Black', 'Dark Bluish Gray', 'Light Bluish Gray', 'White'][r() * 5 | 0] });
+      }
+      this.quality(o.quality || (o.light ? 'light' : 'high')); const sp = this.speed; this.speed = 1; for (let i = 0; i < 60; i++) this.tick(); this.speed = sp;
+    }
+    quality(name) { this.budget = BUDGET[name] || BUDGET.high; for (const s of this.sheets) { s.on = s.rank < this.budget.sheets; if (!s.on) s.licks.length = 0; } this.flames.forEach((p, i) => { if (!this.sheets[i].on) p.clear(); }); }
+    maskSheets() { // cells where a log lies hold no flame; `foot` is where a lick in this layer stands on its own log
+      const logs = this.logs.concat(this.next || []).filter(Boolean).map(l => { const q = pose(l.p); return [l, [-q[0], -q[1], -q[2], q[3]]]; });
+      for (const s of this.sheets) { s.block.fill(0); s.foot.fill(-1); for (const [l, inv] of logs) { const { S, F, B, out } = l; for (let k = 0; k < s.rows; k++) for (let c = 0; c < s.studs; c++) {
+        const d = Q.rot(inv, s.x0 + (c + .5) * 20 - l.p.x, s.y + k * 8 + 4 - l.p.y, s.z - l.p.z), x = Math.floor(d[0] / 20 + S / 2), row = Math.floor((d[1] + LOW) / 8); if (x < -1 || x > S || row < -1 || row > ROWS) continue; let hit = false;
+        for (let a = -1; a < 2 && !hit; a++) for (let b = -1; b < 2; b++) { const X = x + a, R = row + b; if (X < 0 || X >= S || R < 0 || R >= ROWS) continue; const i = R * S + X; if (d[2] < F[i] + 12 + out[i] && d[2] > B[i] - 12) { hit = true; break; } }
+        if (hit) { s.block[k * s.studs + c] = 1; if (l.slot === s.slot && k + 1 > s.foot[c]) s.foot[c] = k + 1; } } } }
+    }
+    scene() {
+      return { seed: this.seed, scale: U * U, open: { x: OX, y: OY }, camera: { eye: [0, 1024, 3040], look: [0, 396, 0], width: this.tallView ? 1230 : 1740, height: 960, near: this.tallView ? 1000 : 1500, far: 4800 }, still: this.room.still, shadow: this.room.shadow, mask: this.room.mask, lights: this.lights, bounce: [OX, BACK, 230, 2] };
+    }
+
+    /* ---- licks */
+    lick(s, x, k, h, w, life, more) {
+      if (s.licks.length > 42) return; const r = this.r, n = r(), X = (x - s.x0) / 20; if (w > 1.2 && s.licks.some(o => o.w > 1.2 && o.age < o.life * .5 && Math.abs(o.x - X) < 1.6)) return; h = Math.min(h, s.rows - k - 12); if (h < 2.5) return;
+      const L = { x: X, k, h, w, life, age: 0, rise: .18 + r() * .22, let: .5 + r() * .35, per: .30 + .16 * Math.sqrt(w * 1.6) * (.8 + r() * .5), ph: r(), pulse: .08 + r() * .14, pinch: r() < .55 ? .55 + r() * .45 : r() * .4, lean: (r() - .5) * 3, sway: Math.min(2.4, .2 + h / 26) * (.5 + r()), hot: .82 + r() * .3, fork: 0, seed: r() * 1e6 | 0, yaw: (r() - .5) * .9, tip: 3 + r() * 5 | 0, big: h > 16 && r() < .6 };
+      Object.assign(L, more); s.licks.push(L); if (n < .3 && h > 16 && !L.fork) { const f = (r() < .5 ? -1 : 1) * (1 + r() * 1.4); s.licks.push(Object.assign({}, L, { w: w * .55, h: h * (.6 + r() * .3), fork: f, seed: L.seed + 7, ph: r() })); } // a split tongue
+    }
+    layer(slot, face) { const list = this.sheets.filter(s => s.on && s.slot === slot && s.face === face); return list[this.r() * list.length | 0]; }
+    breathe() {
+      const r = this.r, t = this.t; this.gust = clamp(1 + .38 * noise(t * .055, 3, 1) + .22 * noise(t * .23, 8, 2), .55, 1.5); const draught = clamp(1.8 - this.calm / this.budget.fuel * 1.2, .65, 1.7), lively = draught * this.budget.fuel, F = this.flareUp; if (F && (F.n -= 1) < 0) this.flareUp = null;
+      const often = n => { let k = Math.floor(n); if (r() < n - k) k++; return k; };
+      for (const l of this.logs) { if (!l || !l.done) continue; const S = l.S, near = (a, x) => { let s = 0, n = 0; for (let d = -3; d <= 3; d++) if (x + d >= 0 && x + d < S) { s += a[x + d]; n++; } return s / n; }; let sum = 0; for (let x = 0; x < S; x++) sum += l.top[x]; const mean = sum / S;
+        const push = this.gust * draught * (l.slot === 2 ? 1 : l.slot === 0 ? 1.05 : .68);
+        for (let q = often(S * mean * DT * lively * (l.slot === 1 ? .6 : 1.75)); q > 0; q--) { // licks off the top, from low flickers to tall tongues
+          let x = 0; for (let g = 0; g < 9; g++) { x = r() * S | 0; if (r() < l.top[x] * 1.1) break; } const s = this.layer(l.slot, 0); if (!s) break; const p = l.at((x + .5 - S / 2) * 20, 0, 0)[0], c = clamp(Math.floor((p - s.x0) / 20), 0, s.studs - 1); if (s.foot[c] < 0) continue;
+          const up = F ? 1 + .75 * Math.exp(-Math.pow((p - F.x) / 110, 2)) : 1, big = Math.pow(r(), 1.7), C = near(l.top, x), h = (5 + 50 * C * (.16 + .95 * big)) * push * up, w = clamp((.5 + h / 12.5) * (.5 + r() * .7), .5, 4);
+          this.lick(s, p, s.foot[c], h, w, (.45 + big * 1.9 + r() * .5) * (F ? .85 : 1)); }
+        const slow = l.slot === 0 ? 0 : 1; for (let q = often(slow * l.cells.length * l.flame * DT * lively * .04); q > 0; q--) { // low licks that hug the face, each over its own burning spot
+          let i = 0, ok = false; for (let g = 0; g < 12 && !ok; g++) { i = l.cells[r() * l.cells.length | 0]; ok = r() < l.fire[i]; } if (!ok) continue; const s = this.layer(l.slot, 1); if (!s) break;
+          const row = i / S | 0, X = i % S, p = l.at((X + .5 - S / 2) * 20, row * 8 - LOW, l.F[i]), c = clamp(Math.floor((p[0] - s.x0) / 20), 0, s.studs - 1); let k = Math.max(0, Math.round((p[1] - s.y) / 8)); while (k < s.rows && s.block[k * s.studs + c]) k++;
+          const big = r() * r(); this.lick(s, p[0], k, (3 + 15 * big) * push * (.7 + l.fire[i] * .5), .5 + big * 1.1, .4 + r() * .9 + big * .8, { tip: 2 + r() * 5 | 0, big: false, pulse: .2, hot: .55 + r() * .35 }); } }
+      if (r() < .05 * this.gust) { const s = this.sheets.find(q => q.on && q.slot === 1 && q.face), e = this.embers[r() * this.embers.length | 0]; if (s) this.lick(s, e.x * .9, 0, 3 + r() * 5, .5, .4 + r() * .7, { tip: 2, big: false }); } // a flicker from the coals
+      for (let i = this.jets.length - 1; i >= 0; i--) { const j = this.jets[i]; if (--j.n < 0) { this.jets.splice(i, 1); continue; } if (j.n % 2 === 0) { const s = this.layer(j.slot, j.face) || this.layer(j.slot, 0); if (s) { const c = clamp(Math.floor((j.x - s.x0) / 20), 0, s.studs - 1); let k = Math.max(0, Math.round((j.y - s.y) / 8), j.face ? 0 : s.foot[c]); if (k > s.rows - 6) continue; while (k < s.rows && s.block[k * s.studs + c]) k++; this.lick(s, j.x, k, j.h * (.7 + r() * .5), .5 + j.h / 26, .35 + r() * .35, { lean: j.lean, pinch: .5, rise: .12, hot: 1.1, big: j.h > 12 }); } } }
+      if ((this.nextFlare -= DT) < 0) { this.nextFlare = 35 + r() * 75; const l = this.logs[2] || this.logs[1]; if (l) this.flareUp = { n: (3 + r() * 4) * TICK, x: l.p.x + (r() - .5) * 300 }; } // now and then a stretch of wood lets go of a lot of gas at once
+    }
+    flare(x, e, slot, y, face) { this.jets.push({ x, y: y || 0, slot: slot == null ? 2 : slot, face: face ? 1 : 0, n: 2 + e * 6 | 0, h: 8 + e * 26, lean: (this.r() - .5) * 3 }); }
+
+    /* ---- what pops, jumps, flies and lands */
+    spark(x, y, z, e, weak) { // one small whole piece, thrown, turned and cooled by swapping its colour
+      if (this.sparks.length > 70) return; const r = this.r, small = r() < .72, life = weak ? 4 + r() * 5 : 9 + r() * 16 * e;
+      this.sparks.push({ x, y, z, vx: (r() - .5) * (weak ? 110 : 310) * (.6 + e), vy: (weak ? 95 : 210) + r() * (weak ? 95 : 340) * (.5 + e), vz: (r() - .35) * 95, part: small ? '37775' : '98138', small, weak: !!weak, age: 0, life, a: r() * 6.28, spin: (r() < .5 ? -1 : 1) * Math.PI / 4 });
+    }
+    /* a burning place on a log: one that can lose a small piece, if asked */
+    spot(chip) {
+      const r = this.r, live = this.logs.filter(l => l && l.done && (!chip || l.slot > 0)); let best = null; if (!live.length) return null;
+      for (let i = 0; i < 40; i++) { const l = live[r() * live.length | 0], g = l.bark[r() * l.bark.length | 0]; if (!g.on || chip && (g.w > 2 || g.h > 1)) continue; best = { l, g }; if (r() < l.fire[g.ci] * .8 + l.glow(g.ci) * .6 && g.row > 4) break; }
+      if (!best) return null; const { l, g } = best, p = l.at(g.x, g.y + 4, g.z + 10); return { l, g, x: p[0], y: p[1], z: p[2] };
+    }
+    /* announce a sound now, and do the visible thing that causes it LEAD ticks from now */
+    plan(kind, x, y, z, e, act) { const tick = this.n + LEAD; this.events.push({ kind, x: x / U, y, z, e, tick }); if (act) this.todo.push({ tick, act }); }
+    crackle() { // small sounds come in clusters, because one split sets off the next
+      const r = this.r, rate = (.26 + this.level * .32 + this.excite) * DT;
+      if (r() < rate) {
+        this.excite = Math.min(5, this.excite + .9); const k = r();
+        if (k < .84) { const e = .12 + r() * r() * .5, s = this.spot();
+          if (r() < .4 || !s) { const h = this.embers[r() * Math.min(this.budget.embers, this.embers.length) | 0]; this.plan('tick', h.x, h.y, h.z, e, () => { h.hot = 1.3; h.hop = 2; }); }
+          else this.plan('tick', s.x, s.y, s.z, e, () => { s.g.hot = .75; if (e > .22) s.g.jump = 2; this.spark(s.x, s.y, s.z, e, true); });
+        } else { const chip = r() < .32, s = this.spot(chip), e = .35 + r() * .4, n = 3 + (r() * 4 | 0); if (s) this.plan('pop', s.x, s.y, s.z, e, () => { this.burst(s, e, n); if (chip) this.throwChip(s, e); }); }
+      }
+      this.excite *= .86;
+      if ((this.nextSnap -= DT) < 0) { this.nextSnap = 18 + r() * 38; const s = this.spot(true), e = .72 + r() * .28, n = 8 + (r() * 8 | 0), chips = 1 + (r() * r() * 3 | 0); if (s) this.plan('snap', s.x, s.y, s.z, e, () => { this.burst(s, e, n); for (let i = 0; i < chips; i++) this.throwChip(i ? this.beside(s) : s, e * (i ? .8 : 1)); }); }
+    }
+    beside(s) { const g = s.l.bark.find(q => q.on && q.w < 3 && q.h === 1 && q !== s.g && Math.abs(q.x - s.g.x) < 60 && Math.abs(q.y - s.g.y) < 30); return g ? Object.assign({}, s, { g }) : s; }
+    burst(s, e, n) { // sap boils in a closed pocket until the wood splits: neighbours jump, the spot glows, gas jets out and burns
+      for (let i = 0; i < n; i++) this.spark(s.x + (this.r() - .5) * 22, s.y, s.z, e); for (const g of s.l.parts) { const d = Math.abs(g.x - s.g.x) + Math.abs(g.y - s.g.y) * 1.4; if (d < 34 + e * 20) { g.hot = Math.max(g.hot, .8 + e * .6); if (g.kind !== 'core' && d < 26 + e * 40) g.jump = 2; } }
+      this.flare(s.x, e * .8, s.l.slot, s.y, s.g.row < 13);
+    }
+    /* A piece leaves the log for good. Its whole flight is worked out at once, so the tap of its landing can be booked in time. */
+    throwChip(s, e) {
+      const g = s.g, l = s.l, r = this.r; if (!g.on) return; const c = l.color(g, this.t), i = g.ci; l.T[i] = 2; l.wet[i] = 0; l.gas[i] = clamp(l.gas[i], .35, .8); l.ash[i] = Math.min(l.ash[i], .1); // fresh wood is bared, and it catches
+      const hot = r() < .72, path = [], up = clamp((g.row - 8) / 10, -.4, 1), far = r() < .62; let x = s.x, y = s.y, z = s.z + 10, vx = (r() - .5) * 380 * (.5 + e), vy = 170 + r() * 230 * e + up * 130, vz = far ? 120 + r() * 210 * (.4 + e * .6) : 40 + r() * 70, a = 0; l.lose(g); const spin = (r() < .5 ? -1 : 1) * (.5 + r() * .7), taps = [];
+      for (let n = 0; n < 60; n++) {
+        path.push([x, y, z, a]); const floor = z > 180 ? 4 : z > -25 ? 0 : 12; x += vx * DT; z += vz * DT; y += vy * DT - 50 * DT; vy -= 100; a += spin; const side = z < 25 ? OX - 20 : 780; if (Math.abs(x) > side) { x = Math.sign(x) * side; vx *= -.3; } if (z > 196) { z = 196; vz = 0; }
+        if (y <= floor) { y = floor; if (taps.length < 2 && Math.abs(vy) > 90) { taps.push(path.length); vy = Math.abs(vy) * (taps.length === 1 ? .34 : .22); vx *= .5; vz *= .45; } else { path.push([x, floor, z, 0]); break; } }
+      }
+      if (this.chips.length > 15) this.chips[0].age = 1e6; this.chips.push({ id: g.id, c: c[0], hot: hot ? 1 : c[1] > 0 ? .7 : 0, path, taps, n: 0, from: this.n, age: 0, keep: 60 + r() * 150, yaw: r() * 6.28, t: g.t, e, coal: path[path.length - 1][2] < -25 });
+    }
+    flyChips() {
+      for (let i = this.chips.length - 1; i >= 0; i--) { const c = this.chips[i], k = Math.min(c.n, c.path.length - 1), p = c.path[k], rest = c.n >= c.path.length - 1;
+        for (const tap of c.taps) if (c.from + tap - LEAD === this.n) this.events.push({ kind: 'drop', x: p[0] / U, y: 0, z: p[2], e: c.e * (tap === c.taps[0] ? .6 : .25), tick: this.n + LEAD });
+        if (rest) { c.age += DT; c.hot *= .992; if (c.coal && c.age > 1) { this.chips.splice(i, 1); const near = this.embers.reduce((a, b) => Math.hypot(b.x - p[0], b.z - p[2]) < Math.hypot(a.x - p[0], a.z - p[2]) ? b : a); near.hot = 1.2; continue; } if (c.age > c.keep + 6) { this.chips.splice(i, 1); continue; } }
+        else if (c.hot > .5 && c.n % 2) this.spark(p[0], p[1], p[2], .3, true);
+        const h = c.hot * (rest ? .82 + .25 * noise(this.t * .9, i * 3.1, 6) : 1), col = h > .74 ? 'Trans-Orange' : h > .42 ? 'Trans-Neon Orange' : h > .2 ? 'Trans-Red' : c.hot > 0 ? (c.age > 45 ? 'Dark Bluish Gray' : 'Black') : c.c, last = c.age > c.keep; // it cools where it lies, and crumbles to a bit of ash at the end
+        this.chunkPile.add(last ? '98138' : c.id, last ? 'Dark Bluish Gray' : col, p[0], p[1], p[2], Q.mul(turn(c.yaw), Q.axis(1, 0, 0, p[3])), h > .2 ? .3 + h * 1.0 : 0, .5, false, c.t); c.n++; }
+    }
+    /* one piece comes away from a log and tumbles into the embers */
+    shed(l, g) { l.lose(g); if (this.chunks.length > 90) return; const p = l.at(g.x, g.y, g.z), c = l.color(g, this.t), r = this.r; this.chunks.push({ id: g.id, c: c[0], glow: c[1], x: p[0], y: p[1], z: p[2] + 6, vx: (r() - .5) * 60, vy: 20 + r() * 40, vz: l.slot === 0 ? -20 : 40 + r() * 50, a: 0, s: (r() - .5) * 1.2, t: g.t }); }
+
+    /* ---- the slow story: fire creeps over each log; a log now and then slips a little; the top one falls into the most burnt
+       lower place; then a new one is built, piece by piece, and has to catch from below */
+    burnDown() {
+      const L = this.logs, r = this.r;
+      if (this.n % 4 === 0) { const dt = DT * 4 * this.speed, reach = []; for (const l of L) if (l && l.done) { const w = l.warm || (l.warm = new Float32Array(l.S)); for (let x = 0; x < l.S; x++) { const X = l.p.x + (x + .5 - l.S / 2) * 20; let q = l.slot < 2 ? .10 : .02; if (l.slot === 2) { for (const o of [L[0], L[1]]) if (o) { const c = o.column(X); q += .7 * o.heat[c] + .05 * o.glowing; } q *= .55 + .9 * smooth(-.25, .5, noise(x / 3.2, l.id, 77)); } else { if (L[2]) q += .22 * L[2].face[L[2].column(X)]; const o = L[1 - l.slot]; if (o) q += .2 * o.heat[o.column(X)]; } w[x] = q; } reach.push([l, w]); }
+        for (const [l, w] of reach) for (let k = 0, m = Math.ceil(dt); k < m; k++) l.age(dt / m, w, k ? null : g => { if (r() < .012 * this.speed) { if (g.w < 3 && r() < .5) this.plan('tick', l.p.x + g.x, 0, 0, .3, () => { if (g.on) this.shed(l, g); }); else this.shed(l, g); } }); }
+      for (const l of L) if (l && l.slip) { const s = l.slip; l.p.y += s.y / 3; l.p.tilt += s.tilt / 3; l.p.z += s.z / 3; if (--s.n <= 0) { l.slip = null; this.maskSheets(); } }
+      if (this.crumble) { const c = this.crumble; c.n++; const old = c.old, l = c.log, a = c.a, b = SLOTS[c.to], k = clamp(c.n / DROP, 0, 1), e = k * k;
+        for (let i = 0, m = Math.ceil(old.parts.length / 12); i < m && c.i < old.parts.length; c.i++) { const g = old.parts[old.parts.length - 1 - c.i]; if (g.on) { this.shed(old, g); i++; } }
+        old.draw(this.chunkPile, this.t); for (const f of ['x', 'y', 'z', 'yaw', 'tilt']) l.p[f] = a[f] + (b[f] - a[f]) * e;
+        if (c.n === DROP - LEAD) this.plan('settle', b.x, b.y, b.z, 1);
+        if (c.n === DROP) { l.p = Object.assign({}, b); this.maskSheets(); for (const g of l.parts) if (g.kind === 'twig' && g.on) this.shed(l, g); for (let i = 0; i < 24; i++) this.spark(b.x + (r() - .5) * 400, 100 + r() * 100, b.z + 80 * c.to, .8); this.flare(b.x - 110, .8, c.to); this.flare(b.x + 100, .8, c.to); for (const h of this.embers) if (r() < .5) { h.hot = .6 + r(); if (r() < .3) h.hop = 2; } for (let i = 0; i < 2; i++) { const s = this.spot(true); if (s && c.to) this.throwChip(s, .8); } }
+        if (c.n > DROP && c.i >= old.parts.length) { this.crumble = null; this.wait = (4 + r() * 3) / Math.min(this.speed, 3); } return; }
+      if (!L[2]) { if ((this.wait -= DT) < 0) { const N = this.next = this.next || new Log(r, 2, false), g = N.parts.filter(q => !q.due).slice(0, 7); if (g.length) { for (const q of g) q.due = true; const p = N.at(g[0].x, g[0].y, g[0].z), act = () => { for (const q of g) q.on = true; }; if (this.n % 2 === 0) this.plan('click', p[0], p[1], p[2], .3 + r() * .25, act); else this.todo.push({ tick: this.n + LEAD, act }); } else if (N.parts.every(q => q.on)) { N.done = true; L[2] = N; this.next = null; this.maskSheets(); this.catchAt = 5 + r() * 5; } } return; }
+      if (this.catchAt > 0 && (this.catchAt -= DT * this.speed) <= 0) { const l = L[2]; let best = -1, X = 0; for (let g = 0; g < 14; g++) { const x = 2 + r() * (l.S - 4) | 0, w = l.p.x + (x + .5 - l.S / 2) * 20, q = L[0].heat[L[0].column(w)] + L[1].heat[L[1].column(w)] + r() * .1; if (q > best) { best = q; X = x; } } l.light(X, 3 + r() * 3 | 0); this.flare(l.p.x + (X - l.S / 2) * 20, .25, 2, l.p.y - 30, true); if (r() < .5) l.light(2 + r() * (l.S - 4) | 0, 4); } // the new log catches where the fire below is hottest
+      if ((this.nextShift -= DT * Math.min(4, this.speed)) < 0) { this.nextShift = 70 + r() * 110; const l = r() < .7 ? L[2] : L[1], e = .3 + r() * .35; if (SLOTS[l.slot].y - l.p.y < 14) { const x = l.p.x + (r() - .5) * 360; this.plan('shift', x, l.p.y, l.p.z, e, () => { l.slip = { n: 3, y: -2 - r() * 4, tilt: (r() - .5) * .014, z: (r() - .3) * 4 }; const n = 6 + e * 16 | 0; for (let i = 0; i < n; i++) this.spark(x + (r() - .5) * 170, l.p.y - 60, l.p.z + 70, e); for (const h of this.embers) if (Math.abs(h.x - x) < 130 && r() < .5) { h.hot = .7 + r() * .6; if (r() < .3) h.hop = 2; } for (const g of l.parts) if (Math.abs(g.x + l.p.x - x) < 80 && g.row < 8 && r() < .4) g.hot = .7; if (r() < .5) { const s = this.spot(true); if (s) this.throwChip(s, e); } this.flare(x, e * .6, l.slot); }); } }
+      if (L[2].burn > L[2].holds && Math.max(L[0].burn, L[1].burn) > .74) { const to = L[0].burn > L[1].burn ? 0 : 1, old = L[to], top = L[2]; for (const s of this.sheets) if (s.slot === 2 || s.slot === to) for (const k of s.licks) k.life = Math.min(k.life, k.age + .3); top.slip = null; top.slot = to; this.crumble = { n: 0, i: 0, to, log: top, old, a: Object.assign({}, top.p) }; L[to] = top; L[2] = null; }
+    }
+    hiss() { // water leaving a damp stretch: a quiet hiss and a thread of white studs
+      const r = this.r; if ((this.nextHiss -= DT) > 0) return; this.nextHiss = 22 + r() * 45; const l = this.logs[2]; if (!l || !l.done) return; let i = -1; for (let g = 0; g < 60 && i < 0; g++) { const c = l.cells[r() * l.cells.length | 0]; if (l.T[c] > .5 && l.wet[c] > .03) i = c; } if (i < 0) return;
+      const S = l.S, p = l.at((i % S + .5 - S / 2) * 20, (i / S | 0) * 8 - LOW, l.F[i]), e = .3 + r() * .5; this.plan('hiss', p[0], p[1], p[2], e, () => { for (let k = 0; k < 9; k++) this.puffs.push({ x: p[0] + (r() - .5) * 10, y: p[1], z: p[2] + 14, v: 95 + r() * 40, age: -k, life: 9 + r() * 8, a: r() * 6.28, l: (r() - .5) * .7, j: r(), part: '98138', steam: true }); });
+    }
+    /* one stop-motion picture. Returns sounds to come: each event's `tick` is the picture it belongs to. */
+    tick() {
+      this.n++; this.t += DT; const { r, t, budget: B } = this; this.events = []; this.chunkPile.clear();
+      for (let i = 0; i < this.todo.length; i++) if (this.todo[i].tick <= this.n) { this.todo[i].act(); this.todo.splice(i--, 1); }
+      this.burnDown(); this.crackle(); this.hiss(); this.breathe(); const z = this.zone; z.w.fill(0); this.area = 0;
+      this.sheets.forEach((s, i) => { if (!s.on) return; s.step(DT, t); const p = this.flames[i]; p.clear(); this.area += s.build(p, z, t, B.big); });
+      const got = this.area / 1850; this.level += (clamp(got, 0, 1.6) - this.level) * .5; this.calm += (got - this.calm) * .006;   // the draught slowly evens the fire out
+      for (let i = 0; i < 6; i++) this.want[i] = z.w[i] / 330;
+      // logs and embers
+      this.solid.clear(); for (const l of this.logs) if (l) l.draw(this.solid, t, false, l.slot === 0 && this.logs[1]); if (this.next) this.next.draw(this.solid, t);
+      this.bed.clear(); let bed = 0; const ne = Math.min(B.embers, this.embers.length);
+      for (let i = 0; i < ne; i++) { const e = this.embers[i], c = 1 - Math.abs(e.x) / 380, h = .42 * c + .45 * noise(e.s, t * .07, 3) + .12 * noise(e.s, t * .6, 5) + e.hot; e.hot *= .8; const lit = h > .2; bed += lit ? h : 0;
+        this.bed.add(e.part, h > .62 ? 'Trans-Orange' : h > .36 ? 'Trans-Neon Orange' : lit ? 'Trans-Red' : e.dead, e.x, e.y + (e.hop > 0 ? 12 : 0), e.z, e.q, lit ? .35 + h * .9 : 0, e.f); if (e.hop) e.hop--; }
+      this.want[6] = bed / ne * 3.1;
+      this.flyChips();
+      // pieces falling from the logs
+      for (let i = this.chunks.length - 1; i >= 0; i--) { const c = this.chunks[i]; if (c.y < 14) { const e = this.embers[r() * ne | 0]; e.hot = 1.1; this.chunks.splice(i, 1); continue; } this.chunkPile.add(c.id, c.c, c.x, c.y, c.z, Q.mul(Q.axis(1, 0, 0, c.a), Q.axis(0, 0, 1, c.a * .6)), c.glow, .5, false, c.t); c.x += c.vx * DT; c.y += c.vy * DT; c.z += c.vz * DT; c.vy -= 95; c.a += c.s; }
+      // sparks
+      const sp = this.sparkPile; sp.clear();
+      for (let i = this.sparks.length - 1; i >= 0; i--) { const s = this.sparks[i], k = s.age / s.life; if (k >= 1 || s.y > 900) { this.sparks[i] = this.sparks[this.sparks.length - 1]; this.sparks.pop(); continue; }
+        const c = s.small ? (k < .9 || s.weak ? 'Trans-Orange' : 'Black') : k < .25 ? 'Trans-Yellow' : k < .6 ? 'Trans-Orange' : k < .85 ? 'Trans-Red' : 'Black';
+        sp.add(s.part, c, s.x, s.y, s.z, Q.mul(Q.axis(0, 0, 1, s.a), Q.axis(1, 0, 0, s.a * .7)), c === 'Black' ? .02 : 1.45 - k * .95, s.a % 1);
+        s.age++; s.a += s.spin; s.x += s.vx * DT + noise(t * 2, i, 4) * 8; s.y += s.vy * DT; s.z += s.vz * DT; s.vx *= .9; s.vz *= .9; s.vy = s.vy * .93 - 26 + (s.z < 0 ? 19 : -22);
+        if (s.y < 2) { s.y = 2; s.vy = 0; s.vx *= .4; s.vz = 0; } if (s.z > 90) s.z = 90; if (Math.abs(s.x) > OX - 15) s.x = Math.sign(s.x) * (OX - 15); if (s.y > OY - 20 && s.z > -30) s.z = -30; }
+      /* smoke: loose single studs, black where they leave the fire, then gray, then white, thinning out as they rise */
+      if (this.puffs.length < B.smoke - 8 && r() < .1 + B.smoke / 260) { const side = r() < .2, x = side ? (r() < .5 ? -1 : 1) * (225 + r() * 90) : (r() - .5) * 420, y = side ? 250 + r() * 120 : 460 + r() * 90, zz = -330 + r() * 190, n = 3 + (r() * 6 | 0);
+        for (let i = 0; i < n; i++) this.puffs.push({ x: x + (r() - .5) * 70, y: y + (r() - .5) * 60, z: zz + (r() - .5) * 40, v: 66 + r() * 60, age: -(r() * 6 | 0), life: 24 + r() * 26, a: r() * 6.28, l: (r() - .5) * .7, j: r(), part: r() < .82 ? '6141' : '98138' }); }
+      const sm = this.smokePile; sm.clear();
+      for (let i = this.puffs.length - 1; i >= 0; i--) { const p = this.puffs[i]; if (p.age > p.life || p.y > OY + 40) { this.puffs[i] = this.puffs[this.puffs.length - 1]; this.puffs.pop(); continue; }
+        if (p.age >= 0) { const k = p.steam ? 2 : p.age / p.life * .8 + p.j * .5; sm.add(p.part, k < .28 ? 'Black' : k < .58 ? 'Dark Bluish Gray' : k < .95 ? 'Light Bluish Gray' : 'White', p.x, p.y, p.z, Q.mul(Q.axis(0, 1, 0, p.a), Q.axis(1, 0, 0, p.l)), 0, 0, false, .8 + p.j * .3); }
+        p.age++; p.y += p.v * DT; p.x += (noise(p.y / 90, p.x / 160, t * .3) * 95) * DT; if (p.age % 2 === 0) { p.a += .5; p.l += (p.j - .5) * .3; } }
+      return this.events;
+    }
+    /* what the renderer needs right now; called every displayed frame so the light moves smoothly between ticks */
+    frame(sec, dt) {
+      const k = 1 - Math.exp(-dt * 13), f = this.fr || (this.fr = { solids: [this.room.grate, this.bed, this.solid, this.chunkPile, this.smokePile], clears: [...this.flames.map((pile, i) => ({ pile, alpha: i < 3 ? .82 : .78 })), { pile: this.sparkPile, alpha: .95 }, { pile: this.room.lights, alpha: .9 }], w: this.w, flick: [1, 1, 1, 1], amb: [.085, .078, .085], fire: [1.0, .43, .125], ember: [1.0, .20, .035], exposure: 1.9, glow: .42, bounce: 0 });
+      let s = 0; for (let i = 0; i < 7; i++) { this.w[i] += (this.want[i] - this.w[i]) * k; if (i < 6) s += this.w[i]; } f.bounce = s * .42;
+      const T = sec % 86400; for (let i = 0; i < 4; i++) f.flick[i] = .95 + .08 * noise(T * 5.1, i * 7, 11) + .06 * noise(T * 1.3, i * 5, 12); return f;
+    }
+    dynamic() { return [this.bed, this.solid, this.chunkPile, this.smokePile, this.sparkPile, ...this.flames]; }
+    fixed() { return [this.room.grate, this.room.lights]; }
+  }
+  Yule.logs = Yule.logs || {}; Yule.logs.brickFireplace = { Fire: BrickFireplace, title: 'Brick fireplace', looks: LOOKS.map(l => l.name), TICK };
+}
+</script>
+<script>
+/* ==== shared/player.js ==== */
+/* player.js: puts any log on a screen. Owns the start button, full screen, sleep prevention, the
+   picture clock, sound timing, picture quality and the small set of controls. A log supplies
+   { Fire, title, looks, TICK } where Fire has scene(), tick(), frame(), dynamic() and fixed(). */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+Yule.play = function (log) {
+  const $ = id => document.getElementById(id), KEY = 'yule:' + log.title, DT = 1000 / log.TICK;
+  // area: the most pixels drawn, in millions. Memory for the light maps grows with it, and phones have little to spare.
+  const LEVELS = {
+    high: { area: 2.6, aa: 4, soft: 5, seg: 14, shadow: 512, bloom: true, msaa: true, fps: 30 },
+    medium: { area: 1.1, aa: 3, soft: 4, seg: 12, shadow: 512, bloom: true, msaa: true, fps: 30 },
+    light: { area: .7, aa: 2, soft: 3, seg: 9, shadow: 384, bloom: false, msaa: false, fps: 20 },
+  }, ORDER = ['light', 'medium', 'high'];
+  const tv = /tizen|web0s|webos|smart-?tv|smarttv|bravia|aft[a-z]|crkey|googletv|viera|hbbtv|roku/i.test(navigator.userAgent) || navigator.deviceMemory <= 2;
+  const hand = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  const set = Object.assign({ volume: .6, quality: 'auto', look: 'surprise', delay: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* private window: settings last for this visit */ } };
+  let auto = tv ? 'light' : hand ? 'medium' : 'high', cap = 'high', flat = false, canvas = $('fire'), R, fire, ctx, sound, muted = false, begun = false, lock = null, broken = false, checked = false;
+  const levelName = () => { const n = set.quality === 'auto' ? auto : LEVELS[set.quality] ? set.quality : 'high'; return ORDER[Math.min(ORDER.indexOf(n), ORDER.indexOf(cap))]; };
+  const level = () => LEVELS[levelName()], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- building a scene */
+  const size = () => { const w = innerWidth || 640, h = innerHeight || 360, k = Math.min(devicePixelRatio || 1, Math.sqrt((flat ? .9 : level().area) * 1e6 / (w * h))); return [Math.max(64, w * k | 0), Math.max(64, h * k | 0)]; };
+  let made = null;
+  function renderer() {                                       // 3D if it works here, plain drawing if not
+    const L = level(); if (R && !R.dead && made === L && (R.kind === 'simple') === flat) return;
+    if (R) { try { if (!R.dead) R.destroy(); } catch (e) { /* its graphics are already gone */ } if (R.dead || flat || made.msaa !== L.msaa) newCanvas(); } R = null;
+    if (!flat) try { R = new Yule.Renderer(canvas, L); } catch (e) { flat = true; say('This browser can\'t draw the fire in 3D (' + e.message + '), so this is a simpler drawing of the same bricks.'); newCanvas(); }
+    if (flat) R = new Yule.FlatRenderer(canvas, L); Object.assign(R.opt, L); made = L;
+  }
+  function build(fresh) {
+    const tall = innerHeight > innerWidth;                    // a phone held upright, or a screen hung on its side
+    if (fresh || !fire || fire.tallView !== tall) fire = new log.Fire(Date.now().toString(36) + Math.random().toString(36).slice(2), { look: set.look === 'surprise' ? null : log.looks.indexOf(set.look), quality: flat ? 'light' : levelName(), tall });
+    renderer(); fire.quality(flat ? 'light' : levelName()); checked = false; seen = null; same = 0;
+    const [w, h] = size(); canvas.width = w; canvas.height = h;
+    try { R.setScene(fire.scene(), w, h); for (const p of fire.fixed()) R.upload(p); } catch (e) { if (flat) throw e; return simpler(e.message); }
+    if (!R.ready) { $('build').hidden = false; $('build').style.setProperty('--p', 0); } quiet();
+  }
+  function newCanvas() { const x = R && R.gl && !R.dead && R.gl.getExtension('WEBGL_lose_context'), c = canvas.cloneNode(false); c.classList.remove('on'); canvas.replaceWith(c); canvas = c; wire(); if (x) x.loseContext(); } // hands the old picture's memory back at once
+  /* the 3D picture failed in a way that trying again won't cure: draw the same pieces the plain way */
+  function simpler(why) { console.warn('Yule: ' + why); if (flat) return fail(why); flat = true; say('The 3D picture failed on this device (' + why + '), so this is a simpler drawing of the same bricks.'); build(false); }
+  const fail = m => { broken = true; quiet(); $('build').hidden = true; $('card').hidden = true; $('bar').hidden = true; $('sorry').hidden = false; $('why').textContent = m; };
+  let sayT; function say(m, ms) { $('note').textContent = m; $('note').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { $('note').hidden = true; }, ms || 15000); }
+
+  /* ---- losing the graphics chip. Phones do this when memory runs short, and the picture freezes. The roar
+     stops with the picture, the page says what happened, and the fire is drawn again at a lighter setting. */
+  let losses = 0, saving = null;
+  function lost(why) {
+    if (saving || flat || broken) return; const away = document.visibilityState !== 'visible'; if (!away) losses++; if (R) { R.dead = true; R.ready = false; } quiet();
+    if (!away) cap = ORDER[Math.max(0, ORDER.indexOf(levelName()) - 1)];
+    if (!away) say(why + (losses > 2 ? ' It kept happening, so this is a simpler drawing of the same bricks.' : ' Lighting it again with a lighter picture.')); if (losses > 2) flat = true;
+    const again = () => { if (document.visibilityState !== 'visible') { saving = setTimeout(again, 700); return; } saving = null; try { build(false); } catch (e) { fail(e.message); } };
+    saving = setTimeout(again, 700);
+  }
+  function wire() {
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (e.target === canvas) lost('The picture stopped because this device ran short of graphics memory.'); });
+  }
+  const quiet = () => { if (sound) sound.hush(document.visibilityState !== 'visible' || broken || stalled || !R || !R.ready); };
+
+  /* ---- the clock
+     Pictures change 12 times a second. The next one is worked out early, its sounds are booked on the
+     speaker's own clock for the moment it will be seen, and only then is it shown. */
+  let alive = 0, stalled = false, due = 0, ready = false, last = 0, lastDraw = 0, slow = 0, since = 0, sinceN = 0, prevLevel = .5, seen = null, same = 0, looks = 0, fps = 0;
+  function heardAt(ms) {                                      // page time -> speaker time, allowing for output delay
+    let s = null; try { s = ctx.getOutputTimestamp && ctx.getOutputTimestamp(); } catch (e) { /* older browser */ }
+    if (s && s.performanceTime > 0 && s.contextTime > 0 && Math.abs(s.contextTime - ctx.currentTime) < 1 && Math.abs(s.performanceTime - performance.now()) < 1000) return s.contextTime + (ms - s.performanceTime) / 1000;
+    return ctx.currentTime + (ms - performance.now()) / 1000 - (ctx.outputLatency || ctx.baseLatency || 0);
+  }
+  function prepare() {                                        // work out the next picture and book its sounds
+    const ev = fire.tick(); ready = true;
+    if (sound && !muted && ctx.state === 'running') {
+      for (const e of ev) sound.hit(e, heardAt(due + (e.tick - fire.n) * DT + set.delay));               // the sound chain itself adds about 7 ms, which covers the screen lighting up
+      sound.bed(fire.level, fire.level - prevLevel, heardAt(due + set.delay));
+    } prevLevel = fire.level;
+  }
+  function loop(now) {
+    requestAnimationFrame(loop); alive = performance.now(); if (stalled) { stalled = false; quiet(); } if (broken || saving) return;
+    try {
+      if (R.kind === '3D' && R.gl.isContextLost()) return lost('The picture stopped because this device took its graphics away.');
+      if (!R.ready) {
+        const p = R.bakeStep(begun ? 24 : 12); $('build').style.setProperty('--p', p); if (!R.ready) return;
+      }
+      if (!checked) {                                         // first picture of a new scene
+        for (const p of fire.dynamic()) R.upload(p); R.check(fire.frame(now / 1000, 1)); checked = true; $('build').hidden = true; canvas.classList.add('on'); if (!begun && !$('card').classList.contains('on')) { $('card').classList.add('on'); $('loud').focus(); } // only now can it be started
+        due = now + 60; ready = false; last = lastDraw = since = now; sinceN = slow = 0; quiet(); return;
+      }
+      const wait = 1000 / level().fps - 5, moving = begun || !still; if (now - lastDraw < wait && !(moving && ready && now + 8 >= due)) { if (!R.fine) R.bakeStep(4); return; }
+      if (now - due > 600) { due = now + 30; ready = false; }  // the page was asleep: carry on from here, never race to catch up
+      let fresh = false; if (moving) { if (!ready) prepare(); if (now + 8 >= due) { fresh = true; ready = false; due += DT; } }
+      if (fresh) for (const p of fire.dynamic()) R.upload(p);
+      if (fresh || R.kind === '3D') { R.frame(fire.frame(now / 1000, Math.min(.2, (now - last) / 1000))); last = now; } lastDraw = now;
+      /* Look at the screen itself now and then: if the picture is the same over and over while pieces should
+         be moving, the drawing has failed without saying so. */
+      if (fresh && ++looks % (looks < 60 || same ? 6 : 60) === 0) { const v = R.sample(); same = v === seen || R.dark ? same + 1 : 0; seen = v; if (same > 3) { same = 0; return simpler(R.dark ? 'the picture went blank' : 'the picture was not changing'); } }
+      if (moving && !ready) prepare();                         // use the spare time now, for the picture after this one
+      if (!R.fine) { R.bakeStep(4); since = now; sinceN = 0; return; }  // finer light, worked out while the fire burns
+      sinceN++; if (now - since > 5000) {
+        fps = sinceN * 1000 / (now - since); since = now; sinceN = 0; details();
+        slow = !flat && fps < level().fps * .72 && document.visibilityState === 'visible' ? slow + 1 : 0;
+        if (slow >= 2 && set.quality === 'auto' && levelName() !== 'light') { slow = 0; auto = ORDER[ORDER.indexOf(levelName()) - 1]; build(false); }
+      }
+    } catch (e) { console.error(e); if (R && R.kind === '3D' && R.gl.isContextLost()) lost('The picture stopped because this device took its graphics away.'); else try { simpler(e.message); } catch (x) { fail(x.message); } }
+  }
+  // the crackle belongs to the picture: if the browser stops drawing, it goes quiet too
+  setInterval(() => { if (begun && !stalled && !broken && document.visibilityState === 'visible' && performance.now() - alive > 2500) { stalled = true; quiet(); say('This browser has paused the picture. Tap the screen, or open the page on its own.'); } }, 1000);
+  const details = () => { $('about').textContent = 'Picture: ' + (R ? R.about : 'none') + ', ' + levelName() + (fps ? ', ' + Math.round(fps) + ' a second' : '') + (losses ? ', restarted ' + losses + ' times' : ''); };
+
+  /* ---- starting, sound, sleep */
+  async function awake() { try { if (navigator.wakeLock && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; } $('sleep').hidden = !!lock; }
+  function audio() {
+    if (ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    ctx = new A({ latencyHint: 'interactive' }); sound = new Yule.FireSound(ctx, fire.seed, level() === LEVELS.light); if (ctx.resume) ctx.resume();
+  }
+  function full() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (f) try { const p = f.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed here: it still fills the window */ } }
+  function start(loud) {
+    if (begun || broken || !checked) return; begun = true; muted = !loud; if (loud) { audio(); if (sound) sound.volume(set.volume, 2.5); }
+    awake(); $('card').hidden = true; label(); $('bar').hidden = false; details(); show(); $('fullb').focus(); quiet();
+  }
+  function mute(m) { muted = m; if (!m) { audio(); if (ctx && ctx.resume) ctx.resume(); } if (sound) sound.volume(m ? 0 : set.volume); label(); }
+  const label = () => { $('mute').textContent = muted ? 'Turn sound on' : 'Turn sound off'; $('vol').value = Math.round(set.volume * 100); $('delay').value = set.delay; $('delayv').textContent = set.delay ? (set.delay > 0 ? '+' : '−') + Math.abs(set.delay) + ' ms' : 'even'; $('quality').value = set.quality; $('look').value = set.look; };
+
+  /* ---- controls appear on any movement or key and leave by themselves */
+  let timer, away = false; const visible = () => $('bar').classList.contains('on');
+  function hide() { clearTimeout(timer); $('bar').classList.remove('on'); document.body.classList.add('quiet'); if ($('bar').contains(document.activeElement)) canvas.focus(); }
+  function show() { if (!begun || away) return; $('bar').classList.add('on'); document.body.classList.remove('quiet'); clearTimeout(timer); timer = setTimeout(hide, 5000); }
+  let px = -1, py = -1; addEventListener('pointermove', e => { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 3) { px = e.clientX; py = e.clientY; show(); } });
+  addEventListener('pointerdown', show);
+  addEventListener('keydown', e => {
+    const k = e.key, field = /^(SELECT|INPUT)$/.test(e.target.tagName);
+    if (!begun) { const b = [$('loud'), $('soft')], i = b.indexOf(document.activeElement); if (/^Arrow/.test(k)) { b[i === 0 ? 1 : 0].focus(); e.preventDefault(); } else if (k === 'Enter' && i < 0) start(true); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((k === 'h' || k === 'H') && !e.repeat) { away = !away; if (away) { hide(); say('Controls hidden. Press H to bring them back.', 3000); } else { $('note').hidden = true; show(); } return; }  // H keeps the controls away until H is pressed again
+    if (k === 'm' || k === 'M') { mute(!muted); show(); } else if (k === 'f' || k === 'F') full(); else if (k === 'n' || k === 'N') build(true);
+    else if (!visible()) { if (away && !/^Arrow(Up|Down)$/.test(k)) return; if (k === 'Escape' || k === 'Tab' && !show()) return; if (k === 'ArrowUp' || k === 'ArrowDown') { set.volume = Math.max(0, Math.min(1, set.volume + (k === 'ArrowUp' ? .05 : -.05))); if (sound && !muted) sound.volume(set.volume); save(); label(); } show(); if (!away && /^(Enter| |Arrow)/.test(k)) { $('mute').focus(); e.preventDefault(); } }
+    else { show(); if (k === 'Escape' || k === 'GoBack') hide(); else if (/^Arrow(Left|Right)$/.test(k) && e.target.type !== 'range') { const c = [...$('bar').querySelectorAll('button,input,select')], i = c.indexOf(document.activeElement); c[(i + (k === 'ArrowRight' ? 1 : c.length - 1)) % c.length].focus(); e.preventDefault(); } else if (field) return; }
+  });
+  $('loud').onclick = () => start(true); $('soft').onclick = () => start(false); $('mute').onclick = () => mute(!muted); $('fullb').onclick = full; $('fresh').onclick = () => build(true);
+  $('vol').oninput = e => { set.volume = e.target.value / 100; if (muted && begun) mute(false); else if (sound) sound.volume(set.volume); save(); show(); };
+  $('delay').oninput = e => { set.delay = +e.target.value; save(); label(); show(); };
+  $('quality').onchange = e => { set.quality = e.target.value; cap = 'high'; losses = 0; flat = false; save(); slow = 0; build(false); };
+  $('look').onchange = e => { set.look = e.target.value; save(); build(true); };
+  document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; quiet(); if (on) { ready = false; due = performance.now() + 60; if (begun) awake(); if (ctx && ctx.state !== 'running' && ctx.resume) ctx.resume(); } });
+  // A change of size only stretches or crops the picture at first. It is drawn afresh once the window has settled
+  // into a different shape, so a phone's sliding toolbars can't keep starting it over.
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (broken || saving) return; const [w, h] = size(), a = w / h, b = canvas.width / canvas.height; if (Math.abs(a / b - 1) > .12 || w > canvas.width * 1.25) build(false); }, 700); });
+  for (const l of log.looks) { const o = document.createElement('option'); o.value = o.textContent = l; $('look').append(o); }
+  wire(); try { label(); build(true); } catch (e) { fail(e.message); }
+  requestAnimationFrame(loop);
+  Yule.now = { get fire() { return fire; }, get renderer() { return R; }, get sound() { return sound; }, get quality() { return levelName(); }, lost, set, start };   // for looking inside from the console
+};
+</script>
+<script>Yule.play(Yule.logs.brickFireplace);</script>
+</body>
+</html>
