@@ -2,6 +2,8 @@
 
 Digital yule logs for a TV or any screen, served at https://yule.blocknothing.org/
 
+Made with [Claude](https://claude.com).
+
 | Page | Address | File |
 | --- | --- | --- |
 | Front page | `/` | `index.html`, with its pictures in `pictures/` |
