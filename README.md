@@ -21,4 +21,6 @@ Put it in its own folder as `<name>/index.html`, add a house for it to the front
 
 GitHub Pages publishes the root of the `main` branch on every push.
 
-The front page uses the Rubik typeface; its licence is in `rubik-license.txt`.
+## License
+
+Everything here is released under [CC0 1.0](LICENSE): use it for anything, no credit needed. The one exception is the Rubik typeface built into the front page (`index.html`), which keeps its own license, in `rubik-license.txt`.
