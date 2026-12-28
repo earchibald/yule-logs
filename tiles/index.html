@@ -1178,5 +1178,6 @@ Yule.play = function (log) {
 };
 </script>
 <script>Yule.play(Yule.logs.magnetTileFire);</script>
+<script>if (navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-vr').then(yes => { if (yes) for (const f of ['vr', 'tiles']) { const s = document.createElement('script'); s.src = '../vr/' + f + '.js'; s.async = false; document.body.append(s); } }).catch(() => {});</script>
 </body>
 </html>
