@@ -881,7 +881,7 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
       this.len = S * 20; const parts = this.parts = [], F = this.F = new Float32Array(n).fill(NaN), B = this.B = new Float32Array(n), kind = this.kind = new Uint8Array(n), out = this.out = new Float32Array(n); // kind: 1 bark, 2 bare wood, 3 inside a split, 4 knot, 5 cut end
       // the shape
       const thick = .93 + r() * .1, taper = (r() - .5) * .22, bendY = (r() - .5) * 30, bendZ = (r() - .5) * 44, turnAt = .3 + r() * .4, lean = (r() - .5) * 14, broken = [r() < .4 ? 2 + r() * 3 : .8, r() < .4 ? 2 + r() * 3 : .8];
-      const knots = Array.from({ length: 1 + (r() * 3 | 0) }, () => ({ x: 3 + r() * (S - 7) | 0, row: 6 + (r() * 7 | 0), s: 2.2 + r() * 1.6 })), splits = Array.from({ length: r() < .75 ? 1 + (r() * 2 | 0) : 0 }, () => { const l = 7 + r() * 12, left = r() < .5; return { a: left ? 0 : S - l, b: left ? l : S, row: 5 + r() * 9, k: r() * 99 }; });
+      const knots = Array.from({ length: 1 + (r() * 2 | 0) }, () => ({ x: 3 + r() * (S - 7) | 0, row: 6 + (r() * 7 | 0), s: 2.2 + r() * 1.6 })), splits = Array.from({ length: r() < .75 ? 1 + (r() * 2 | 0) : 0 }, () => { const l = 7 + r() * 12, left = r() < .5; return { a: left ? 0 : S - l, b: left ? l : S, row: 5 + r() * 9, k: r() * 99 }; });
       for (let x = 0; x < S; x++) {
         const u = (x + .5) / S, arch = u < turnAt ? u / turnAt : (1 - u) / (1 - turnAt), k = thick * (1 + taper * (u - .5) * 2) * (1 + .075 * noise(x / 4.2, id, 1)), ry = RY * k, rz = RZ * k, yc = bendY * (arch - .5) + noise(x / 6, id, 3) * 9, zc = bendZ * (arch - .5) + lean * (u - .5) + noise(x / 6, id, 4) * 7;
         for (let row = 0; row < ROWS; row++) {
@@ -893,6 +893,7 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
           F[i] = Math.round(z / 10) * 10; B[i] = Math.round((zc - h) / 10) * 10; if (F[i] - B[i] < 20) B[i] = F[i] - 20; kind[i] = t;
         }
       }
+      if (knots[1] && Math.abs(knots[0].x - knots[1].x) < 4) knots.pop(); // two knots never share a spot
       for (const o of knots) { let z = -1e9; for (let a = 0; a < 2; a++) for (let b = 0; b < 5; b++) { const v = F[(o.row + b) * S + o.x + a]; if (v > z) z = v; } o.z = z; o.ok = z > -1e8; if (o.ok) for (let a = 0; a < 2; a++) for (let b = 0; b < 5; b++) { const i = (o.row + b) * S + o.x + a; if (isNaN(F[i])) o.ok = false; else { F[i] = z; kind[i] = 4; } } }
       const has = (x, row) => x >= 0 && x < S && row >= 0 && row < ROWS && F[row * S + x] === F[row * S + x]; this.has = has;
       for (let row = 0; row < ROWS; row++) for (let x = 0; x < S; x++) if (has(x, row) && kind[row * S + x] !== 4 && (!has(x - 1, row) || !has(x + 1, row))) kind[row * S + x] = 5;
@@ -915,17 +916,20 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
       }
       // the inside, one layer deep behind the bark, seen where a piece has popped or burnt off
       for (let row = 1; row < ROWS - 1; row++) for (let x = 0; x < S;) { let done = 0; if (has(x, row)) for (const h of [3, 1]) { for (let w = 4; w > 0 && !done; w--) { let z = 1e9, ok = true; for (let a = 0; a < w && ok; a++) for (let b = 0; b < h && ok; b++) { if (!has(x + a, row + b)) ok = false; else z = Math.min(z, F[(row + b) * S + x + a] - 30); } if (ok) for (let a = 0; a < w && ok; a++) for (let b = 0; b < h; b++) if (F[(row + b) * S + x + a] - 30 - z > 10 || full[((row + b) * S + x + a) * D + slotOf(z)] || z - 10 < B[(row + b) * S + x + a]) ok = false; if (ok && clear(x, row, w, h, z)) { add('core', null, w, h, x, row, z, false, draw1(r, W.wood)); done = w; } } if (done) break; } x += done || 1; }
-      // knots: a round tile facing out, with an eye; stubs: a short branch, built out from the face or standing on top
-      const extra = (what, part, x, y, z, q, c, ci) => parts.push({ kind: what, id: part, w: 1, h: 1, row: ci / S | 0, ci, x, y, z, q, stud: true, c, j: r(), f: r(), hot: 0, jump: 0, on: whole, due: whole, t: .95 });
-      const X = x => (x - S / 2) * 20; for (const o of knots) { if (!o.ok) continue; const x = X(o.x + 1), y = (o.row + 2.5) * 8 - LOW, i = (o.row + 2) * S + o.x, stub = !this.stub && r() < .5; out[i] = stub ? 40 : 12;
-        if (stub) { this.stub = true; const l = 1 + (r() * 2 | 0); for (let k = 0; k < l; k++) extra('knot', '3941', x, y, o.z + k * 24, FACE, draw1(r, W.bark), i); extra('knot', '4032', x, y, o.z + l * 24, FACE, draw1(r, W.end), i); }
-        else { extra('knot', '14769', x, y, o.z, FACE, W.dash ? 'Dark Bluish Gray' : 'Dark Brown', i); extra('eye', '98138', x, y, o.z + 8, FACE, 'Medium Nougat', i); } }
-      if (slot === 2 && r() < .7) { const x = 4 + r() * (S - 8) | 0; let row = ROWS - 1; while (row > 8 && !has(x, row)) row--; const z = F[row * S + x] - 10, l = 1 + (r() * 3 | 0), i = row * S + x; let y = (row + 1) * 8 - LOW; for (let k = 0; k < l; k++, y += 24) extra('twig', '3062', X(x) + 10, y, z, null, draw1(r, W.bark), i); extra('twig', '6141', X(x) + 10, y, z, null, draw1(r, W.end), i); }
-      parts.sort((a, b) => a.row - b.row || a.x - b.x); this.bark = parts.filter(g => g.kind === 'bark' || g.kind === 'end');
+      // knots and stubs: small round pieces facing out from the bark; twigs: a short branch standing on top
+      /* Each of these is a stack, inner piece first. It burns with the wood it stands on and comes apart from the outside in; until
+         it has gone, the pieces holding it stay put, so nothing is ever left hanging in the air. */
+      const stacks = this.stacks = []; let st = null; const begin = (i, x0, x1, r0, r1, z, reach) => { st = { i, pieces: [], left: 0 }; stacks.push(st); out[i] = reach; for (const g of parts) if (!g.stack && g.kind !== 'core' && g.z === z && g.x + g.w * 10 > x0 && g.x - g.w * 10 < x1 && g.row < r1 && g.row + g.h > r0) (g.holds || (g.holds = [])).push(st); };
+      const extra = (what, part, x, y, z, q, c, ci) => { st.left++; parts.push({ stack: st, step: st.pieces.length, kind: what, id: part, w: 1, h: 1, row: ci / S | 0, ci, x, y, z, q, stud: true, c, j: r(), f: r(), hot: 0, jump: 0, on: whole, due: whole, t: .95 }); st.pieces.push(parts[parts.length - 1]); };
+      const X = x => (x - S / 2) * 20; for (const o of knots) { if (!o.ok) continue; const stub = !this.stub && r() < .5, eye = r() * 4 | 0; if (stub) this.stub = true; // four small round pieces to a knot; a stub is the same with some of them grown into broken-off lengths
+        for (let k = 0; k < 4; k++) { const a = k & 1, b = k >> 1, x = X(o.x + a) + 10, y = (o.row + 2.5) * 8 - LOW + (b ? 10 : -10), i = (o.row + (b ? 3 : 1)) * S + o.x + a, l = stub ? (r() * 3 | 0) + (k === eye ? 1 : 0) : 0; begin(i, x - 10, x + 10, o.row + (b ? 2.5 : 0), o.row + (b ? 5 : 2.5), o.z - 10, 12 + l * 24);
+          for (let q = 0; q < l; q++) extra('knot', '3062', x, y, o.z + q * 24, FACE, draw1(r, W.bark), i); extra('knot', l || r() < .6 ? '6141' : '98138', x, y, o.z + l * 24, FACE, l || k === eye ? draw1(r, W.end) : W.dash ? W.dash[r() * W.dash.length | 0] : r() < .6 ? 'Dark Brown' : draw1(r, W.bark), i); } }
+      if (slot === 2 && r() < .7) { const x = 4 + r() * (S - 8) | 0; let row = ROWS - 1; while (row > 8 && !has(x, row)) row--; const z = F[row * S + x] - 10, l = 1 + (r() * 3 | 0), i = row * S + x; let y = (row + 1) * 8 - LOW; begin(i, X(x), X(x) + 20, row, row + 1, z, 0); for (let k = 0; k < l; k++, y += 24) extra('twig', '3062', X(x) + 10, y, z, null, draw1(r, W.bark), i); extra('twig', '6141', X(x) + 10, y, z, null, draw1(r, W.end), i); }
+      for (const q of stacks) for (const g of q.pieces) g.at = 1 - (q.pieces.length - g.step) / (q.pieces.length + .35) * (.68 + .24 * q.pieces[0].j); parts.sort((a, b) => !!a.stack - !!b.stack || (a.stack ? a.step - b.step : a.row - b.row || a.x - b.x)); this.bark = parts.filter(g => g.kind === 'bark' || g.kind === 'end');
       /* burning: every cell warms, dries, catches, gives off flame while its gas lasts, then glows as char and greys to ash */
       this.cells = []; for (let i = 0; i < n; i++) if (F[i] === F[i]) this.cells.push(i);
       this.T = new Float32Array(n); this.gas = new Float32Array(n).fill(1); this.fire = new Float32Array(n); this.ash = new Float32Array(n); this.wet = new Float32Array(n); this.last = new Float32Array(n); this.top = new Float32Array(S); this.face = new Float32Array(S); this.heat = new Float32Array(S);
-      for (const i of this.cells) { const x = i % S, row = i / S | 0; this.last[i] = 360 * (.65 + .8 * hash(x >> 1, row >> 1, id)) * (kind[i] === 4 ? 2.2 : kind[i] === 2 ? .8 : 1); this.wet[i] = Math.max(0, .5 + 1.1 * noise(x / 5, row / 5, id + 40) + (kind[i] === 4 ? .9 : 0) - (kind[i] === 5 || kind[i] === 3 ? .5 : 0)); }
+      for (const i of this.cells) { const x = i % S, row = i / S | 0; this.last[i] = 360 * (.65 + .8 * hash(x >> 1, row >> 1, id)) * (kind[i] === 4 ? .85 : kind[i] === 2 ? .8 : 1); this.wet[i] = Math.max(0, .5 + 1.1 * noise(x / 5, row / 5, id + 40) + (kind[i] === 4 ? .25 : 0) - (kind[i] === 5 || kind[i] === 3 ? .5 : 0)); }
       this.holds = .34 + r() * .3; this.bare = new Uint8Array(n); this.burn = 0; this.flame = 0; this.glowing = 0;
     }
     light(x, row) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (this.has(x + a, row + b)) { const i = (row + b) * this.S + x + a; this.T[i] = 3; this.wet[i] = 0; } }
@@ -942,7 +946,7 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
       }
       this.burn = used / cells.length; this.flame = fl / cells.length; this.glowing = gl / cells.length;
       for (let x = 0; x < S; x++) { let a = 0, na = 0, b = 0, nb = 0; for (let row = 0; row < ROWS; row++) { const i = row * S + x; if (!this.has(x, row)) continue; if (row > 10) { a += fire[i]; na++; } else { b += fire[i]; nb++; } } top[x] = na ? a / na : 0; face[x] = nb ? b / nb : 0; heat[x] = (a + b) / Math.max(1, na + nb); }
-      if (drop) for (const g of this.parts) if (g.on && g.kind !== 'core' && ash[g.ci] > .45 + g.j * 1.6) drop(g);
+      if (drop) for (const g of this.parts) if (g.on && (g.stack ? g.step === g.stack.left - 1 && gas[g.ci] < g.at : g.kind !== 'core' && !this.held(g) && ash[g.ci] > .45 + g.j * 1.6)) drop(g);
     }
     at(x, y, z) { const p = Q.rot(this.q, x, y, z); return [this.p.x + p[0], this.p.y + p[1], this.p.z + p[2]]; }
     column(X) { return clamp(Math.floor((X - this.p.x) / 20 + this.S / 2), 0, this.S - 1); }
@@ -950,11 +954,13 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
       const i = g.ci, T = this.T[i], j = g.j, gas = this.gas[i], gl = this.glow(i), ash = this.ash[i], lit = v => [v > .86 ? 'Trans-Orange' : v > .5 ? 'Trans-Neon Orange' : 'Trans-Red', .3 + v * .95];
       if (g.hot > .3) return lit(g.hot); const draw = noise(j * 90, now * .16, 7), wide = noise(g.x / 70, now * .11, this.id);  // the draught makes coals brighten and dim together
       if (g.kind === 'core') { const v = gl * (.78 + .35 * wide) * (gas < .9 ? 1 : 0); return v > .3 ? lit(v) : gas < .95 ? ['Black', 0] : [g.c, 0]; }
+      if (g.stack && gas < .999) { const v = smooth(.97, .55, gas) * (.36 + .55 * j + .4 * draw + .15 * wide); return v > .3 ? lit(Math.min(1.1, v)) : [j < .3 && gas > .5 ? 'Dark Brown' : 'Black', 0]; }
       if (gas < .999) { const edge = this.fire[i] * smooth(.72, .97, gas) * .75, v = Math.max(this.crack[i] ? gl * (.52 + .85 * noise(g.x / 46, now * .14, this.id + (g.row >> 2) * 3) + .35 * draw) : j < .13 ? gl * (.55 + .5 * wide + .3 * draw) : 0, j < .4 ? edge * (.8 + .5 * draw) : 0); if (v > .3) return lit(v);
         if (ash > .3 + j * .5) return [j < .36 ? 'Light Bluish Gray' : j < .44 ? 'White' : j < .72 ? 'Dark Bluish Gray' : 'Black', 0]; return [j > .80 && gas > .3 ? 'Dark Brown' : j > .74 ? 'Dark Bluish Gray' : 'Black', 0]; }
       if (T > .5 + j * .55) return [T > .85 && j < .6 ? 'Black' : 'Dark Brown', 0]; return [g.c, 0];
     }
-    lose(g) { g.on = false; if (g.kind === 'core') return; const x = g.ci % this.S, row = g.ci / this.S | 0; for (let a = -3; a < 4; a++) for (let b = -3; b < 4; b++) if (this.has(x + a, row + b)) this.bare[(row + b) * this.S + x + a] = 1; }
+    held(g) { return !!g.holds && g.holds.some(q => q.left > 0); }   // something still stands on this piece
+    lose(g) { g.on = false; if (g.stack) { if (--g.stack.left === 0) { this.out[g.stack.i] = 0; this.reshaped = true; } return; } if (g.kind === 'core') return; const x = g.ci % this.S, row = g.ci / this.S | 0; for (let a = -3; a < 4; a++) for (let b = -3; b < 4; b++) if (this.has(x + a, row + b)) this.bare[(row + b) * this.S + x + a] = 1; }
     /* pieces nobody can see are left out: the inside until something has come off it, and the low front of the log at the back */
     draw(pile, now, plain, behind) {
       this.q = pose(this.p); for (const g of this.parts) { if (!g.on || g.kind === 'core' && !this.bare[g.ci] && this.done && !plain || behind && g.row < 9 && Math.abs(g.x) < this.len / 2 - 90) { if (g.hot) g.hot *= .8; if (g.jump) g.jump--; continue; } const J = g.jump ? (g.jump === 2 ? 11 : 6) : 0, p = this.at(g.x, g.y + (g.row > 12 ? J : 0), g.z + (g.row > 12 ? 0 : J)), c = plain ? ['Black', 0] : this.color(g, now); if (g.jump && !plain) g.jump--; if (!plain) g.hot *= .8; pile.add(g.id, c[0], p[0], p[1], p[2], g.q ? Q.mul(this.q, g.q) : this.q, c[1], g.f, plain || !g.stud, g.t); }
@@ -1089,7 +1095,7 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
     /* a burning place on a log: one that can lose a small piece, if asked */
     spot(chip) {
       const r = this.r, live = this.logs.filter(l => l && l.done && (!chip || l.slot > 0)); let best = null; if (!live.length) return null;
-      for (let i = 0; i < 40; i++) { const l = live[r() * live.length | 0], g = l.bark[r() * l.bark.length | 0]; if (!g.on || chip && (g.w > 2 || g.h > 1)) continue; best = { l, g }; if (r() < l.fire[g.ci] * .8 + l.glow(g.ci) * .6 && g.row > 4) break; }
+      for (let i = 0; i < 40; i++) { const l = live[r() * live.length | 0], g = l.bark[r() * l.bark.length | 0]; if (!g.on || chip && (g.w > 2 || g.h > 1 || l.held(g))) continue; best = { l, g }; if (r() < l.fire[g.ci] * .8 + l.glow(g.ci) * .6 && g.row > 4) break; }
       if (!best) return null; const { l, g } = best, p = l.at(g.x, g.y + 4, g.z + 10); return { l, g, x: p[0], y: p[1], z: p[2] };
     }
     /* announce a sound now, and do the visible thing that causes it LEAD ticks from now */
@@ -1106,7 +1112,7 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
       this.excite *= .86;
       if ((this.nextSnap -= DT) < 0) { this.nextSnap = 18 + r() * 38; const s = this.spot(true), e = .72 + r() * .28, n = 8 + (r() * 8 | 0), chips = 1 + (r() * r() * 3 | 0); if (s) this.plan('snap', s.x, s.y, s.z, e, () => { this.burst(s, e, n); for (let i = 0; i < chips; i++) this.throwChip(i ? this.beside(s) : s, e * (i ? .8 : 1)); }); }
     }
-    beside(s) { const g = s.l.bark.find(q => q.on && q.w < 3 && q.h === 1 && q !== s.g && Math.abs(q.x - s.g.x) < 60 && Math.abs(q.y - s.g.y) < 30); return g ? Object.assign({}, s, { g }) : s; }
+    beside(s) { const g = s.l.bark.find(q => q.on && !s.l.held(q) && q.w < 3 && q.h === 1 && q !== s.g && Math.abs(q.x - s.g.x) < 60 && Math.abs(q.y - s.g.y) < 30); return g ? Object.assign({}, s, { g }) : s; }
     burst(s, e, n) { // sap boils in a closed pocket until the wood splits: neighbours jump, the spot glows, gas jets out and burns
       for (let i = 0; i < n; i++) this.spark(s.x + (this.r() - .5) * 22, s.y, s.z, e); for (const g of s.l.parts) { const d = Math.abs(g.x - s.g.x) + Math.abs(g.y - s.g.y) * 1.4; if (d < 34 + e * 20) { g.hot = Math.max(g.hot, .8 + e * .6); if (g.kind !== 'core' && d < 26 + e * 40) g.jump = 2; } }
       this.flare(s.x, e * .8, s.l.slot, s.y, s.g.row < 13);
@@ -1130,14 +1136,15 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
         this.chunkPile.add(last ? '98138' : c.id, last ? 'Dark Bluish Gray' : col, p[0], p[1], p[2], Q.mul(turn(c.yaw), Q.axis(1, 0, 0, p[3])), h > .2 ? .3 + h * 1.0 : 0, .5, false, c.t); c.n++; }
     }
     /* one piece comes away from a log and tumbles into the embers */
-    shed(l, g) { l.lose(g); if (this.chunks.length > 90) return; const p = l.at(g.x, g.y, g.z), c = l.color(g, this.t), r = this.r; this.chunks.push({ id: g.id, c: c[0], glow: c[1], x: p[0], y: p[1], z: p[2] + 6, vx: (r() - .5) * 60, vy: 20 + r() * 40, vz: l.slot === 0 ? -20 : 40 + r() * 50, a: 0, s: (r() - .5) * 1.2, t: g.t }); }
+    shed(l, g) { l.lose(g); if (this.chunks.length > 90) return; const p = l.at(g.x, g.y, g.z), c = l.color(g, this.t), r = this.r; this.chunks.push({ id: g.id, c: c[0], glow: c[1], x: p[0], y: p[1], z: p[2] + 6, vx: (r() - .5) * 60, vy: 20 + r() * 40, vz: l.slot === 0 ? -20 : 40 + r() * 50, a: 0, s: (r() - .5) * 1.2, t: g.t, q: g.q }); }
 
     /* ---- the slow story: fire creeps over each log; a log now and then slips a little; the top one falls into the most burnt
        lower place; then a new one is built, piece by piece, and has to catch from below */
     burnDown() {
       const L = this.logs, r = this.r;
       if (this.n % 4 === 0) { const dt = DT * 4 * this.speed, reach = []; for (const l of L) if (l && l.done) { const w = l.warm || (l.warm = new Float32Array(l.S)); for (let x = 0; x < l.S; x++) { const X = l.p.x + (x + .5 - l.S / 2) * 20; let q = l.slot < 2 ? .10 : .02; if (l.slot === 2) { for (const o of [L[0], L[1]]) if (o) { const c = o.column(X); q += .7 * o.heat[c] + .05 * o.glowing; } q *= .55 + .9 * smooth(-.25, .5, noise(x / 3.2, l.id, 77)); } else { if (L[2]) q += .22 * L[2].face[L[2].column(X)]; const o = L[1 - l.slot]; if (o) q += .2 * o.heat[o.column(X)]; } w[x] = q; } reach.push([l, w]); }
-        for (const [l, w] of reach) for (let k = 0, m = Math.ceil(dt); k < m; k++) l.age(dt / m, w, k ? null : g => { if (r() < .012 * this.speed) { if (g.w < 3 && r() < .5) this.plan('tick', l.p.x + g.x, 0, 0, .3, () => { if (g.on) this.shed(l, g); }); else this.shed(l, g); } }); }
+        for (const [l, w] of reach) for (let k = 0, m = Math.ceil(dt); k < m; k++) l.age(dt / m, w, k ? null : g => { if (g.stack) { if (r() < .06 * this.speed && !g.going) { g.going = true; const p = l.at(g.x, g.y, g.z); this.plan('pop', p[0], p[1], p[2], .3, () => { if (!g.on) return; this.shed(l, g); for (let i = 0; i < 4; i++) this.spark(p[0], p[1], p[2] + 10, .4, i > 1); for (const q of l.parts) if (q.on && q.holds && q.holds.includes(g.stack)) q.hot = 1; }); } } else if (r() < .012 * this.speed) { if (g.w < 3 && r() < .5) this.plan('tick', l.p.x + g.x, 0, 0, .3, () => { if (g.on) this.shed(l, g); }); else this.shed(l, g); } }); }
+      if (L.some(l => l && l.reshaped)) { for (const l of L) if (l) l.reshaped = false; this.maskSheets(); }
       for (const l of L) if (l && l.slip) { const s = l.slip; l.p.y += s.y / 3; l.p.tilt += s.tilt / 3; l.p.z += s.z / 3; if (--s.n <= 0) { l.slip = null; this.maskSheets(); } }
       if (this.crumble) { const c = this.crumble; c.n++; const old = c.old, l = c.log, a = c.a, b = SLOTS[c.to], k = clamp(c.n / DROP, 0, 1), e = k * k;
         for (let i = 0, m = Math.ceil(old.parts.length / 12); i < m && c.i < old.parts.length; c.i++) { const g = old.parts[old.parts.length - 1 - c.i]; if (g.on) { this.shed(old, g); i++; } }
@@ -1170,7 +1177,7 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
       this.want[6] = bed / ne * 3.1;
       this.flyChips();
       // pieces falling from the logs
-      for (let i = this.chunks.length - 1; i >= 0; i--) { const c = this.chunks[i]; if (c.y < 14) { const e = this.embers[r() * ne | 0]; e.hot = 1.1; this.chunks.splice(i, 1); continue; } this.chunkPile.add(c.id, c.c, c.x, c.y, c.z, Q.mul(Q.axis(1, 0, 0, c.a), Q.axis(0, 0, 1, c.a * .6)), c.glow, .5, false, c.t); c.x += c.vx * DT; c.y += c.vy * DT; c.z += c.vz * DT; c.vy -= 95; c.a += c.s; }
+      for (let i = this.chunks.length - 1; i >= 0; i--) { const c = this.chunks[i]; if (c.y < 14) { const e = this.embers[r() * ne | 0]; e.hot = 1.1; this.chunks.splice(i, 1); continue; } this.chunkPile.add(c.id, c.c, c.x, c.y, c.z, c.q ? Q.mul(Q.mul(Q.axis(1, 0, 0, c.a), Q.axis(0, 0, 1, c.a * .6)), c.q) : Q.mul(Q.axis(1, 0, 0, c.a), Q.axis(0, 0, 1, c.a * .6)), c.glow, .5, false, c.t); c.x += c.vx * DT; c.y += c.vy * DT; c.z += c.vz * DT; c.vy -= 95; c.a += c.s; }
       // sparks
       const sp = this.sparkPile; sp.clear();
       for (let i = this.sparks.length - 1; i >= 0; i--) { const s = this.sparks[i], k = s.age / s.life; if (k >= 1 || s.y > 900) { this.sparks[i] = this.sparks[this.sparks.length - 1]; this.sparks.pop(); continue; }
