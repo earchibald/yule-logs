@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magnet tile fireplace</title>
+<meta name="claude:search" content="A digital yule log for a TV or screen: a fireplace, burning logs and flames built from magnet tiles, some clear and some solid, that join edge to edge, fold, tip and fall. Colored light shines through the clear tiles. It is worked out live and never repeats. Press start for a soft crackle with clicks and clatter that match the tiles, and choose full screen in the controls. Also known as a fireplace video, fireplace screensaver or ambient fire.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120805">
+<meta name="description" content="A fireplace of magnet tiles for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
+<link rel="canonical" href="https://yule.blocknothing.org/tiles/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yule logs">
+<meta property="og:url" content="https://yule.blocknothing.org/tiles/">
+<meta property="og:title" content="Magnet tile yule log">
+<meta property="og:description" content="A fireplace of magnet tiles for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
+<meta property="og:image" content="https://yule.blocknothing.org/magnet-tile-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Flames of clear red, orange and yellow magnet tiles on burning tile logs in a stone fireplace">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Magnet tile yule log">
+<meta name="twitter:description" content="A fireplace of magnet tiles for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
+<meta name="twitter:image" content="https://yule.blocknothing.org/magnet-tile-card.jpg">
+<style>
+:root{color-scheme:dark;--ink:#ffeedd;--glow:#ff8a1f;--wood:#2a1208;--edge:#5a2a12}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#120805;color:var(--ink);overflow:hidden;font:500 18px/1.45 ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Nunito,"Trebuchet MS",system-ui,sans-serif}
+#fire{position:fixed;top:0;left:0;width:100%;height:100%;display:block;object-fit:cover;opacity:0;outline:0;transition:opacity .9s}
+#fire.on{opacity:1}
+.quiet,.quiet *{cursor:none!important}
+#build{position:fixed;left:50%;top:50%;width:320px;max-width:60vw;transform:translate(-50%,-50%);text-align:center;text-shadow:0 1px 6px #000}
+#build i{display:block;height:16px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,var(--glow) calc(var(--p,0)*100%),#3a1a0c 0);box-shadow:inset 0 0 0 2px #0006}
+#card{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:20px 24px;border-radius:10px;background:#1c0b05e8;box-shadow:0 0 0 2px var(--edge),0 14px 50px #000a;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s .4s,visibility 0s .4s}
+#card.on{opacity:1;visibility:visible}
+h1{margin:0 0 14px;font-size:34px;line-height:1.05;font-weight:800}
+#card p{margin:14px 0 0;font-size:16px;color:#e5c4a8;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end}
+button,select{font:inherit;color:var(--ink);min-height:48px;padding:8px 20px;border:0;border-radius:6px;background:var(--edge);box-shadow:inset 0 2px 0 #ffffff24,inset 0 -3px 0 #0005;cursor:pointer}
+button:hover,select:hover{filter:brightness(1.2)}
+#loud{background:var(--glow);color:#240c00;font-weight:800}
+:focus-visible{outline:4px solid #ffd45c;outline-offset:3px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:40px 16px 18px;background:linear-gradient(transparent,#120603f2 45%);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+#bar.on{opacity:1;visibility:visible}
+#bar label{display:grid;gap:4px;font-size:15px;color:#e5c4a8;text-align:left}
+#bar select{padding:8px 12px}
+input[type=range]{width:170px;height:48px;margin:0;accent-color:var(--glow)}
+#sleep{margin:12px 0 0;text-align:center;font-size:15px;color:#e5c4a8}
+#note{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 16px;border-radius:8px;background:#1c0b05f0;box-shadow:0 0 0 2px var(--edge);font-size:16px;z-index:2}
+#about{margin:10px 0 0;text-align:center;font-size:14px;color:#c9a78b;overflow-wrap:anywhere}
+#sorry{position:fixed;top:0;left:0;right:0;bottom:0;display:grid;place-content:center;padding:24px;text-align:center}
+#sorry p{max-width:34em;margin:8px auto}
+@media(max-width:700px){#bar{max-height:70vh;overflow:auto}input[type=range]{width:140px}}
+</style>
+</head>
+<body>
+<canvas id="fire" tabindex="-1" role="img" aria-label="A fire burning in a fireplace built from clear and solid magnet tiles"></canvas>
+<div id="build" role="status">Snapping the tiles together<i></i></div>
+<main id="card">
+  <h1>Magnet tile fireplace</h1>
+  <div class="row"><button id="loud">Light it with sound</button><button id="soft">Light it silently</button></div>
+  <p>For full screen, press the button in the controls or the F key. Move the pointer, tap or press any key to bring the controls back. The H key keeps them hidden until you press H again.</p>
+</main>
+<div id="bar" hidden>
+  <div class="row">
+    <button id="mute">Turn sound off</button>
+    <label for="vol">Volume<input id="vol" type="range" min="0" max="100"></label>
+    <label for="delay"><span>Sound timing: <span id="delayv">even</span></span><input id="delay" type="range" min="-200" max="200" step="10"></label>
+    <label for="look">Fireplace<select id="look"><option value="surprise">Surprise me</option></select></label>
+    <button id="fresh">Build a new one</button>
+    <label for="quality">Picture<select id="quality"><option value="auto">Automatic</option><option value="high">Best</option><option value="medium">Medium</option><option value="light">Lighter, for TVs</option></select></label>
+    <button id="fullb">Full screen</button>
+    <button id="fires" onclick="location.href='../'+(/claude|^$/.test(location.hostname)?'index.html':'')">All fires</button>
+  </div>
+  <p id="sleep" hidden>This browser can't hold the screen awake. Turn off sleep on this device to leave the fire running.</p>
+  <p id="about"></p>
+</div>
+<p id="note" role="status" hidden></p>
+<div id="sorry" hidden><h1>The fire can't be drawn here</h1><p>The drawing failed in this browser. Try a current Chrome, Edge, Safari or Firefox, or plug a computer into the TV.</p><p id="why"></p></div>
+<script>
+/* ==== shared/tiles.js ==== */
+/* tiles.js: the pieces this fire is made of, how their edges meet, and lists of placed tiles for the renderers.
+   One unit is the side of a small square (about 7.5 cm). A tile is a flat panel with magnets along every edge. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const H3 = Math.sqrt(3) / 2, TALL = Math.sqrt(4 - .25), R2 = Math.SQRT2;
+  /* corners, counterclockwise seen from the tile's front, with the middle of the tile at 0,0 */
+  const mid = c => { const x = c.reduce((a, p) => a + p[0], 0) / c.length, y = c.reduce((a, p) => a + p[1], 0) / c.length; return c.map(p => [p[0] - x, p[1] - y]); };
+  const E = 0, I = 1, T = 2, S = 3, L = 4, R = 5, NAMES = ['equal triangle', 'tall triangle', 'right triangle', 'small square', 'large square', 'rectangle'];
+  const SHAPES = [mid([[0, 0], [1, 0], [.5, H3]]), mid([[0, 0], [1, 0], [.5, TALL]]), mid([[0, 0], [1, 0], [0, 1]]), mid([[0, 0], [1, 0], [1, 1], [0, 1]]), mid([[0, 0], [2, 0], [2, 2], [0, 2]]), mid([[0, 0], [2, 0], [2, 1], [0, 1]])];
+  /* A side is one or two magnet lengths. Each length is a place where another tile can join: [corner a, corner b, side]. */
+  const JOINS = SHAPES.map(c => c.flatMap((p, k) => { const q = c[(k + 1) % c.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l > 1.9 ? [[p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], k], [[(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], q, k]] : [[p, q, k]]; }));
+  const THICK = .092, MOST = 4, LEAST = Math.PI / 3 - .02;      // panel thickness; most tiles on one edge; smallest angle between two of them
+
+  /* ---- small vector and turning helpers. A turn is [x, y, z, w]. */
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mulv = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = a => Math.hypot(a[0], a[1], a[2]), unit = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+  const turn = (q, v) => { const x = v[0], y = v[1], z = v[2], a = 2 * (q[1] * z - q[2] * y), b = 2 * (q[2] * x - q[0] * z), c = 2 * (q[0] * y - q[1] * x); return [x + q[3] * a + q[1] * c - q[2] * b, y + q[3] * b + q[2] * a - q[0] * c, z + q[3] * c + q[0] * b - q[1] * a]; };
+  const spin = (axis, a) => { const s = Math.sin(a / 2); return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(a / 2)]; }, back = q => [-q[0], -q[1], -q[2], q[3]], ONE = [0, 0, 0, 1];
+  const even = q => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l]; };
+  const frame = (u, v, n) => { const [a, b, c] = [u[0], v[1], n[2]], t = a + b + c; let q; // the turn that takes x, y, z to u, v, n
+    if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(v[2] - n[1]) / s, (n[0] - u[2]) / s, (u[1] - v[0]) / s, s / 4]; } else if (a > b && a > c) { const s = Math.sqrt(1 + a - b - c) * 2; q = [s / 4, (v[0] + u[1]) / s, (n[0] + u[2]) / s, (v[2] - n[1]) / s]; }
+    else if (b > c) { const s = Math.sqrt(1 + b - a - c) * 2; q = [(v[0] + u[1]) / s, s / 4, (n[1] + v[2]) / s, (n[0] - u[2]) / s]; } else { const s = Math.sqrt(1 + c - a - b) * 2; q = [(n[0] + u[2]) / s, (n[1] + v[2]) / s, s / 4, (u[1] - v[0]) / s]; } return even(q); };
+
+  /* ---- placing. A placed tile has { s: shape, p: middle, q: turn, k: size (1, or .5 for a mini tile) }. */
+  const at = (t, c) => { const v = turn(t.q, [c[0] * t.k, c[1] * t.k, 0]); return [v[0] + t.p[0], v[1] + t.p[1], v[2] + t.p[2]]; };
+  const corners = t => SHAPES[t.s].map(c => at(t, c)), facing = t => turn(t.q, [0, 0, 1]);
+  /* set a tile down on given corners. The corners must have exactly this shape's sides, or it is refused. */
+  function place(s, pts, k = 1) {
+    const c = SHAPES[s], u = unit(sub(pts[1], pts[0])), n = unit(cross(u, sub(pts[pts.length - 1], pts[0]))), v = cross(n, u), t = { s, k, p: mulv(pts.reduce(add), 1 / pts.length), q: frame(u, v, n) };
+    c.forEach((_, i) => { const d = len(sub(at(t, c[i]), pts[i])); if (d > 1e-4) throw new Error('No such tile: ' + NAMES[s] + ' is off by ' + d.toFixed(4)); }); return t;
+  }
+  /* join tile shape s to tile t: its joining place j against t's place i, folded so the angle between the two panels is
+     `angle` (a half turn is flat), measured on the front side */
+  function hinge(t, i, s, j, angle, k = t.k) {
+    const [a, b] = JOINS[t.s][i], A = at(t, a), B = at(t, b), n = facing(t), u = unit(sub(B, A)), out = cross(u, n);   // out: away from t, in its own plane
+    const [c, d] = JOINS[s][j], ux = [d[0] - c[0], d[1] - c[1]], l = Math.hypot(...ux), dirIn = turn(spin(u, Math.PI - angle), out), nn = turn(spin(u, Math.PI - angle), n); // the new tile's inside lies along dirIn
+    const lx = [ux[0] / l, ux[1] / l, 0], ly = [-lx[1], lx[0], 0], wx = mulv(u, -1), q0 = frame(lx, ly, [0, 0, 1]), q1 = frame(wx, dirIn, nn), q = mul(q1, back(q0)), m = [(c[0] + d[0]) / 2 * k, (c[1] + d[1]) / 2 * k, 0];
+    return { s, k, q, p: sub(mulv(add(A, B), .5), turn(q, m)) };
+  }
+  const where = t => JOINS[t.s].map(([a, b, k]) => ({ a: at(t, a), b: at(t, b), k }));
+  /* which tiles share which edges. Returns one entry per edge: [[tile number, joining place], ...] */
+  function meet(tiles) {
+    const m = new Map(), key = p => Math.round(p[0] * 512) + ',' + Math.round(p[1] * 512) + ',' + Math.round(p[2] * 512), near = []; tiles.forEach((t, i) => where(t).forEach((e, j) => near.push([i, j, mulv(add(e.a, e.b), .5), e])));
+    for (const o of near) { let hit = null; for (let dx = -1; dx < 2 && !hit; dx++) for (let dy = -1; dy < 2 && !hit; dy++) for (let dz = -1; dz < 2 && !hit; dz++) for (const g of m.get(key([o[2][0] + dx / 512, o[2][1] + dy / 512, o[2][2] + dz / 512])) || []) { const f = g[0][3], e = o[3], d = Math.min(len(sub(e.a, f.a)) + len(sub(e.b, f.b)), len(sub(e.a, f.b)) + len(sub(e.b, f.a))); if (d < .004) { hit = g; break; } } if (hit) hit.push(o); else { const k = key(o[2]); if (!m.has(k)) m.set(k, []); m.get(k).push([o]); } }
+    return [...m.values()].flat().map(g => g.map(o => [o[0], o[1]]));
+  }
+
+  /* ---- the checker: is this one thing that real tiles could make? */
+  function through(P, Q, n) { // does panel P pass through panel Q? Both pulled in a little, so tiles that only touch pass
+    const o = Q[0], d = P.map(p => dot(sub(p, o), n)); if (d.every(v => v > -.02) || d.every(v => v < .02)) return false;
+    for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; if (d[i] * d[j] >= 0) continue; const t = d[i] / (d[i] - d[j]), x = add(P[i], mulv(sub(P[j], P[i]), t)); let inside = true; for (let k = 0; k < Q.length && inside; k++) { const a = Q[k], b = Q[(k + 1) % Q.length]; if (dot(cross(sub(b, a), sub(x, a)), n) < 0) inside = false; } if (inside) return true; } return false;
+  }
+  function check(tiles) {
+    const r = { tiles: tiles.length, joints: 0, loose: 0, crowded: 0, tight: 0, through: 0, size: 0, worst: 9, faults: 0 }, sets = tiles.map((_, i) => i), root = i => sets[i] === i ? i : sets[i] = root(sets[i]);
+    for (const t of tiles) if (Math.abs(t.k - tiles[0].k) > 1e-9) r.size++;                                    // one size within a thing
+    for (const g of meet(tiles)) { if (g.length < 2) continue; r.joints++; if (g.length > MOST) r.crowded++; const inw = g.map(([i, j]) => { const e = where(tiles[i])[j], m = mulv(add(e.a, e.b), .5), u = unit(sub(e.b, e.a)), v = sub(tiles[i].p, m); return unit(sub(v, mulv(u, dot(u, v)))); });
+      for (let a = 0; a < g.length; a++) for (let b = a + 1; b < g.length; b++) { const w = Math.acos(Math.max(-1, Math.min(1, dot(inw[a], inw[b])))); r.worst = Math.min(r.worst, w); if (w < LEAST) r.tight++; } for (const [i] of g) sets[root(i)] = root(g[0][0]); }
+    r.loose = new Set(tiles.map((_, i) => root(i))).size - 1;                                                  // every tile reaches the rest through joined edges
+    const P = tiles.map(t => { const c = corners(t); return c.map(p => add(t.p, mulv(sub(p, t.p), .93))); }), N = tiles.map(facing);
+    for (let i = 0; i < tiles.length; i++) for (let j = i + 1; j < tiles.length; j++) { if (len(sub(tiles[i].p, tiles[j].p)) > 2.9) continue; if (through(P[i], P[j], N[j]) || through(P[j], P[i], N[i])) r.through++; }
+    r.faults = r.loose + r.crowded + r.tight + r.through + r.size; return r;
+  }
+
+  /* ---- colors, as light. Clear ones say how much of each color gets through. */
+  const hex = h => [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => Math.pow(v / 255, 2.2)), PAL = {
+    red: hex(0xe8161f), orange: hex(0xff7a0a), yellow: hex(0xffc814), green: hex(0x25b83a), blue: hex(0x1a7fe0), purple: hex(0x6a35b8), pink: hex(0xf0287e), ice: hex(0xc4d8e2),                 // the clear set
+    brick: hex(0xa8332a), maroon: hex(0x6b2320), brown: hex(0x7a4a2c), tan: hex(0xb98654), char: hex(0x2a2524), slate: hex(0x4b4f57), stone: hex(0x8d9096), white: hex(0xeeebe4), night: hex(0x24324c), pine: hex(0x1f6b3c) };
+  const COLOR = Object.fromEntries(Object.keys(PAL).map((k, i) => [k, i])), RGB = Object.values(PAL);
+
+  /* ---- lists of placed tiles, 24 numbers each:
+     middle + size | turn | front color, back color, clear?, shape | strength, ember glow, char, flicker phase | light inside: place + power | openness front, back, own light, spare */
+  const STRIDE = 24;
+  class Pile {
+    constructor(cap) { this.n = 0; this.a = new Float32Array((cap || 128) * STRIDE); }
+    clear() { this.n = 0; return this; }
+    add(t, f, b, clear, str, ember, burnt, ph, core, pow, vf, vb, own) {
+      const o = this.n++ * STRIDE; if (o + STRIDE > this.a.length) { const b2 = new Float32Array(this.a.length * 2); b2.set(this.a); this.a = b2; } const a = this.a;
+      a[o] = t.p[0]; a[o + 1] = t.p[1]; a[o + 2] = t.p[2]; a[o + 3] = t.k; a[o + 4] = t.q[0]; a[o + 5] = t.q[1]; a[o + 6] = t.q[2]; a[o + 7] = t.q[3]; a[o + 8] = f; a[o + 9] = b; a[o + 10] = clear ? 1 : 0; a[o + 11] = t.s;
+      a[o + 12] = str; a[o + 13] = ember; a[o + 14] = burnt; a[o + 15] = ph; if (core) { a[o + 16] = core[0]; a[o + 17] = core[1]; a[o + 18] = core[2]; } a[o + 19] = core ? pow : 0; a[o + 20] = vf; a[o + 21] = vb; a[o + 22] = own || 0; a[o + 23] = 0; return o;
+    }
+  }
+  Yule.tiles = { E, I, T, S, L, R, NAMES, SHAPES, JOINS, THICK, MOST, LEAST, H3, TALL, R2, sub, add, mulv, dot, cross, len, unit, mul, turn, spin, back, even, frame, ONE, at, corners, facing, place, hinge, where, meet, check, through, COLOR, RGB, Pile, STRIDE };
+
+  /* seeded random numbers and value noise with no short period */
+  Yule.rng = seed => { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    let a = h, b = h ^ 0x9e3779b9, c = 0x243f6a88, d = 1; const f = () => { const t = (a + b | 0) + d | 0; d = d + 1 | 0; a = b ^ b >>> 9; b = c + (c << 3) | 0; c = c << 21 | c >>> 11; c = c + t | 0; return (t >>> 0) / 4294967296; };
+    for (let i = 0; i < 12; i++) f(); return f; };
+  const hash = (x, y, z) => { let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x9e3779b1); h = Math.imul(h ^ h >>> 15, 0x85ebca6b); h = Math.imul(h ^ h >>> 13, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  Yule.hash = hash;
+  Yule.noise = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let u = x - X, v = y - Y, w = z - Z; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); w *= w * (3 - 2 * w);
+    const l = (a, b, t) => a + (b - a) * t; return l(l(l(hash(X, Y, Z), hash(X + 1, Y, Z), u), l(hash(X, Y + 1, Z), hash(X + 1, Y + 1, Z), u), v), l(l(hash(X, Y, Z + 1), hash(X + 1, Y, Z + 1), u), l(hash(X, Y + 1, Z + 1), hash(X + 1, Y + 1, Z + 1), u), v), w) * 2 - 1; };
+}
+</script>
+<script>
+/* ==== shared/bodies.js ==== */
+/* bodies.js: things built from joined tiles, and how they fall. A body is a rigid set of tiles; a tile may also hang from
+   it by one edge and swing. Everything lands on its own corners, so panels tip, clatter and lie down flat. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const T = Yule.tiles, { E, I, S, R, SHAPES, JOINS, THICK, sub, add, mulv, dot, cross, len, unit, mul, turn, spin, back, even, ONE, place, meet, where, corners, facing } = T, TAU = Math.PI * 2, H = THICK / 2;
+  /* a tile set down with its front away from `c` */
+  const away = (s, p, c) => { const n = cross(sub(p[1], p[0]), sub(p[p.length - 1], p[0])), m = mulv(p.reduce(add), 1 / p.length); if (dot(n, sub(m, c)) < 0) p = p.length === 4 ? [p[1], p[0], p[3], p[2]] : s === T.T ? [p[0], p[2], p[1]] : [p[1], p[0], p[2]]; return place(s, p); };
+
+  Yule.outward = away;
+
+  /* ---- a log: a long shell with n sides, n being 6 or 12, because those ends can be closed with real tiles.
+     It runs along x and is made of stretches: straight ones of squares, rectangles and paired right triangles, and
+     twisted ones of equal or tall triangles. */
+  Yule.shell = (n, length, r, o = {}) => {
+    const rad = 1 / (2 * Math.sin(Math.PI / n)), c = 2 * rad * Math.sin(Math.PI / 2 / n), out = [], v = (x, a) => [x, rad * Math.cos(a), rad * Math.sin(a)], step = TAU / n, inner = [];
+    let x = 0, a0 = 0, last = ''; const ring = [[0, 0]];
+    const end = (x, a, kind, face) => { // close a ring: triangles round the middle; twelve sides take a ring of squares and triangles as well
+      const o = [], M = [x, 0, 0], to = [x - face, 0, 0], ph = n === 12 ? a - TAU / 24 : a, h = i => [x, Math.cos(ph + i * TAU / 6), Math.sin(ph + i * TAU / 6)], d = i => { const b = ph + (i + .5) * TAU / 6; return [0, Math.cos(b), Math.sin(b)]; };
+      if (kind === 'cone') { const up = Math.sqrt(4 - rad * rad), tip = [x + face * up, 0, 0]; for (let i = 0; i < n; i++) o.push([away(I, [v(x, a + i * step), v(x, a + (i + 1) * step), tip], [x - face * 3, 0, 0]), 'end', 1]); return o; }
+      for (let i = 0; i < 6; i++) o.push([away(E, [M, h(i), h(i + 1)], to), 'end', .4]); if (n === 12) for (let i = 0; i < 6; i++) { o.push([away(S, [h(i), h(i + 1), add(h(i + 1), d(i)), add(h(i), d(i))], to), 'end', 1.5]); o.push([away(E, [h(i), add(h(i), d(i - 1)), add(h(i), d(i))], to), 'end', 1.5]); } return o; };
+    out.push(...end(0, 0, o.cone === 1 ? 'cone' : '', -1));
+    while (x < length - .5) {
+      const left = length - x, k = r(); let kind = left > 1.7 && k < .14 ? 'tall' : k < .40 && last !== 'equal' ? 'equal' : 'straight'; if (!last) kind = 'straight'; last = kind;
+      if (kind === 'straight') { const m = Math.min(Math.max(1, Math.round(left)), 1 + (r() * 4 | 0)); for (let i = 0; i < n; i++) { const a = a0 + i * step, b = a + step; for (let j = 0; j < m;) { const X = x + j, q = r(); if (j + 1 < m && q < .42) { out.push([away(R, [v(X, a), v(X + 2, a), v(X + 2, b), v(X, b)], [X, 0, 0]), 'wall']); j += 2; } else if (q < .60) { const f = r() < .5, A = f ? v(X, a) : v(X, b), B = f ? v(X, b) : v(X, a), C = f ? v(X + 1, a) : v(X + 1, b), D = f ? v(X + 1, b) : v(X + 1, a); out.push([away(T.T, [A, B, C], [X, 0, 0]), 'wall'], [away(T.T, [D, C, B], [X, 0, 0]), 'wall']); j++; } else { out.push([away(S, [v(X, a), v(X + 1, a), v(X + 1, b), v(X, b)], [X, 0, 0]), 'wall']); j++; } } } x += m; }
+      else { const s = kind === 'tall' ? I : E, dx = Math.sqrt((s === I ? 4 : 1) - c * c), h = step / 2; for (let i = 0; i < n; i++) { const a = a0 + i * step; out.push([away(s, [v(x, a), v(x, a + step), v(x + dx, a + h)], [x, 0, 0]), 'wall'], [away(s, [v(x + dx, a + h), v(x + dx, a + h + step), v(x, a + step)], [x, 0, 0]), 'wall']); } x += dx; a0 += h; }
+      ring.push([x, a0]);
+    }
+    for (const [X, a] of ring.slice(1, -1)) if (!inner.some(y => Math.abs(y - X) < 1.9) && X > 1.6 && X < x - 1.6) { inner.push(X); for (const e of end(X, a, '', 1)) { e[1] = 'inside'; out.push(e); } }   // inner walls that keep the shell round
+    out.push(...end(x, a0, o.cone === 2 ? 'cone' : '', 1));
+    // knots and stubs: a square panel comes off and a point, a tall point or a short branch closes the hole
+    const sq = out.filter(e => e[1] === 'wall' && e[0].s === S && e[0].p[0] > 1 && e[0].p[0] < x - 1), taken = []; for (let k = 0; k < (o.knots || 0) && sq.length; k++) { const e = sq.splice(r() * sq.length | 0, 1)[0]; if (taken.some(p => len(sub(p, e[0].p)) < 2.6)) continue; taken.push(e[0].p); out.splice(out.indexOf(e), 1); let c = corners(e[0]), n1 = facing(e[0]), q = r(), m = e[0].p;
+      if (q < .4) { const up = c.map(p => add(p, n1)); for (let i = 0; i < 4; i++) out.push([away(S, [c[i], c[(i + 1) % 4], up[(i + 1) % 4], up[i]], m), 'knot']); c = up; m = add(m, n1); }
+      const s = q < .72 ? E : I, tip = add(m, mulv(n1, Math.sqrt((s === E ? 1 : 4) - .5))); for (let i = 0; i < 4; i++) out.push([away(s, [c[i], c[(i + 1) % 4], tip], sub(m, n1)), 'knot']); }
+    for (const e of out) e[0].p[0] -= x / 2; return { list: out, rad, length: x };
+  };
+
+  /* ---- a body */
+  class Body {
+    constructor(tiles) { this.t = tiles; this.p = [0, 0, 0]; this.q = ONE; this.v = [0, 0, 0]; this.w = [0, 0, 0]; this.still = 0; this.asleep = false; this.age = 0; this.weigh(); this.link(); }
+    link() { this.joins = meet(this.t).filter(g => g.length > 1); this.of = this.t.map(() => []); this.joins.forEach((g, k) => g.forEach(([i, j]) => this.of[i].push([k, j]))); }
+    /* middle, weight and how hard it is to spin, from the tiles' corners */
+    weigh() {
+      let m = 0, c = [0, 0, 0]; const area = [.433, .968, .5, 1, 4, 2]; for (const t of this.t) { const a = area[t.s] * t.k * t.k; m += a; c = add(c, mulv(t.p, a)); } c = mulv(c, 1 / m); for (const t of this.t) { t.p = sub(t.p, c); if (t.hang) t.hang.m = sub(t.hang.m, c); } this.p = add(this.p, turn(this.q, c)); if (this.axis) this.axis = sub(this.axis, c);
+      const J = [0, 0, 0, 0, 0, 0]; this.pts = []; const seen = new Set(); for (const t of this.t) { const a = area[t.s] * t.k * t.k, cs = corners(t), n = mulv(facing(t), H * .9 * t.k); for (const p of cs) { const q = add(t.p, mulv(sub(p, t.p), .72)), w = a / cs.length; J[0] += w * (q[1] ** 2 + q[2] ** 2 + .01); J[1] += w * (q[0] ** 2 + q[2] ** 2 + .01); J[2] += w * (q[0] ** 2 + q[1] ** 2 + .01); J[3] -= w * q[0] * q[1]; J[4] -= w * q[0] * q[2]; J[5] -= w * q[1] * q[2]; const k = p.map(v => Math.round(v * 50)).join(); if (this.t.length > 1) { if (!seen.has(k)) { seen.add(k); this.pts.push(p); } } else this.pts.push(add(p, n), sub(p, n)); } }
+      const [a, b, d, e, f, g] = J, det = a * (b * d - g * g) - e * (e * d - g * f) + f * (e * g - b * f); this.m = m; this.im = 1 / m; this.iJ = [(b * d - g * g) / det, (f * g - e * d) / det, (e * g - f * b) / det, (a * d - f * f) / det, (e * f - a * g) / det, (a * b - e * e) / det]; this.big = Math.max(...this.pts.map(len));
+    }
+    spinBy(t) { const l = turn(back(this.q), t), J = this.iJ; return turn(this.q, [J[0] * l[0] + J[1] * l[1] + J[2] * l[2], J[1] * l[0] + J[3] * l[1] + J[4] * l[2], J[2] * l[0] + J[4] * l[1] + J[5] * l[2]]); }
+    world(t) { if (t.hang) t = this.swung(t); return { s: t.s, k: t.k, p: add(turn(this.q, t.p), this.p), q: mul(this.q, t.q) }; }
+    local(p) { return turn(back(this.q), sub(p, this.p)); }
+    /* a hanging tile, turned about the edge that still holds */
+    swung(t) { const h = t.hang, q = spin(h.u, h.a); return { s: t.s, k: t.k, p: add(h.m, turn(q, sub(t.p, h.m))), q: mul(q, t.q) }; }
+    held(i, j) { const h = this.t[i].hang; return !h || h.j === j; }
+    /* the pieces this body has come apart into */
+    pieces() { const n = this.t.length, s = Array.from({ length: n }, (_, i) => i), root = i => s[i] === i ? i : s[i] = root(s[i]); for (const g of this.joins) { const on = g.filter(([i, j]) => this.held(i, j)); for (const [i] of on) s[root(i)] = root(on[0][0]); } const by = new Map(); for (let i = 0; i < n; i++) { const r = root(i); if (!by.has(r)) by.set(r, []); by.get(r).push(i); } return [...by.values()].sort((a, b) => b.length - a.length); }
+    /* cut some tiles out as a body of their own, which keeps moving the way it was */
+    part(ids) { const b = new Body(ids.map(i => { const t = this.t[i]; if (t.hang) { const w = this.swung(t); t.p = w.p; t.q = w.q; t.hang = null; } return t; })); const shift = b.p; b.q = this.q; b.p = add(this.p, turn(this.q, shift)); b.w = this.w.slice(); b.v = add(this.v, cross(this.w, sub(b.p, this.p))); return b; }
+    lose(ids) { const s = new Set(ids); this.t = this.t.filter((_, i) => !s.has(i)); if (!this.t.length) return; this.weigh(); this.link(); this.asleep = false; this.still = 0; }
+  }
+  Yule.Body = Body;
+
+  /* ---- moving bodies for one step. solid(p, body) gives [how deep, which way out, the other body] or null for a corner at p */
+  Yule.move = (bodies, dt, solid, hit) => {
+    const G = 36; for (const b of bodies) { if (b.asleep) continue; b.age += dt; b.v[1] -= G * dt; const dv = Math.pow(b.t.length > 6 ? .55 : .8, dt), dw = Math.pow(b.t.length > 6 ? .12 : .45, dt); b.v = mulv(b.v, dv); b.w = mulv(b.w, dw);
+      const C = []; for (const l of b.pts) { const r = turn(b.q, l), c = solid(add(b.p, r), b); if (c) C.push({ r, n: c[1], d: c[0], o: c[2], j: 0, t: [0, 0, 0], v0: 0 }); }
+      const at = (x, r) => add(x.v, cross(x.w, r)); let loud = 0;
+      for (const c of C) { const o = c.o && !c.o.asleep ? c.o : null; c.r2 = c.o ? sub(add(b.p, c.r), c.o.p) : null; c.dyn = o; const rel = o ? sub(at(b, c.r), at(o, c.r2)) : at(b, c.r), vn = dot(rel, c.n); c.v0 = vn; loud = Math.max(loud, -vn); const k = cross(c.r, c.n); c.k = b.im + dot(cross(b.spinBy(k), c.r), c.n) + (o ? o.im + dot(cross(o.spinBy(cross(c.r2, c.n)), c.r2), c.n) : 0); }
+      const push = (c, f) => { b.v = add(b.v, mulv(f, b.im)); b.w = add(b.w, b.spinBy(cross(c.r, f))); if (c.dyn) { c.dyn.v = sub(c.dyn.v, mulv(f, c.dyn.im)); c.dyn.w = sub(c.dyn.w, c.dyn.spinBy(cross(c.r2, f))); } };
+      for (let it = 0; it < 6; it++) for (const c of C) { let rel = c.dyn ? sub(at(b, c.r), at(c.dyn, c.r2)) : at(b, c.r); const vn = dot(rel, c.n), bounce = c.v0 < -2.5 ? -c.v0 * (b.t.length > 6 ? .06 : .24) : 0, want = bounce + Math.max(0, c.d - .012) * 5, dj = Math.max(-c.j, (want - vn) / c.k); c.j += dj; if (dj) push(c, mulv(c.n, dj));
+        rel = c.dyn ? sub(at(b, c.r), at(c.dyn, c.r2)) : at(b, c.r); const vt = sub(rel, mulv(c.n, dot(rel, c.n))), s = len(vt); if (s > 1e-4) { const f = Math.min(.75 * c.j, s / c.k * .7); if (f > 0) push(c, mulv(vt, -f / s)); } }
+      if (loud > 2.2 && hit) hit(b, loud, C); b.touch = C.length;
+      b.p = add(b.p, mulv(b.v, dt)); const w = b.w, dq = mul([w[0] * dt / 2, w[1] * dt / 2, w[2] * dt / 2, 0], b.q); b.q = even([b.q[0] + dq[0], b.q[1] + dq[1], b.q[2] + dq[2], b.q[3] + dq[3]]);
+      const slow = len(b.v) + len(b.w) * Math.min(1, b.big) < (b.t.length > 6 ? .55 : .65); b.still = slow && C.length ? b.still + dt : 0; if (b.still > .45) { b.asleep = true; b.v = [0, 0, 0]; b.w = [0, 0, 0]; } }
+  };
+  /* would this hanging tile now cut through one of the others? */
+  const blocked = (b, t) => { const w = b.swung(t), pull = x => corners(x).map(p => add(x.p, mulv(sub(p, x.p), .93))), P = pull(w), n = facing(w); for (const o of b.t) { if (o === t) continue; const x = o.hang ? b.swung(o) : o; if (len(sub(x.p, w.p)) > 2.6) continue; const Q = pull(x), m = facing(x); if (T.through(P, Q, m) || T.through(Q, P, n)) return true; } return false; };
+  /* swinging: gravity turns a hanging tile about its last edge */
+  Yule.sway = (b, t, dt) => { const h = t.hang, w = b.swung(t), arm = turn(b.q, sub(w.p, h.m)), u = turn(b.q, h.u), tq = dot(cross(arm, [0, -36, 0]), u), l = Math.max(.12, dot(arm, arm) * 1.33); h.w += tq / l * dt; h.w *= Math.pow(.28, dt); const a0 = h.a; h.a += h.w * dt; if (Math.abs(h.w) > .02 && blocked(b, t)) { h.a = a0; h.w *= -.3; return Math.abs(h.w); } if (h.a < 0) { h.a = 0; h.w = Math.abs(h.w) * .2; } if (h.a > h.max) { h.a = h.max; h.w = -h.w * .3; return Math.abs(h.w); } return 0; };
+  /* let go of every edge of tile i but one. The edge is picked so that the tile can swing outward and down. */
+  Yule.unhook = (b, i, r) => { const t = b.t[i], n = turn(b.q, facing(t)); let best = null; for (const [k, j] of b.of[i]) { if (!b.joins[k].some(([a, c]) => a !== i && b.held(a, c) && !b.t[a].hang)) continue; if (b.joins[k].some(([a, c]) => a !== i && b.t[a].hang && b.t[a].hang.j === c)) continue; const e = where(t)[j], m = mulv(add(e.a, e.b), .5), u = unit(sub(e.b, e.a)), y = turn(b.q, sub(m, t.p))[1], s = (n[1] > .25 ? -y : y) + r() * .1 - Math.abs(turn(b.q, u)[1]) * .4; if (!best || s > best.s) best = { s, j, k, m, u }; } if (!best) return null;
+    // turning about u by a positive angle must carry the tile toward its front
+    const arm = sub(t.p, best.m), d = dot(cross(best.u, arm), facing(t)); const u = d > 0 ? best.u : mulv(best.u, -1);
+    let max = 2.6; for (const [a, c] of b.joins[best.k]) { if (a === i) continue; const o = b.t[a], f = where(o)[c], flat = v => unit(sub(v, mulv(u, dot(u, v)))), ow = flat(sub(o.p, mulv(add(f.a, f.b), .5))), x = flat(arm); const ang = Math.atan2(dot(cross(x, ow), u), dot(x, ow)), pos = ang < 0 ? ang + TAU : ang; max = Math.min(max, pos - 1.08); }
+    if (max < .15) return null; return t.hang = { j: best.j, m: best.m, u, a: 0, w: .4, max, t: 0 }; };
+}
+</script>
+<script>
+/* ==== shared/render.js ==== */
+/* render.js: WebGL 1 renderer for magnet tiles, seen from a fixed camera. Every tile is one shape drawn many times: a thin
+   panel with rounded corners. The frame, ribs, magnets and rivets are worked out per pixel, so they stay crisp at any size.
+   Clear tiles are drawn far to near, twice: once to tint what is behind them, once to add their own light. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { SHAPES, STRIDE, THICK, RGB, sub, dot, cross, unit } = Yule.tiles, NL = 6;
+  /* one panel: 3 points round each corner. Per point: corner, before, after, how far round | pulled in, height, which way it faces */
+  const panel = nv => { const P = [], o = [], v = (i, d, z, out, up) => { const k = i / 3 | 0; o.push(k, (k + nv - 1) % nv, (k + 1) % nv, (i % 3) / 2, d, z, out, up); }, n = nv * 3, h = THICK / 2, b = .024; void P;
+    for (let i = 1; i < n - 1; i++) { v(0, b, h, 0, 1); v(i, b, h, 0, 1); v(i + 1, b, h, 0, 1); v(0, b, -h, 0, -1); v(i + 1, b, -h, 0, -1); v(i, b, -h, 0, -1); }
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (const [d0, z0, o0, u0, d1, z1, o1, u1] of [[0, h - b, 1, .25, b, h, .5, .9], [0, b - h, 1, -.25, 0, h - b, 1, .25], [b, -h, .5, -.9, 0, b - h, 1, -.25]]) { v(i, d0, z0, o0, u0); v(j, d0, z0, o0, u0); v(j, d1, z1, o1, u1); v(i, d0, z0, o0, u0); v(j, d1, z1, o1, u1); v(i, d1, z1, o1, u1); } }
+    return new Float32Array(o); };
+  const CORNERS = new Float32Array(48); SHAPES.forEach((c, s) => { for (let k = 0; k < 4; k++) { const p = c[k] || [0, 0]; CORNERS[s * 8 + k * 2] = p[0]; CORNERS[s * 8 + k * 2 + 1] = p[1]; } });
+  const prec = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+  const VS = `
+attribute vec4 aI,aJ,iP,iQ,iC,iK,iL,iV;
+uniform vec2 uS[24]; uniform vec3 uPal[${RGB.length}],uLP[${NL}]; uniform float uLW[${NL}]; uniform mat4 uVP; uniform vec3 uEye;
+varying vec4 vD,vS,vW,vN,vC,vK,vL,vG;
+vec3 rot(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
+vec2 cor(float s,float k){ return uS[int(s*4.+k+.5)]; }
+void main(){ float s=iC.w,nv=s<2.5?3.:4.; vec2 c=cor(s,aI.x),p=cor(s,aI.y),n=cor(s,aI.z); vec2 e1=normalize(c-p),e2=normalize(n-c),n1=vec2(e1.y,-e1.x),n2=vec2(e2.y,-e2.x);
+ vec2 m=(n1+n2)/(1.+dot(n1,n2)),N=normalize(mix(n1,n2,aI.w)); vec2 q=c-m*.050+N*(.036-aJ.x);
+ for(int i=0;i<4;i++){ float f=float(i); if(f<nv-.5){ vec2 a=cor(s,f),b=cor(s,f>nv-1.5?0.:f+1.),d=b-a; float l=length(d); d/=l; float D=dot(a-q,vec2(d.y,-d.x)),S=dot(q-a,d)/l*(l>1.9?2.:1.);
+   if(i==0){vD.x=D;vS.x=S;}else if(i==1){vD.y=D;vS.y=S;}else if(i==2){vD.z=D;vS.z=S;}else{vD.w=D;vS.w=S;} } else { vD.w=9.; vS.w=0.; } }
+ vec3 w=iP.xyz+rot(iQ,vec3(q,aJ.y)*iP.w),fn=rot(iQ,vec3(0.,0.,1.)); vec3 nr=rot(iQ,normalize(vec3(N*aJ.z,aJ.w))); float side=aJ.z<.1?sign(aJ.w):sign(dot(uEye-w,fn)+1e-6);
+ float f=0.,b=0.; for(int i=0;i<${NL};i++){ vec3 d=uLP[i]-w; float r2=dot(d,d),a=uLW[i]/(1.+r2/16.); float k=dot(d,fn)/sqrt(r2); f+=a*max(0.,k*.85+.15); b+=a*max(0.,.15-k*.85); }
+ f*=iV.x; b*=iV.y; vec2 ir=side>0.?vec2(f,b):vec2(b,f); vC=vec4(uPal[int((side>0.?iC.x:iC.y)+.5)],iC.z); vW=vec4(w,aJ.z); vN=vec4(nr,side); vK=iK; vL=iL; vG=vec4(ir,iV.z,side>0.?iV.x:iV.y);
+ if(iC.z>.5){ vG.w=max(iV.x,iV.y); } gl_Position=uVP*vec4(w,1.); }`;
+  /* what a tile looks like at one point: F frame, M magnet, B rib, V rivet, G groove, d distance to the edge */
+  const LOOK = d => (d ? '#extension GL_OES_standard_derivatives : enable\n' : '') + prec + `
+varying vec4 vD,vS,vW,vN,vC,vK,vL,vG;
+float hs(vec2 p){ p=fract(p*vec2(.3183,.3678)+.1); p*=17.; return fract(p.x*p.y*(p.x+p.y)); }
+float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f*=f*(3.-2.*f); return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y); }
+float d1,d2,F,M,B,V,G,px;
+void look(){ vec4 d=vD; float s=vS.x; d1=d.x; d2=9.; if(d.y<d1){d2=d1;d1=d.y;s=vS.y;}else d2=d.y; if(d.z<d1){d2=d1;d1=d.z;s=vS.z;}else d2=min(d2,d.z); if(d.w<d1){d2=d1;d1=d.w;s=vS.w;}else d2=min(d2,d.w);
+ px=${d ? 'clamp(length(vec2(dFdx(vD.x),dFdy(vD.x)))+length(vec2(dFdx(vD.y),dFdy(vD.y))),.002,.09)*.6' : '.02'};
+ F=1.-smoothstep(.118-px,.118+px,d1); G=1.-smoothstep(.0,.010+px,abs(d1-.126)); float in_=1.-F;
+ B=max(1.-smoothstep(.022-px,.022+px,d2-d1),1.-smoothstep(.010,.010+px,abs(d1-.245)))*in_;
+ float a=abs(abs(fract(s)-.5)-.215); M=(1.-smoothstep(.118-px,.118+px,a))*(1.-smoothstep(.026-px,.026+px,abs(d1-.066)));
+ float r=length(vec2(d1-.062,d2-.062)); V=1.-smoothstep(.026-px*.7,.026+px*.7,r); M*=1.-V; }
+`;
+  const TINT = `
+vec3 tint(){ vec3 c=vC.rgb; float th=1.+.55*F+.35*B; vec3 t=pow(c*.93+.045,vec3(th*.92)); t*=mix(1.,.05,M*.93)*(1.-V)*(1.-.35*G); if(vW.w>.1) t=pow(c*.9+.03,vec3(2.1)); t*=1.-.85*vK.z*(.55+.45*ns(vD.xy*4.+vK.w*31.)); return mix(vec3(1.),t,clamp(vK.x,0.,1.)); }`;
+  const FS = {
+    /* how a clear tile colors what is behind it */
+    dye: d => LOOK(d) + TINT + `void main(){ look(); gl_FragColor=vec4(pow(tint(),vec3(.4545)),1.); }`,
+    /* the same, seen from the fire: the colored light it lets through */
+    slide: () => LOOK(false) + TINT + `void main(){ px=.03; look(); vec3 t=vC.a>.5?pow(tint(),vec3(.55)):vec3(0.); t=mix(t,vec3(1.),vG.z>0.?.62:0.); gl_FragColor=vec4(t,1.); }`,
+    /* a tile's own light: what it reflects, what shines through it, and what glows inside it */
+    tile: (d, glow) => LOOK(d) + `
+uniform vec3 uEye,uLP[${NL}],uAmb,uFire,uSky; uniform float uLW[${NL}],uExp,uTime;
+void main(){ look(); vec3 V0=normalize(uEye-vW.xyz),N=normalize(vN.xyz); bool rim=vW.w>.1; float cl=vC.a,ph=vK.w; vec2 pp=vec2(vD.x,vD.y);
+ if(!rim) N=normalize(N+(vec3(ns(pp*3.+ph*40.),ns(pp*3.+ph*70.+9.),ns(pp*2.+ph*20.+5.))-.5)*.10);
+ float fl=.86+.14*sin(uTime*(3.+ph*4.)+ph*40.)+.07*sin(uTime*(9.+ph*7.)+ph*90.);
+ vec3 c=vC.rgb; float metal=V*(rim?0.:1.);
+ // light from the middle of the thing it belongs to: a hot spot that moves over the panel
+ vec3 dc=vL.xyz-vW.xyz; float r2=dot(dc,dc),core=vL.w/(.55+r2*1.15)*fl; float toward=dot(N,dc)>0.?1.:0.; core*=cl>.5?1.:toward;
+ // reflections of the fire
+ vec3 R=reflect(-V0,N); float sp=0.,br=0.; for(int i=0;i<${NL};i++){ vec3 l=uLP[i]-vW.xyz; float q=dot(l,l),a=uLW[i]/(1.+q/16.); float k=max(0.,dot(R,l)/sqrt(q)); float k4=k*k*k*k; k4*=k4; br+=a*k4; k4*=k4; k4*=k4; sp+=a*k4*k4; }
+ float fr=.045+.75*pow(1.-max(0.,dot(N,V0)),5.); vec3 refl=(uFire*(sp*.75+br*.16)*vG.w+uSky*(.25+.75*max(0.,R.y))+uAmb*.35)*fr; 
+ vec3 e=vec3(0.);
+ if(cl>.5){ float gath=rim?1.5:mix(mix(.34,.80,F),.72,B)*(1.-.86*M)*(1.-.30*G);     // plastic edges, frames and ribs catch more light than flat panel
+   e=c*(uFire*(vG.x*.20+vG.y*.42)+uAmb*.30*vG.w)*gath; e+=(c*1.05+c*c*.35)*core*(rim?1.25:mix(mix(.95,1.25,F),1.2,B)*(1.-.90*M)*(1.-.25*G)); e+=c*vG.z*fl*gath*1.1; if(vK.z>.0){ float n=ns(pp*5.+ph*31.); e*=1.-.75*vK.z*(.4+.6*n); e+=vec3(1.,.26,.03)*vK.z*fl*exp(-max(d1,0.)*11.)*.8; } }
+ else { float sh=(1.-.42*G)*(1.-.10*B)*(1.+.05*F); vec3 col=c; float bn=vK.z; float n=ns(pp*5.+ph*31.)*.6+ns(pp*13.+ph*17.)*.4;
+   float ch=smoothstep(0.,1.,bn*1.7-n*.7); col=mix(col,vec3(.010,.008,.008),ch); float as=smoothstep(1.,2.,bn+n*.25); col=mix(col,vec3(.36,.34,.33),as*.8);
+   e=col*(uFire*vG.x+uAmb*vG.w)*sh*(rim?.85:1.); e+=col*core*.9;
+   if(vK.y>.001){ float vein=(1.-smoothstep(.0,.055,abs(n-.5)))*smoothstep(.35,.65,ns(pp*2.3+ph*51.)); float g=vK.y*fl; float edge=exp(-max(d1,0.)*13.); e+=mix(vec3(1.,.10,.006),vec3(1.,.42,.06),clamp(g*edge*1.2,0.,1.))*g*(rim?1.0:edge*1.1+vein*.42*g+.012+.30*B*g); } }
+ e=mix(e,vec3(.42,.40,.37)*(uFire*vG.x+uAmb)*(.5+.9*br),metal); e+=refl*(cl>.5?1.15:.8)*(1.-.5*M*cl);
+ ${glow ? 'e=max(vec3(0.),e-.55)*.9;' : ''} gl_FragColor=vec4(pow(1.-exp(-e*uExp),vec3(.4545))*(cl>.5?clamp(vK.x,0.,1.):1.),1.); }`,
+    /* the hearth: the same tiles, lit pixel by pixel, with the colored light and shadows thrown by the fire */
+    room: d => LOOK(d) + `
+uniform vec3 uEye,uLP[${NL}],uAmb,uFire,uSky,uThrow; uniform float uLW[${NL}],uExp,uTime,uMir,uPow; uniform sampler2D tS,tR; uniform vec2 uPx;
+vec3 slide(vec3 w,vec3 n){ vec2 u; if(n.y>.9) u=vec2(w.x/18.+.5,w.z/11.*.5); else if(n.z>.9) u=vec2(w.x/18.+.5,.5+w.y/16.*.5); else return vec3(-1.);
+ if(u.x<.004||u.x>.996||(n.y>.9&&u.y>.495)||(n.z>.9&&(u.y>.995||u.y<.505))) return vec3(1.); vec3 c=texture2D(tS,u).rgb*.2; for(int i=0;i<4;i++){ vec2 o=i==0?vec2(.006,.002):i==1?vec2(-.002,.006):i==2?vec2(-.006,-.002):vec2(.002,-.006); c+=texture2D(tS,clamp(u+o,vec2(.002),n.y>.9?vec2(.998,.497):vec2(.998))).rgb*.2; } return c; }
+void main(){ look(); vec3 W=vW.xyz,V0=normalize(uEye-W),Nf=normalize(vN.xyz),N=Nf; float ph=vK.w,cl=vC.a; bool rim=vW.w>.1; vec2 pp=vD.xy;
+ if(!rim){ vec3 t=vec3(ns(pp*2.+ph*40.),ns(pp*2.+ph*70.+9.),ns(pp*2.+ph*20.+5.))-.5; N=normalize(N+t*.035+(vec3(hs(vec2(ph,1.)),hs(vec2(ph,2.)),hs(vec2(ph,3.)))-.5)*.05); }
+ vec3 R=reflect(-V0,N); float dif=0.,sp=0.,br=0.; for(int i=0;i<${NL};i++){ vec3 l=uLP[i]-W; float q=dot(l,l),a=uLW[i]/(1.+q/16.),k=dot(N,l)/sqrt(q); dif+=a*max(0.,k); k=max(0.,dot(R,l)/sqrt(q)); float k4=k*k*k*k; k4*=k4; br+=a*k4; k4*=k4; k4*=k4; sp+=a*k4*k4; }
+ vec3 sl=slide(W,Nf); vec3 l=uThrow-W; float q=dot(l,l),kd=uPow/(1.+q/20.)*max(0.,dot(N,l)/sqrt(q)); vec3 big=sl.x<0.?vec3(kd*.55):sl*kd;
+ float ao=1.; if(Nf.y>.9) ao=1.-.55*exp(-max(0.,W.z)*1.3); else ao=1.-.55*exp(-max(0.,W.y)*1.5);
+ vec3 c=vC.rgb,lit=(uFire*(dif*.13+big*.72)+uAmb*.42)*vG.w; float sh=(1.-.5*G)*(1.-.12*B)*(rim?.7:1.); vec3 e;
+ if(cl>.5){ float ga=mix(mix(.55,.95,F),.9,B)*(1.-.85*M); e=c*lit*ga*.50*ao+c*vG.z*ga; } else e=c*lit*sh*ao;
+ e=mix(e,vec3(.42,.40,.37)*lit*(.5+.6*br),V*(rim?0.:1.));
+ float fr=.05+.80*pow(1.-max(0.,dot(N,V0)),5.); vec3 re=uFire*(sp*.7+br*.12)*(Nf.y>.9?uMir>.5?0.:.5:.7)+uSky;
+ if(uMir>.5&&Nf.y>.9){ vec3 m=texture2D(tR,gl_FragCoord.xy*uPx+(N.xz-Nf.xz)*vec2(.35,.55)).rgb; re+=pow(m,vec3(2.2))*3.2; }
+ e+=re*fr*ao; gl_FragColor=vec4(pow(1.-exp(-e*uExp),vec3(.4545)),1.); }`,
+  };
+  const QVS = `attribute vec4 aI; varying vec2 vU; void main(){vU=aI.xy*.5+.5;gl_Position=vec4(aI.xy,0.,1.);}`;
+  const QFS = {
+    blur: `varying vec2 vU; uniform sampler2D tA; uniform vec2 uD; void main(){ vec3 c=texture2D(tA,vU).rgb*.227;
+ c+=(texture2D(tA,vU+uD*1.385).rgb+texture2D(tA,vU-uD*1.385).rgb)*.316; c+=(texture2D(tA,vU+uD*3.231).rgb+texture2D(tA,vU-uD*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`,
+    glow: `varying vec2 vU; uniform sampler2D tA; uniform float uK; void main(){ vec3 c=texture2D(tA,vU).rgb; gl_FragColor=vec4(c*uK,1.); }`,
+  };
+  /* one camera for both ways of drawing: the frame always holds width x height around the point looked at */
+  Yule.view = (c, W, H) => { const f = unit(sub(c.look, c.eye)), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), dist = Math.hypot(...sub(c.look, c.eye)), asp = W / H; let w = c.width, h = w / asp; if (h < c.height) { h = c.height; w = h * asp; } return { eye: c.eye, f, r, u, tx: w / 2 / dist, ty: h / 2 / dist, near: c.near, far: c.far }; };
+  const viewProj = v => { const { eye: e, r, u, f, tx, ty, near: n, far } = v, A = (far + n) / (far - n), B = -2 * far * n / (far - n), m = new Float32Array(16);
+    for (let i = 0; i < 3; i++) { m[i * 4] = r[i] / tx; m[i * 4 + 1] = u[i] / ty; m[i * 4 + 2] = f[i] * A; m[i * 4 + 3] = f[i]; } m[12] = -dot(e, r) / tx; m[13] = -dot(e, u) / ty; m[14] = -dot(e, f) * A + B; m[15] = -dot(e, f); return m; };
+  /* from the lamp through every tile onto the floor (lower half of the picture) or the back wall (upper half) */
+  const thrown = (P, wall) => { const m = new Float32Array(16), h = P[wall ? 2 : 1], k = 2 / (wall ? 16 : 11); m[0] = h / 9; m[15] = h; m[13] = -h; // floor: x -9..9, z 0..11; wall: x -9..9, y 0..16
+    if (wall) { m[8] = -P[0] / 9; m[5] = k * h; m[9] = 1 - k * P[1]; m[11] = -1; } else { m[4] = -P[0] / 9; m[9] = k * h; m[5] = 1 - k * P[2]; m[7] = -1; } return m; };
+  /* sort clear tiles into layers, far to near, so each layer can be drawn in one go. Tiles that cover each other on the
+     screen are compared: the one whose panel has the eye and the other tile on opposite sides is behind. */
+  Yule.layers = (pile, v) => {
+    const n = pile.n, a = pile.a, T = Yule.tiles, S = [], e = v.eye; for (let i = 0; i < n; i++) { const o = i * STRIDE, q = [a[o + 4], a[o + 5], a[o + 6], a[o + 7]], k = a[o + 3] * .965, s = SHAPES[a[o + 11]], w = s.map(c => { const t = T.turn(q, [c[0] * k, c[1] * k, 0]); return [t[0] + a[o], t[1] + a[o + 1], t[2] + a[o + 2]]; }), nn = T.turn(q, [0, 0, 1]);
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ok = true; const p = w.map(c => { const d = [c[0] - e[0], c[1] - e[1], c[2] - e[2]], z = dot(d, v.f); if (z < .1) ok = false; const x = dot(d, v.r) / z, y = dot(d, v.u) / z; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; return [x, y]; });
+      const m = [a[o], a[o + 1], a[o + 2]], c = dot(nn, m); S.push({ i, w, p, n: nn, c, s: Math.sign(dot(nn, e) - c) || 1, x0, x1, y0, y1, ok, d: Math.hypot(m[0] - e[0], m[1] - e[1], m[2] - e[2]), up: null, l: -1 }); }
+    const by = S.slice().sort((p, q) => p.x0 - q.x0), eps = .0004;
+    const apart = (P, Q) => { for (let i = 0; i < P.length; i++) { const u = P[i], w = P[(i + 1) % P.length], X = w[1] - u[1], Y = u[0] - w[0], L = Math.hypot(X, Y) || 1; let lo = 1e9, hi = -1e9, l2 = 1e9, h2 = -1e9; for (const p of P) { const t = p[0] * X + p[1] * Y; if (t < lo) lo = t; if (t > hi) hi = t; } for (const p of Q) { const t = p[0] * X + p[1] * Y; if (t < l2) l2 = t; if (t > h2) h2 = t; } if (hi - eps * L < l2 || h2 - eps * L < lo) return true; } return false; };
+    for (const t of S) t.up = []; // the tiles behind this one
+    for (let i = 0; i < n; i++) { const A = by[i]; for (let j = i + 1; j < n && by[j].x0 < A.x1 - eps; j++) { const B = by[j]; if (B.y0 > A.y1 - eps || A.y0 > B.y1 - eps || apart(A.p, B.p) || apart(B.p, A.p)) continue;
+      let lo = 1e9, hi = -1e9; for (const c of B.w) { const d = (dot(A.n, c) - A.c) * A.s; if (d < lo) lo = d; if (d > hi) hi = d; } let behind = lo > -.02 ? false : hi < .02 ? true : null; // is B behind A?
+      if (behind === null) { let l = 1e9, h = -1e9; for (const c of A.w) { const d = (dot(B.n, c) - B.c) * B.s; if (d < l) l = d; if (d > h) h = d; } behind = l > -.02 ? true : h < .02 ? false : B.d > A.d; } if (behind) A.up.push(B); else B.up.push(A); } }
+    const depth = t => { if (t.l >= 0) return t.l; if (t.l === -2) return 0; t.l = -2; let m = 0; for (const u of t.up) m = Math.max(m, depth(u) + 1); return t.l = m; };
+    for (const t of S) depth(t); S.sort((p, q) => p.l - q.l); const b = new Float32Array(a.length), cut = [0]; S.forEach((t, k) => { b.set(a.subarray(t.i * STRIDE, t.i * STRIDE + STRIDE), k * STRIDE); if (k && t.l !== S[k - 1].l) cut.push(k); }); cut.push(n); pile.a = b; pile.cut = cut; return pile; };
+
+  class Renderer {
+    constructor(canvas, opt) {
+      this.canvas = canvas; this.opt = opt = Object.assign({ bloom: true, msaa: true, mirror: true }, opt); this.kind = '3D';
+      const gl = this.gl = opt.gl || canvas.getContext('webgl', { antialias: opt.msaa, alpha: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep });
+      if (!gl) throw new Error('This browser has no WebGL'); this.inst = gl.getExtension('ANGLE_instanced_arrays'); if (!this.inst) throw new Error('This browser cannot draw many copies of a shape at once');
+      this.fineLines = !!gl.getExtension('OES_standard_derivatives'); this.prog = {}; this.piles = new Map(); this.targets = {}; this.ready = false; this.fine = true;
+      const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return { b, n: a.length / 8 }; };
+      const t = panel(3), q = panel(4), both = new Float32Array(q.length); void both; this.mesh = { tri: buf(t), quad: buf(q), screen: buf(new Float32Array([-1, -1, 0, 0, 0, 0, 0, 0, 3, -1, 0, 0, 0, 0, 0, 0, -1, 3, 0, 0, 0, 0, 0, 0])) }; this.pal = new Float32Array(RGB.flat());
+    }
+    program(name) {
+      if (this.prog[name]) return this.prog[name]; const gl = this.gl, q = QFS[name], p = gl.createProgram(), d = this.fineLines, fs = q ? prec + q : name === 'tileGlow' ? FS.tile(false, true) : FS[name](d, false);
+      for (const [t, s] of [[gl.VERTEX_SHADER, q ? QVS : VS], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }
+      ['aI', 'aJ', 'iP', 'iQ', 'iC', 'iK', 'iL', 'iV'].forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const x = gl.getActiveUniform(p, i); u[x.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, x.name), t: x.type }; } return this.prog[name] = { p, u };
+    }
+    use(name, set) { const gl = this.gl, P = this.program(name); gl.useProgram(P.p); let unit = 0;
+      for (const k in set) { const u = P.u[k]; if (!u) continue; const v = set[k];
+        if (u.t === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(u.l, unit++); } else if (u.t === gl.FLOAT) typeof v === 'number' ? gl.uniform1f(u.l, v) : gl.uniform1fv(u.l, v); else if (u.t === gl.FLOAT_VEC2) gl.uniform2fv(u.l, v); else if (u.t === gl.FLOAT_VEC3) gl.uniform3fv(u.l, v); else gl.uniformMatrix4fv(u.l, false, v); } return P; }
+    target(w, h, depth) {
+      const gl = this.gl, t = { w, h, tex: gl.createTexture(), fb: gl.createFramebuffer() }; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+      if (depth) { t.rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, t.rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, t.rb); }
+      const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER); if (st !== gl.FRAMEBUFFER_COMPLETE && !gl.isContextLost()) throw new Error('The graphics chip refused a ' + w + ' by ' + h + ' picture (code ' + st + ')'); return t;
+    }
+    release() { const gl = this.gl; for (const k in this.targets) { const t = this.targets[k]; gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); if (t.rb) gl.deleteRenderbuffer(t.rb); } this.targets = {}; }
+    bind(t) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null); gl.viewport(0, 0, t ? t.w : this.W, t ? t.h : this.H); }
+    fill(name, set) { const gl = this.gl; this.use(name, set); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); for (let i = 1; i < 8; i++) { this.inst.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); } gl.bindBuffer(gl.ARRAY_BUFFER, this.mesh.screen.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    /* triangles first, then four-sided tiles, inside every layer: each kind has its own panel to copy */
+    upload(p) {
+      const gl = this.gl; let g = this.piles.get(p); if (!g) this.piles.set(p, g = { b: gl.createBuffer(), cap: 0, n: 0 }); g.n = p.n; if (!p.n) { g.runs = []; return; } if (p.sorted) Yule.layers(p, this.cam); const cut = p.sorted ? p.cut : [0, p.n], a = p.a, b = this.tmp && this.tmp.length >= p.n * STRIDE ? this.tmp : (this.tmp = new Float32Array(p.n * STRIDE * 1.5 | 0)); g.runs = []; let k = 0;
+      for (let c = 0; c + 1 < cut.length; c++) for (const tri of [true, false]) { const k0 = k; for (let i = cut[c]; i < cut[c + 1]; i++) if (a[i * STRIDE + 11] < 2.5 === tri) { b.set(a.subarray(i * STRIDE, i * STRIDE + STRIDE), k * STRIDE); k++; } if (k > k0) g.runs.push([tri ? 'tri' : 'quad', k0, k - k0, c]); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.b); if (p.n > g.cap) { g.cap = Math.max(64, p.n * 1.4 | 0); gl.bufferData(gl.ARRAY_BUFFER, g.cap * STRIDE * 4, gl.DYNAMIC_DRAW); } gl.bufferSubData(gl.ARRAY_BUFFER, 0, b.subarray(0, p.n * STRIDE));
+    }
+    drop(p) { const g = this.piles.get(p); if (g) this.gl.deleteBuffer(g.b); this.piles.delete(p); }
+    run(g, r) { const gl = this.gl, I = this.inst, m = this.mesh[r[0]]; for (let i = 0; i < 8; i++) { gl.enableVertexAttribArray(i); I.vertexAttribDivisorANGLE(i, i < 2 ? 0 : 1); } if (this.on !== m) { gl.bindBuffer(gl.ARRAY_BUFFER, m.b); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, g.b); for (let i = 0; i < 6; i++) gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, STRIDE * 4, r[1] * STRIDE * 4 + i * 16); I.drawArraysInstancedANGLE(gl.TRIANGLES, 0, m.n, r[2]); }
+    solid(name, p, cull) { const g = this.piles.get(p), gl = this.gl; if (!g || !g.n) return; gl.useProgram(this.prog[name].p); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(cull || gl.BACK); for (const r of g.runs) this.run(g, r); }
+    /* clear tiles, layer by layer: tint, then add */
+    clearTiles(dye, lit, p, cull) {
+      const g = this.piles.get(p), gl = this.gl; if (!g || !g.n) return; gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(cull || gl.BACK); gl.depthMask(false); gl.enable(gl.BLEND);
+      for (let i = 0; i < g.runs.length;) { let j = i; while (j < g.runs.length && g.runs[j][3] === g.runs[i][3]) j++; gl.useProgram(this.prog[dye].p); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); for (let k = i; k < j; k++) this.run(g, g.runs[k]); gl.useProgram(this.prog[lit].p); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); for (let k = i; k < j; k++) this.run(g, g.runs[k]); i = j; }
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
+    setScene(scene, W, H) { for (const p of [...this.piles.keys()]) this.drop(p); this.scene = scene; this.W = W; this.H = H; this.cam = Yule.view(scene.camera, W, H); this.VP = viewProj(this.cam); this.release();
+      const m = this.VP, f = new Float32Array(m); for (let i = 0; i < 4; i++) f[4 + i] = -m[4 + i]; this.MVP = f;                       // the world upside down, for the shine on the floor
+      const s = this.opt.light ? 256 : 512; this.targets.throw = this.target(s, s, false); if (this.opt.bloom) { const w = Math.max(16, W >> 2), h = Math.max(16, H >> 2); this.targets.g1 = this.target(w, h, true); this.targets.g2 = this.target(w, h, false); } if (this.opt.mirror) this.targets.mir = this.target(Math.max(16, W >> 1), Math.max(16, H >> 1), true);
+      for (const n of ['tile', 'dye', 'slide', 'room']) this.program(n); if (this.opt.bloom) for (const n of ['tileGlow', 'blur', 'glow']) this.program(n); this.ready = true; }
+    bakeStep() { return 1; }
+    /* f: { hearth, solid, clear: Piles, lamps, power, throwAt, throwPower, fire, amb, sky, exposure, glow, time } */
+    frame(f) {
+      const gl = this.gl, T = this.targets; if (!this.ready) return; gl.colorMask(true, true, true, true); gl.depthMask(true); gl.frontFace(gl.CCW); gl.disable(gl.BLEND); const things = !f.bare;
+      const u = { uVP: this.VP, uEye: this.cam.eye, uS: CORNERS, uPal: this.pal, uLP: f.lamps, uLW: f.power, uAmb: f.amb, uFire: f.fire, uSky: f.sky, uExp: f.exposure, uTime: f.time };
+      // the colored light thrown through the tiles
+      this.bind(T.throw); gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ZERO, gl.SRC_COLOR); gl.enable(gl.SCISSOR_TEST); const s = T.throw.w;
+      if (things) for (const wall of [0, 1]) { gl.viewport(0, wall ? s / 2 : 0, s, s / 2); gl.scissor(0, wall ? s / 2 : 0, s, s / 2); this.use('slide', { ...u, uVP: this.slideMat(wall ? f.throwBack : f.throwAt, wall) }); gl.cullFace(gl.FRONT); for (const p of [f.solid, f.clear]) { const g = this.piles.get(p); if (g) for (const r of g.runs || []) this.run(g, r); } }
+      gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+      const draw = (vp, solid, cull) => { this.use(solid, { ...u, uVP: vp }); this.solid(solid, f.solid, cull); this.use('dye', { ...u, uVP: vp }); this.use(solid, { ...u, uVP: vp }); this.clearTiles('dye', solid, f.clear, cull); };
+      if (T.mir && things) { this.bind(T.mir); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); draw(this.MVP, 'tile', gl.FRONT); }
+      if (T.g1 && things) { this.bind(T.g1); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); draw(this.VP, 'tileGlow');
+        for (let i = 0; i < 3; i++) { const k = [1.1, 2.6, 5.5][i]; this.bind(T.g2); this.fill('blur', { tA: T.g1, uD: [k / T.g1.w, 0] }); this.bind(T.g1); this.fill('blur', { tA: T.g2, uD: [0, k / T.g1.h] }); } }
+      this.bind(null); gl.clearColor(.004, .003, .004, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      this.use('room', { ...u, uThrow: f.throwAt, uPow: f.throwPower, uMir: T.mir && things ? 1 : 0, tS: T.throw, tR: T.mir || T.throw, uPx: [1 / this.W, 1 / this.H] }); this.solid('room', f.hearth);
+      if (!things) return; draw(this.VP, 'tile');
+      if (T.g1 && f.glow) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); this.fill('glow', { tA: T.g1, uK: f.glow }); gl.disable(gl.BLEND); }
+    }
+    slideMat(P, wall) { return thrown(P, wall); }
+    /* a few rows of the picture just drawn, boiled down to one number, to tell whether it changed */
+    sample() { const gl = this.gl, w = Math.max(1, this.W * .4 | 0), a = new Uint8Array(w * 4); let h = 7, light = 0; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      for (const k of [.42, .5, .58, .66]) { gl.readPixels(this.W * .3 | 0, this.H * k | 0, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, a); for (let i = 0; i < a.length; i++) { h = Math.imul(h ^ a[i], 16777619); if (i % 4 < 3) light += a[i]; } } this.dark = light / w / 12 < 3; return h; }
+    /* is the fire really reaching the screen? Draw with and without the burning part and compare. */
+    check(f) { const gl = this.gl; for (let i = 0; i < 8 && gl.getError(); i++); this.frame(f); const e = gl.getError(), a = this.sample(), dark = this.dark; this.frame({ ...f, bare: true }); const b = this.sample(); this.frame(f);
+      if (gl.isContextLost()) return; if (e) throw new Error('The graphics chip reported error ' + e); if (dark) throw new Error('The graphics chip drew nothing'); if (a === b) throw new Error('The graphics chip drew the room but not the fire'); }
+    get about() { const x = this.gl.getExtension('WEBGL_debug_renderer_info'); return '3D, ' + this.W + ' by ' + this.H + (x ? ', ' + this.gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''); }
+    destroy() { const gl = this.gl; this.release(); for (const p of [...this.piles.keys()]) this.drop(p); for (const k in this.mesh) gl.deleteBuffer(this.mesh[k].b); for (const k in this.prog) gl.deleteProgram(this.prog[k].p); this.prog = {}; this.ready = false; }
+  }
+  Yule.Renderer = Renderer;
+}
+</script>
+<script>
+/* ==== shared/flat.js ==== */
+/* flat.js: the plain way to draw the same tiles, with an ordinary 2D canvas. Used when 3D graphics are missing or
+   misbehave. Same tiles, same places, same moment; simpler light. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { SHAPES, STRIDE, RGB, turn, cross, sub } = Yule.tiles;
+  class FlatRenderer {
+    constructor(canvas, opt) { this.kind = 'simple'; this.canvas = canvas; this.opt = Object.assign({}, opt); this.c = canvas.getContext('2d', { alpha: false }); if (!this.c) throw new Error('This browser cannot draw pictures on a page'); this.ready = false; this.fine = true; this.age = 0; }
+    setScene(scene, W, H) { this.W = W; this.H = H; const v = this.v = Yule.view(scene.camera, W, H); this.back = this.canvas.ownerDocument.createElement('canvas'); this.back.width = W; this.back.height = H; this.age = 0; this.ready = true;
+      this.at = p => { const x = p[0] - v.eye[0], y = p[1] - v.eye[1], z = p[2] - v.eye[2], q = x * v.f[0] + y * v.f[1] + z * v.f[2]; return [W / 2 * (1 + (x * v.r[0] + y * v.r[1] + z * v.r[2]) / q / v.tx), H / 2 * (1 - (x * v.u[0] + y * v.u[1] + z * v.u[2]) / q / v.ty), q]; }; }
+    upload() {} drop() {} destroy() { this.ready = false; } bakeStep() { return 1; }
+    light(f, p, n) { let t = 0; for (let i = 0; i < f.power.length; i++) { const a = f.lamps[i * 3] - p[0], b = f.lamps[i * 3 + 1] - p[1], c = f.lamps[i * 3 + 2] - p[2], r = Math.hypot(a, b, c); t += f.power[i] / (1 + r * r / 16) * Math.max(0, (a * n[0] + b * n[1] + c * n[2]) / r * .85 + .15); } return t; }
+    paint(g, f, piles, room) {
+      const L = [], e = this.v.eye, k = room ? .42 : 1, tone = v => Math.min(255, Math.pow(1 - Math.exp(-Math.max(0, v) * f.exposure), .4545) * 255) | 0, css = c => 'rgb(' + c.map(tone) + ')', dye = c => 'rgb(' + c.map(v => Math.min(255, Math.pow(v, .4545) * 255) | 0) + ')';
+      for (const p of piles) for (let i = 0; i < p.n; i++) { const o = i * STRIDE, a = p.a; L.push([Math.hypot(a[o] - e[0], a[o + 1] - e[1], a[o + 2] - e[2]), a, o]); } if (!room) L.sort((x, y) => y[0] - x[0]); g.lineJoin = 'round';
+      const path = pts => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+      for (const [, a, o] of L) { const m = [a[o], a[o + 1], a[o + 2]], s = a[o + 3], q = [a[o + 4], a[o + 5], a[o + 6], a[o + 7]], sh = SHAPES[a[o + 11]], on = u => sh.map(c => { const w = turn(q, [c[0] * s * u, c[1] * s * u, 0]); return this.at([w[0] + m[0], w[1] + m[1], w[2] + m[2]]); }), P = on(.965); if (P.some(p => p[2] < .5)) continue;
+        let n = turn(q, [0, 0, 1]); const front = n[0] * (e[0] - m[0]) + n[1] * (e[1] - m[1]) + n[2] * (e[2] - m[2]) > 0; const c = RGB[a[o + (front ? 8 : 9)]], clear = a[o + 10] > .5, st = a[o + 12], em = a[o + 13], bn = a[o + 14]; if (!front) n = n.map(v => -v);
+        const irr = this.light(f, m, n) * a[o + (front ? 20 : 21)], irb = this.light(f, m, n.map(v => -v)) * a[o + (front ? 21 : 20)], d = [a[o + 16] - m[0], a[o + 17] - m[1], a[o + 18] - m[2]], core = a[o + 19] / (.75 + (d[0] ** 2 + d[1] ** 2 + d[2] ** 2) * .9), unit = this.H * s / (P[0][2] * this.v.ty * 2);
+        if (clear) { g.globalAlpha = 1; if (!room) { g.globalCompositeOperation = 'multiply'; g.fillStyle = dye(c.map(v => 1 - st * (1 - (v * .9 + .05) * (1 - .7 * bn)))); path(P); g.fill(); g.globalCompositeOperation = 'lighter'; }
+          const lit = u => css(c.map((v, j) => st * v * (((f.fire[j] * (irr * .2 + irb * .4) + f.amb[j] * .3) * u + core * 1.1 + a[o + 22] * u) * (1 - .6 * bn)) * k * (room ? 2 : 1))); g.fillStyle = lit(.6); path(P); g.fill(); g.strokeStyle = lit(1.4); g.lineWidth = Math.max(1, unit * .09); path(on(.86)); g.stroke(); g.globalCompositeOperation = 'source-over'; }
+        else { const char = Math.min(1, bn), col = c.map((v, j) => (v * (1 - char) + .012 * char) * (f.fire[j] * irr * (room ? .55 : 1) + f.amb[j]) * k + [1, .22, .02][j] * em * .16 + v * (1 - char) * core * .5); g.globalAlpha = 1; g.fillStyle = css(col); path(P); g.fill(); g.strokeStyle = em > .02 ? css([em * .9, em * .24, em * .02]) : css(col.map(v => v * .45)); g.lineWidth = Math.max(1, unit * .05); path(on(.93)); g.stroke(); }
+        if (unit > 26 && s > .4) { g.globalAlpha = clear ? .55 * st : .5; g.strokeStyle = clear ? dye(c.map(v => v * .12)) : '#0008'; g.lineWidth = unit * .045; if (clear) { g.setLineDash([unit * .22, unit * .2]); g.lineDashOffset = -unit * .12; path(on(.87)); g.stroke(); g.setLineDash([]); } } g.globalAlpha = 1; }
+    }
+    frame(f) { const c = this.c; if (this.age++ % 45 === 0) { const g = this.back.getContext('2d'); g.fillStyle = '#050404'; g.fillRect(0, 0, this.W, this.H); this.paint(g, f, [f.hearth], true); }
+      c.globalCompositeOperation = 'source-over'; c.drawImage(this.back, 0, 0); if (!f.bare) this.paint(c, f, [f.solid, f.clear], false); }
+    sample() { const d = this.c.getImageData(this.W * .3 | 0, this.H * .4 | 0, Math.max(1, this.W * .4 | 0), Math.max(1, this.H * .3 | 0)).data; let h = 7, l = 0; for (let i = 0; i < d.length; i += 28) { h = Math.imul(h ^ d[i], 16777619); l += d[i]; } this.dark = l / (d.length / 28) < 3; return h; }
+    check(f) { this.frame(f); }
+    get about() { return 'plain drawing, ' + this.W + ' by ' + this.H; }
+  }
+  Yule.FlatRenderer = FlatRenderer;
+}
+</script>
+<script>
+/* ==== shared/sound.js ==== */
+/* sound.js: fire sounds made from scratch, nothing recorded.
+   bed() follows the size of the flames; hit() plays one crackle for one visible event. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const TAU = 6.283185307;
+  // one tiny fracture: a burst of noise and a few quickly dying resonances of the wood around it
+  function crack(out, sr, at, amp, bright, r) {
+    const i0 = at * sr | 0, tn = (.0004 + r() * .0016) * sr, n = Math.min(out.length - i0, sr * .05 | 0), m = [];
+    for (let k = 0; k < 3; k++) m.push([(900 + r() * r() * 5200) * bright, (.0012 + r() * .006) * sr, .25 + r() * .5, r() * TAU]);
+    let lp = 0; for (let i = 0; i < n; i++) { const w = r() * 2 - 1; lp += (w - lp) * .55; let v = (w * .5 + lp * .7) * Math.exp(-i / tn); for (const [f, t, a, p] of m) v += Math.sin(TAU * f * i / sr + p) * a * Math.exp(-i / t); out[i0 + i] += v * amp; }
+  }
+  const body = (out, sr, at, amp, f, tau, r) => { const i0 = at * sr | 0, n = Math.min(out.length - i0, tau * 7 * sr | 0), at2 = .0012 * sr; for (let i = 0; i < n; i++) { const k = i / sr; out[i0 + i] += Math.sin(TAU * f * (k - k * k * .9)) * amp * Math.exp(-k / tau) * Math.min(1, i / at2); } };
+  /* returns mono samples whose loudest moment is right at the start (a hiss swells instead). e, 0 to 1, is how big the event is */
+  Yule.makeHit = (kind, e, sr, r) => {
+    const len = { tick: .12, pop: .32, snap: .75, settle: 1.5, shift: .9, hiss: 1.5, clack: .42, click: .11 }[kind], o = new Float32Array(len * sr | 0);
+    if (kind === 'tick') { crack(o, sr, 0, .10 + e * .22, .8 + r() * .6, r); for (let i = r() * 2 | 0; i > 0; i--) crack(o, sr, .006 + r() * .05, (.10 + e * .2) * (.2 + r() * .4), 1.1, r); }
+    else if (kind === 'pop') { crack(o, sr, 0, .3 + e * .4, .6 + r() * .3, r); body(o, sr, 0, .10 + e * .22, 260 + r() * 240, .016 + r() * .012, r); for (let i = 2 + r() * 4 | 0; i > 0; i--) crack(o, sr, .012 + r() * r() * .2, .05 + r() * .16 * e, 1, r); }
+    else if (kind === 'snap') { crack(o, sr, 0, .28 + .44 * e, .5, r); crack(o, sr, .0025, .4 * e, .8, r); body(o, sr, 0, .36 * e, 170 + r() * 110, .034, r); for (let i = 9 + r() * 9 | 0; i > 0; i--) { const t = r() * r() * .55; crack(o, sr, .018 + t, (.05 + r() * .22) * e * Math.exp(-t * 3.2), .9 + r() * .4, r); } }
+    else if (kind === 'settle') {
+      body(o, sr, 0, .55, 74, .10, r); body(o, sr, 0, .26, 143, .055, r); crack(o, sr, 0, .18, .35, r); body(o, sr, .13, .24, 88, .07, r);
+      let lp = 0; for (let i = 0; i < o.length; i++) { const k = i / sr; lp += ((r() * 2 - 1) - lp) * .06; o[i] += lp * .5 * Math.exp(-k * 4.5) * Math.min(1, k * 60); }
+      for (let i = 0; i < 26; i++) { const t = r() * r() * 1.1; crack(o, sr, .03 + t, (.04 + r() * .16) * Math.exp(-t * 1.8), .9, r); }
+    } else if (kind === 'shift') { // a log slips a little: a dull knock, a scrape, a few crumbs
+      body(o, sr, 0, .20 + .3 * e, 92 + r() * 30, .06, r); crack(o, sr, 0, .10 + .1 * e, .35, r); let lp = 0; for (let i = 0; i < o.length; i++) { const k = i / sr; lp += ((r() * 2 - 1) - lp) * .11; o[i] += lp * .34 * e * Math.exp(-k * 8) * Math.min(1, k * 90); }
+      for (let i = 0; i < 9; i++) crack(o, sr, .03 + r() * r() * .6, (.03 + r() * .12) * e, .9, r);
+    } else if (kind === 'hiss') { // steam finding its way out of damp wood
+      let lp = 0, hp = 0, w = 1; for (let i = 0; i < o.length; i++) { const k = i / sr, n = r() * 2 - 1; lp += (n - lp) * .62; hp += (lp - hp) * .22; if (i % 900 === 0) w = .6 + r() * .4; o[i] = (lp - hp) * .075 * (.5 + e) * w * Math.min(1, k / .10) * Math.exp(-k * 2.4) * Math.min(1, (o.length - i) / sr / .2); }
+    } else if (kind === 'clack') { // a panel lands: a hard flat slap, the thin plastic ringing, the magnets rattling in their pockets, then a smaller bounce or two
+      const slap = (t0, a, k) => { const i0 = t0 * sr | 0; for (const [f, g, t] of [[640, .20, .011], [1180, .17, .009], [2060, .13, .006], [3350, .09, .0038], [5200, .05, .0022]]) { const h = f * k * (.95 + r() * .1); for (let i = 0; i0 + i < o.length && i < sr * t * 8; i++) o[i0 + i] += Math.sin(TAU * h * i / sr) * a * g * Math.exp(-i / sr / t) * Math.min(1, i / 6); } let l = 0; for (let i = 0; i0 + i < o.length && i < sr * .02; i++) { l += ((r() * 2 - 1) - l) * .5; o[i0 + i] += l * a * .22 * Math.exp(-i / sr / .0028); } };
+      const k = .82 + r() * .4, a = .35 + e * 1.1; slap(0, a, k); for (let i = 0; i < 5; i++) slap(.008 + r() * .035, a * .07, 2.4 + r()); if (e > .12) slap(.07 + r() * .06, a * .34, k * 1.04); if (e > .3) slap(.17 + r() * .08, a * .15, k * 1.07);
+    } else { // two edges snap together: a tick as the magnets jump, then the small hard click of the frames meeting
+      crack(o, sr, 0, .03 + .03 * e, 1.5, r); const i0 = .004 * sr | 0; for (const [f, a, t] of [[1650, .20, .0050], [2900, .16, .0032], [4700, .08, .0018], [760, .12, .0060]]) { const g = f * (.94 + r() * .12); for (let i = 0; i0 + i < o.length; i++) o[i0 + i] += Math.sin(TAU * g * i / sr) * a * (.5 + e) * Math.exp(-i / sr / t) * Math.min(1, i / 6); }
+    }
+    return o;
+  };
+  class FireSound {
+    constructor(ctx, seed, light) {
+      this.ctx = ctx; const r = this.r = Yule.rng(seed + ':sound'), sr = ctx.sampleRate, G = v => { const g = ctx.createGain(); g.gain.value = v; g.gain.setValueAtTime(v, ctx.currentTime); return g; };  // said both ways: some browsers forget a plain value once a change is booked
+      this.out = G(0); this.fade = G(1); const press = ctx.createDynamicsCompressor(); press.threshold.value = -14; press.ratio.value = 3; press.attack.value = .003; press.release.value = .18;
+      const floor = ctx.createBiquadFilter(); floor.type = 'highpass'; floor.frequency.value = 48; floor.Q.value = .6; // below this, small speakers only rattle
+      this.out.connect(floor); floor.connect(this.fade); this.fade.connect(press); press.connect(ctx.destination);
+      // Two long noise beds of unrelated length, each drifting in speed, so their mix never comes round again.
+      const noise = (sec, brown) => { const b = ctx.createBuffer(1, sec * sr | 0, sr), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = r() * 2 - 1; if (brown) { l = l * .996 + w * .062; d[i] = l; } else d[i] = w * .5; } for (let i = 0, f = sr * .05 | 0; i < f; i++) { const k = i / f; d[i] = d[i] * k + d[d.length - f + i] * (1 - k); } const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = b.duration - .05; s.start(0, r() * sec * .8); s.playbackRate.setValueAtTime(1, ctx.currentTime); return s; };
+      this.a = noise(light ? 11.3 : 19.3, true); this.b = noise(light ? 7.7 : 13.7, false);
+      const band = (src, type, f, q) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; const g = G(0); src.connect(x); x.connect(g); g.connect(this.out); return g; };
+      this.low = band(this.a, 'lowpass', 130, .5); this.roar = band(this.a, 'bandpass', 260, .45); this.lap = band(this.b, 'bandpass', 620, .5); this.air = band(this.b, 'bandpass', 4200, .4);
+      if (!light) { const n = sr * .5 | 0, ir = ctx.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += ((r() * 2 - 1) - l) * .35; d[i] = l * Math.exp(-i / sr * 11) * (i > sr * .006 ? 1 : 0); } } this.room = ctx.createConvolver(); this.room.buffer = ir; const w = G(.16); this.room.connect(w); w.connect(this.out); }
+      this.live = 0; this.beds = 0;
+    }
+    glide(p, v, sec) { const t = this.ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + sec); }
+    volume(v, sec) { this.glide(this.out.gain, v * v * 1.25, sec || .15); }
+    hush(on) { this.glide(this.fade.gain, on ? 0 : 1, .3); }
+    /* level: how much flame there is; change: how much it just grew or shrank */
+    bed(level, change, at) {
+      if (this.beds++ % 7) return;                           // four times a second is plenty for a slow roar
+      // straight ramps from point to point, with the easing done here, so every browser plays the same curve
+      const t = this.bedAt = Math.max(at + .25, this.ctx.currentTime + .01, (this.bedAt || 0) + .005), L = Math.min(1.5, level), f = Math.min(1, Math.abs(change) * 5);
+      const ease = (p, v, k) => { const now = p.now === undefined ? v : p.now + (v - p.now) * k; p.now = now; p.linearRampToValueAtTime(now, t); };
+      ease(this.low.gain, .045 + L * .10, .45); ease(this.roar.gain, .06 + L * .36, .55); ease(this.lap.gain, .010 + L * .050 + f * .070, .8); ease(this.air.gain, .0025 + L * .0065 + f * .006, .7);
+      ease(this.a.playbackRate, .86 + L * .12 + (this.r() - .5) * .10, .15); ease(this.b.playbackRate, .92 + (this.r() - .5) * .12, .15);
+    }
+    hit(ev, at) {
+      const c = this.ctx; if (this.live > 24) return; const o = Yule.makeHit(ev.kind, ev.e, c.sampleRate, this.r), b = c.createBuffer(1, o.length, c.sampleRate); b.getChannelData(0).set(o);
+      const s = c.createBufferSource(); s.buffer = b; const g = c.createGain(); g.gain.value = ev.kind === 'click' ? .55 : ev.kind === 'clack' ? .6 : .8; s.connect(g); let end = g;
+      if (c.createStereoPanner) { end = c.createStereoPanner(); end.pan.value = Math.max(-.7, Math.min(.7, ev.x / 420)); g.connect(end); }
+      end.connect(this.out); if (this.room) end.connect(this.room); this.live++;
+      s.onended = () => { this.live--; s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(Math.max(at, c.currentTime)); return s;
+    }
+  }
+  Yule.FireSound = FireSound;
+}
+</script>
+<script>
+/* ==== logs/magnet-tile-fire/fireplace.js ==== */
+/* fireplace.js: a hearth, burning logs and flames, all built from magnet tiles.
+   One unit is one small square. y is up, z comes toward the viewer, the floor is at y = 0 and the back wall at z = 0.
+   Logs are folded shells. As a panel burns it lets go of its edges one by one, swings from the last, and drops. Flames are
+   cups of triangles topped with tall triangles that open and close on their edges, and ribbons that fold. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const T = Yule.tiles, { E, I, S, L, R, SHAPES, JOINS, THICK, COLOR: C, Pile, sub, add, mulv, dot, cross, len, unit, mul, turn, spin, back, even, frame, ONE, place, hinge, corners, facing, where } = T, { Body, noise, hash } = Yule;
+  const TICK = 30, DT = 1 / TICK, NL = 6, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t, UP = [0, 1, 0];
+  const LOOKS = {
+    'Clear and solid': { wall: ['slate', 'char', 'slate', 'maroon', 'char', 'slate'], gem: ['orange', 'red', 'purple', 'yellow', 'blue'], gems: .10, floor: ['slate', 'slate', 'stone', 'slate'], fgem: ['purple', 'blue'], iron: ['slate', 'char'], woods: [0, 3, 2, 1] },
+    'All clear': { wall: ['purple', 'blue', 'green', 'red', 'orange', 'pink'], gem: ['yellow', 'ice'], gems: .16, floor: ['slate', 'char'], fgem: ['blue', 'purple'], iron: ['purple', 'blue'], woods: [2] },
+    'Winter ice': { wall: ['stone', 'slate', 'white', 'night', 'slate'], gem: ['ice', 'blue', 'purple', 'blue'], gems: .26, floor: ['stone', 'slate', 'white'], fgem: ['ice', 'blue'], iron: ['night', 'slate'], woods: [1, 0, 1] },
+  };
+  const WOODS = [ // solid bark colors, clear bark colors, how much is clear, cut end from the middle out
+    { solid: ['brown', 'brown', 'tan', 'maroon'], glass: ['orange', 'yellow', 'red'], clear: .30, end: ['yellow', 'tan'], under: ['tan', 'maroon'] },
+    { solid: ['white', 'white', 'char', 'stone'], glass: ['ice', 'yellow', 'orange'], clear: .28, end: ['orange', 'tan'], under: ['tan', 'stone'] },
+    { solid: ['purple'], glass: ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink'], clear: 1, end: ['yellow', 'orange'], under: ['purple'] },
+    { solid: ['maroon', 'brown', 'pine', 'brown'], glass: ['green', 'red', 'purple', 'orange'], clear: .36, end: ['red', 'tan'], under: ['tan', 'brown'] } ];
+  const FLAMES = [['yellow', 'orange', 'red'], ['yellow', 'orange', 'orange'], ['yellow', 'yellow', 'orange'], ['orange', 'red', 'red'], ['yellow', 'orange', 'pink'], ['ice', 'yellow', 'orange'], ['blue', 'purple', 'pink']];
+  const LAMPS = [[-3.6, 6, 5], [0, 7.4, 4.6], [3.6, 6, 5], [0, 2.4, 8.6], [0, 4.4, 14], [0, 11, 3]], BX = 2.7, FRONT = 8.75;       // lamps in the fire; where the two fire irons stand
+
+  class Fire {
+    constructor(seed, opt) {
+      this.seed = seed; this.opt = opt = Object.assign({ look: 0, quality: 'high', tall: false }, opt); this.r = Yule.rng(seed + ':fire'); this.tallView = !!opt.tall; this.n = 0; this.t = this.r() * 500; this.level = 1; this.events = []; this.stats = { logs: 0, dropped: 0, swung: 0, snapped: 0, thrown: 0, breaks: 0 };
+      this.look = Object.values(LOOKS)[opt.look] || Object.values(LOOKS)[0]; this.H = opt.tall ? 23 : 15;
+      this.cam = opt.tall ? { eye: [-3.6, 9.2, 30], look: [0, 6.4, 3.4], width: 12.6, height: 19, near: 6, far: 60 } : { eye: [-4.4, 10.4, 26.6], look: [.1, 3.95, 3.4], width: 21.4, height: 12.6, near: 6, far: 60 };
+      this.hearth = new Pile(600); this.solid = new Pile(500); this.clear = new Pile(500); this.clear.sorted = true; this.power = new Float32Array(NL).fill(1); this.want = new Float32Array(NL).fill(1); this.quality(opt.quality);
+      this.logs = []; this.loose = []; this.flames = []; this.sparks = []; this.smoke = []; this.hot = []; this.wisps = []; this.next = { pop: 2, snap: 7, tick: .4, hiss: 30, check: 3, wood: 0 }; this.throwPower = 2.4; this.flick = 1;
+      this.room(); this.irons(); this.layBed(); this.quietly = true;
+      this.addLog(0, true); this.addLog(1, true); for (let k = 0; k < 70; k++) this.physics(); this.addLog(2, true); for (let k = 0; k < 130; k++) this.physics();
+      this.preburn(); for (let k = 0; k < 40; k++) this.physics(); this.quietly = false; this.findHot(); for (let i = 0; i < 70; i++) this.burnFlames(); this.see(1e9); this.events = []; this.compose();
+    }
+    quality(q) { this.lite = q === 'light'; this.mid = q === 'medium'; }
+
+    /* ---- the hearth: a back wall and two side walls folded out from it, of rectangles laid like bricks, and a tiled floor */
+    room() {
+      const K = this.look, s = this.r() * 1e6 | 0, P = this.hearth.clear(), walls = [], floor = [], pick = (a, h) => a[Math.min(a.length - 1, h * a.length | 0)]; this.wallSet = walls; this.floorSet = floor;
+      const put = (set, sh, pts, k, gems, plain, gem, seen) => { const t = place(sh, pts), h = hash(k, s, 7), g = hash(k, s, 3) < gems, c = C[g ? pick(gem, h) : pick(plain, h)]; set.push(t); if (seen !== false) P.add(t, c, c, g || (plain === K.wall && K === LOOKS['All clear']), 1, 0, 0, hash(k, 9, s), null, 0, K === LOOKS['All clear'] && plain === K.wall ? .5 : 1, 1, g ? .02 + .05 * hash(k, 4, s) : 0); };
+      // courses: x along the wall, in units from the left end. Every other course starts with a small square, so the joints step.
+      const wall = (o, d, W, base) => { const at = (x, y) => [o[0] + d[0] * x, y, o[2] + d[2] * x]; for (let y = 0; y < this.H; y++) { let x = 0, k = base + y * 97; const odd = (y + base) & 1; while (x < W) { const w = (x === 0 && odd) || W - x < 2 ? 1 : 2; put(walls, w === 2 ? R : S, [at(x, y), at(x + w, y), at(x + w, y + 1), at(x, y + 1)], k++, K.gems, K.wall, K.gem); x += w; } } };
+      wall([-6, 0, 0], [1, 0, 0], 12, 0); const a = Math.PI / 3; wall([6, 0, 0], [Math.cos(a), 0, Math.sin(a)], 9, 5001); wall([-6 - 9 * Math.cos(a), 0, 9 * Math.sin(a)], [Math.cos(a), 0, -Math.sin(a)], 9, 9001);
+      // floor: large squares, some split into four small ones or two rectangles
+      let k = 20001; const f = (sh, x, z, w, h) => put(floor, sh, w >= h ? [[x, 0, z + h], [x + w, 0, z + h], [x + w, 0, z], [x, 0, z]] : [[x + w, 0, z + h], [x + w, 0, z], [x, 0, z], [x, 0, z + h]], k++, .10, K.floor, K.fgem);
+      for (let x = -12; x < 12; x += 2) for (let z = 0; z < 20; z += 2) { const h = hash(x, z, s); if (h < .62) f(L, x, z, 2, 2); else if (h < .78) { f(R, x, z, 2, 1); f(R, x, z + 1, 2, 1); } else if (h < .88) { f(R, x, z, 1, 2); f(R, x + 1, z, 1, 2); } else for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) f(S, x + i, z + j, 1, 1); }
+    }
+    /* two fire irons: a low hollow beam to hold the logs off the floor, with a small tower in front */
+    irons() {
+      const K = this.look; this.iron = []; this.blocks = []; const c = this.r() * 1e5 | 0;
+      for (const X of [-BX, BX]) { const o = [], box = (x, y, z, w, h, d, skip) => { const v = (i, j, k) => [x + i * w, y + j * h, z + k * d], m = [x + w / 2, y + h / 2, z + d / 2]; for (const [n, p] of [['left', [v(0, 0, 0), v(0, 0, 1), v(0, 1, 1), v(0, 1, 0)]], ['right', [v(1, 0, 0), v(1, 0, 1), v(1, 1, 1), v(1, 1, 0)]], ['top', [v(0, 1, 0), v(1, 1, 0), v(1, 1, 1), v(0, 1, 1)]], ['front', [v(0, 0, 1), v(1, 0, 1), v(1, 1, 1), v(0, 1, 1)]], ['back', [v(0, 0, 0), v(1, 0, 0), v(1, 1, 0), v(0, 1, 0)]]]) if (!skip.includes(n)) o.push([Yule.outward(S, p, m), 0]); };
+        for (let z = 0; z < 8; z++) box(X - .5, 0, FRONT - 8 + z, 1, 1, 1, z ? ['front', 'back'] : ['front']); for (let y = 0; y < 2; y++) box(X - .5, y, FRONT, 1, 1, 1, y ? ['top'] : ['top', 'back']);
+        const top = 2, q = [[X - .5, top, FRONT], [X + .5, top, FRONT], [X + .5, top, FRONT + 1], [X - .5, top, FRONT + 1]]; for (let i = 0; i < 4; i++) o.push([Yule.outward(E, [q[i], q[(i + 1) % 4], [X, top + Math.SQRT1_2, FRONT + .5]], [X, top, FRONT + .5]), 1]);
+        this.iron.push(o.map(e => e[0])); o.forEach(([t, pt], i) => { const h = hash(i, c, 2), glass = t.p[2] > FRONT && h < .6; t.f = C[pt ? 'orange' : glass ? K.gem[h / .6 * K.gem.length | 0] : K.iron[h * 50 % K.iron.length | 0]]; t.b = t.f; t.clear = pt || glass; t.ph = h; t.tower = t.p[2] > FRONT; });
+        this.blocks.push({ x0: X - .5, x1: X + .5, y1: 1, z0: FRONT - 8, z1: FRONT }, { x0: X - .5, x1: X + .5, y1: 2.6, z0: FRONT, z1: FRONT + 1 }); }
+    }
+    /* embers: mini tiles lying about under the logs */
+    layBed() { const r = this.r; this.bed = []; for (let i = 0; i < 84; i++) { const a = r() * TAU, d = Math.sqrt(r()), x = Math.cos(a) * d * 4.6, z = 4.4 + Math.sin(a) * d * 3.6, s = [E, S, T.T, E, S][r() * 5 | 0], g = Math.exp(-(x * x) / 14 - (z - 4.4) ** 2 / 9); if (Math.abs(Math.abs(x) - BX) < .85) continue; this.bed.push({ s, k: .5, p: [x, .03 + (i % 5) * .035 + r() * .02, z], q: mul(spin(UP, r() * TAU), spin([1, 0, 0], -Math.PI / 2 + (r() - .5) * .16)), c: C[['red', 'orange', 'orange', 'yellow', 'char', 'char', 'stone', 'red'][r() * 8 | 0]], clear: false, ph: r(), glow: g }); } for (const b of this.bed) b.clear = b.c < C.brick; }
+
+    /* ---- logs */
+    addLog(slot, first, big) {
+      const r = this.r, K = this.look, n = slot === 0 && (first || big) ? 12 : 6, W = WOODS[K.woods[(this.kinds = (this.kinds === undefined ? r() * 9 | 0 : this.kinds + 1)) % K.woods.length]], s = r() * 1e6 | 0, sh = Yule.shell(n, [8.4, 8.8, 7.2][slot] - r() * 1.2, r, { knots: 1 + r() * 4 | 0, cone: r() < .35 ? 1 + (r() * 2 | 0) : 0 });
+      const o = new Body(sh.list.map(e => e[0])); sh.list.forEach(([t, part, ring], i) => { const a = Math.atan2(t.p[1], t.p[2]), v = noise(t.p[0] * .55 + s, Math.sin(a) * 1.3, Math.cos(a) * 1.3), h = hash(i, s, 1); t.part = part; t.clear = part === 'inside' || (W.clear === 1 || (part === 'wall' ? .5 + .5 * v + (h - .5) * .5 < W.clear * 1.25 : part === 'end' ? (ring < 1 ? h < .75 : h < .3) : h < .5));
+        const pool = part === 'inside' ? ['red', 'orange', 'orange'] : part === 'end' && W.clear < 1 ? [W.end[ring < 1 ? 0 : 1], ...(ring < 1 ? ['orange'] : t.clear ? W.glass : W.under)] : t.clear ? W.glass : W.solid; t.f = C[pool[Math.min(pool.length - 1, (W.clear === 1 ? h : part === 'end' ? h * h : clamp(.5 + v * .7 + (h - .5) * .5, 0, .999)) * pool.length | 0)]]; if (part === 'end' && t.clear && t.f >= C.brick) t.f = C.orange; if (part === 'end' && !t.clear && t.f < C.brick) t.f = C.tan; t.b = t.clear ? t.f : C[W.under[hash(i, s, 5) * W.under.length | 0]];
+        t.ph = hash(i, s, 2); t.heat = 0; t.fuel = 1; t.life = 130 + 150 * (.5 + .5 * noise(t.p[0] * .5, s, a)) + 110 * hash(i, s, 4); t.lit = false; t.vis = [.7, .3]; t.glow = 0; });
+      o.wood = true; o.slot = slot; o.rad = sh.rad; o.half = sh.length / 2; o.axis = o.axis || mulv(this.mean(o), 0); o.n0 = o.t.length; o.s = s; o.core = new Float32Array(12); o.has = new Float32Array(12).fill(1); this.measure(o);
+      const z = [2.3, 7.1, 4.9][slot], y = slot < 2 ? 1 + sh.rad + .15 : 5.6; o.q = mul(spin(UP, slot === 2 ? (r() < .5 ? -1 : 1) * (.10 + r() * .22) : (r() - .5) * .06), spin([1, 0, 0], r() * TAU)); if (r() < .5) o.q = mul(spin(UP, Math.PI), o.q); o.p = [(r() - .5) * (slot === 2 ? 1.6 : .7), first ? y : this.H + 4, z]; this.stats.logs++; this.logs.push(o); return o;
+    }
+    mean(o) { return mulv(o.t.reduce((a, t) => add(a, t.p), [0, 0, 0]), 1 / o.t.length); }
+    /* how much of the shell is left along the log, for things that lean on it */
+    measure(o) { const n = new Float32Array(12); for (const t of o.t) if (t.part === 'wall' || t.part === 'knot') n[clamp((t.p[0] - o.axis[0] + o.half) / (2 * o.half) * 12 | 0, 0, 11)] += [.433, .968, .5, 1, 4, 2][t.s]; const full = TAU * o.rad * o.half * 2 / 12; for (let i = 0; i < 12; i++) o.has[i] = Math.max(n[i], .5 * ((n[i - 1] || 0) + (n[i + 1] || 0)) * .5) / full; }
+
+    /* ---- what a corner can land on */
+    solidAt(p, b) {
+      let best = null; const see = (d, n, o) => { if (d > 0 && (!best || d > best[0])) best = [d, n, o]; }, one = b.t.length < 7, h = one ? 0 : THICK / 2; let fl = h; if (one && !b.thrown) { if (Math.abs(p[0]) < 4.4 && Math.abs(p[2] - 4.4) < 3.4) fl += .07; for (const o of this.loose) if (o.asleep && o.flat && o !== b && Math.abs(o.p[0] - p[0]) < 1.5 && Math.abs(o.p[2] - p[2]) < 1.5 && this.over(o, p)) fl = Math.max(fl, o.top); }
+      see(fl - p[1], UP, null); see(h - p[2], [0, 0, 1], null); const w = -p[0] * .8660 + p[2] * .5 + 5.196, w2 = p[0] * .8660 + p[2] * .5 + 5.196; see(h - w, [-.8660, 0, .5], null); see(h - w2, [.8660, 0, .5], null); const far = b.wood ? 9.9 : 15; if (p[2] > far) see(p[2] - far, [0, 0, -1], null);
+      for (const k of this.blocks) if (p[0] > k.x0 - h && p[0] < k.x1 + h && p[2] > k.z0 - h && p[2] < k.z1 + h && p[1] < k.y1 + h) { const d = [[k.y1 + h - p[1], UP], [p[0] - k.x0 + h, [-1, 0, 0]], [k.x1 + h - p[0], [1, 0, 0]], [k.z1 + h - p[2], [0, 0, 1]], [p[2] - k.z0 + h, [0, 0, -1]]].sort((a, c) => a[0] - c[0])[0]; if (d[0] < .8) see(d[0], d[1], null); }
+      for (const o of this.logs) { if (o === b || o.t.length < 14) continue; const d = sub(p, o.p); if (dot(d, d) > (o.half + 2.5) ** 2) continue; const l = sub(turn(back(o.q), d), o.axis), R = Math.hypot(l[1], l[2]), rr = o.rad * .985 + h; if (R > rr || Math.abs(l[0]) > o.half || R < o.rad * (one ? .72 : .45)) continue; const bin = clamp((l[0] + o.half) / (2 * o.half) * 12 | 0, 0, 11); if (o.has[bin] < .34) continue; see(rr - R, turn(o.q, [0, l[1] / R, l[2] / R]), o); }
+      return best;
+    }
+    over(o, p) { const l = o.local([p[0], o.p[1], p[2]]), t = o.t[0], m = turn(back(t.q), sub(l, t.p)), c = SHAPES[t.s]; for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length]; if ((b[0] - a[0]) * (m[1] / t.k - a[1]) - (b[1] - a[1]) * (m[0] / t.k - a[0]) < 0) return false; } return true; }
+    physics() {
+      const hit = (b, v) => { const one = b.t.length < 7, m = b.t.length; if (this.quietly || this.n - (b.last || -99) < 3) return; b.last = this.n; if (m > 40) { if (v > 3.5) this.say('settle', clamp(v / 12, .2, 1), b.p[0]); else this.say('shift', clamp(v / 6, .15, .8), b.p[0]); if (v > 3) for (let k = 0; k < 14; k++) this.spark(add(b.p, [(this.r() - .5) * 6, -b.rad * .8, 1]), 5, .8); } else { this.say('clack', clamp(v / 13, .08, 1) * (one ? .75 : 1), b.p[0]); if (v > 6) this.spark(add(b.p, [0, .1, 0]), 2, .4); } };
+      const all = this.logs.concat(this.loose); for (let k = 0; k < 2; k++) Yule.move(all, DT / 2, (p, b) => this.solidAt(p, b), hit);
+      for (const o of all) { o.p[0] = clamp(o.p[0], -9, 9); o.p[2] = clamp(o.p[2], .1, 14); if (o.p[1] < 0) { o.p[1] = .1; o.v[1] = 0; } if (o.asleep && o.wood && (this.n + o.s) % 45 === 0) { o.still = .2; o.asleep = false; } }
+    }
+
+    /* ---- burning. Heat creeps from panel to panel through the edges they share. */
+    burn(o, dt) {
+      const r = this.r, late = (o.old = (o.old || 0) + dt) > 170 ? .012 : 0; o.core.fill(0); const n = new Float32Array(12); let wake = false;
+      for (let i = 0; i < o.t.length; i++) { const t = o.t[i], bin = clamp((t.p[0] - o.axis[0] + o.half) / (2 * o.half) * 12 | 0, 0, 11); n[bin]++; if (t.lit) o.core[bin] += .35 + .65 * ss(0, .3, t.fuel) * ss(1, .8, t.fuel);
+        if (t.lit) { t.fuel -= dt / t.life; t.glow = ss(1, .82, t.fuel) * (.45 + .55 * ss(0, .25, t.fuel)); if (!t.hang && t.fuel < .10 && t.part !== 'inside') { if (o.t.length > 6 && Yule.unhook(o, i, r)) { this.stats.swung++; if (!this.quietly) { this.say('click', .5, this.spotOf(o, t)[0]); this.spark(this.spotOf(o, t), 3, .5); } wake = true; } else t.fuel = Math.min(t.fuel, 0); } if (t.hang) { t.hang.t += dt; if (t.fuel <= 0 || t.hang.t > 2.6 + 5 * t.ph) t.gone = true; } else if (t.fuel <= 0) t.gone = true; continue; }
+        let h = 0; for (const [k] of o.of[i]) for (const [a] of o.joins[k]) if (a !== i && o.t[a].lit && o.t[a].fuel > .1) h += t.s === L ? .5 : 1; const w = this.spotOf(o, t), dry = .35 + 1.3 * (.5 + .5 * noise(t.p[0] * .6, o.s * .01, t.p[1] * .7)), low = Math.exp(-(w[0] * w[0]) / 9) * (w[1] < 2.4 ? 1 : .3); let near = 0; for (const f of this.flames) { const d = sub(w, f.p); if (d[1] > -1 && d[1] < 3.2 * f.size && d[0] * d[0] + d[2] * d[2] < 1.6) { near = 1; break; } }
+        t.heat += dt * (h * .021 * dry + low * .010 * dry + near * .030 * dry + late); if (t.heat > 1) { t.lit = true; } }
+      for (let b = 0; b < 12; b++) if (n[b]) o.core[b] /= n[b]; const gone = []; o.t.forEach((t, i) => { if (t.gone) gone.push(i); }); if (gone.length) this.shed(o, gone); else if (wake) this.split(o);
+    }
+    spotOf(o, t) { return add(turn(o.q, t.p), o.p); }
+    /* tiles that have let go fall by themselves; what they were holding may fall too */
+    shed(o, ids) {
+      const kept = new Set(ids); for (const i of ids) { const t = o.t[i], w = o.world(t), h = t.hang; const b = o.part([i]); this.free(b, t, w, h, o); } o.lose([...kept]); if (o.t.length) { this.split(o); this.measure(o); } this.clean();
+    }
+    free(b, t, w, h, o) { t.part2 = t.part; t.gone = false; const n = facing(w), up = n[1]; if (h) b.w = add(b.w, mulv(turn(o.q, h.u), h.w)); b.v = add(b.v, mulv(n, .5 + this.r() * .6)); if (up > .3 && !h) b.v[1] += 2.5; b.life = 26 + this.r() * 30; this.stats.dropped++; if (this.quietly) return; b.age = 0; this.loose.push(b); const s = this.sparkAt = w.p; this.spark(s, 2, .4); }
+    split(o) {
+      const ps = o.pieces(); if (ps.length < 2) return; const out = []; for (const ids of ps.slice(1)) { const t = o.t[ids[0]]; if (ids.length === 1) { const w = o.world(t), h = t.hang, b = o.part(ids); this.free(b, t, w, h, o); } else { const b = o.part(ids); b.life = 30 + this.r() * 20; if (ids.length >= 14) { b.wood = true; b.slot = o.slot; b.rad = o.rad; b.axis = [0, 0, 0]; b.s = o.s + 1; b.old = o.old; b.core = new Float32Array(12); b.has = new Float32Array(12); b.n0 = Math.max(ids.length, 40); this.reaxis(b, o); this.logs.push(b); this.stats.breaks++; if (!this.quietly) { this.say('snap', .9, b.p[0]); for (let k = 0; k < 16; k++) this.spark(add(b.p, [(this.r() - .5) * 2, 0, (this.r() - .5) * 2]), 6, 1); } } else if (!this.quietly) this.loose.push(b); } out.push(...ids); }
+      const a = o.axis; o.lose(out); if (o.t.length) this.reaxis(o, o, a); this.clean();
+    }
+    /* find where the length of the log runs now, after pieces have come off */
+    reaxis(b, o) { let lo = 1e9, hi = -1e9, y = 0, z = 0; for (const t of b.t) { lo = Math.min(lo, t.p[0] - .5); hi = Math.max(hi, t.p[0] + .5); } const c = o === b ? b.axis : b.local(add(o.p, turn(o.q, o.axis))); y = c[1]; z = c[2]; b.axis = [(lo + hi) / 2, y, z]; b.half = Math.max(.5, (hi - lo) / 2); this.measure(b); }
+    clean() { this.logs = this.logs.filter(o => o.t.length); }
+    preburn() { for (const o of this.logs) { const x0 = o.slot === 2 ? (this.r() - .5) * 2 : (this.r() - .5) * 3; for (const t of o.t) { const w = this.spotOf(o, t); if (Math.abs(w[0] - x0) < (o.slot === 2 ? 1.2 : 2.0) * (.5 + this.r()) && true) { t.lit = true; t.fuel = .45 + .5 * this.r(); } } } for (let k = 0; k < 46; k++) for (const o of this.logs.slice()) this.burn(o, 1); for (const o of this.logs) o.old = 20; }
+
+    /* ---- small events you can see and hear */
+    say(kind, e, x) { if (!this.quietly) this.events.push({ tick: this.n, kind, e, x: x * 48 }); }
+    spark(w, v, up) { const r = this.r; this.sparks.push({ s: [E, S, T.T][r() * 3 | 0], k: .07 + r() * .08, p: w.slice(), v: [(r() - .5) * v, (1 + r() * v) * up + 1, (r() - .35) * v], q: spin(unit([r() - .5, r() - .5, r() - .5]), r() * 6), w: spin(unit([r() - .5, r() - .5, r() - .5]), .25 + r() * .3), age: 0, life: .5 + r() * 1.6, ph: r(), rise: r() < .5 }); }
+    pickHot(test) { for (let k = 0; k < 40; k++) { const o = this.logs[this.r() * this.logs.length | 0]; if (!o) return null; const t = o.t[this.r() * o.t.length | 0]; if (!t.lit || t.hang || t.part === 'inside') continue; const n = turn(o.q, facing(t)); if (n[2] < -.1 && n[1] < .4) continue; if (n[1] < -.5) continue; if (!test || test(o, t)) return [o, t, this.spotOf(o, t), n]; } return null; }
+    happen() {
+      const r = this.r, x = this.next; for (const k in x) x[k] -= DT;
+      if (x.tick <= 0) { x.tick = .10 + r() * r() * 1.9; const s = this.pickHot(); if (s) { this.spark(add(s[2], mulv(s[3], .1)), 2.2, .7); if (r() < .4) this.spark(s[2], 2, .7); this.say('tick', r(), s[2][0]); } }
+      if (x.pop <= 0) { x.pop = 3 + r() * 9; const s = this.pickHot(); if (s) { const e = .3 + r() * .7; for (let k = 0; k < 4 + e * 9; k++) this.spark(add(s[2], mulv(s[3], .15)), 5 * e + 1.5, .9); s[1].flash = 1; this.say('pop', e, s[2][0]); } }
+      if (x.snap <= 0) { x.snap = 15 + r() * 25; const s = this.pickHot((o, t) => o.t.length > 30 && t.fuel < .9 && [E, S, T.T].includes(t.s) && turn(o.q, facing(t))[2] > -.2); // a panel is thrown clean off
+        if (s) { const [o, t, w, n] = s, i = o.t.indexOf(t), b = o.part([i]); o.lose([i]); this.split(o); this.measure(o); b.v = [n[0] * 2 + (r() - .5) * 4, 7 + r() * 5, 3.5 + r() * 3.2]; b.w = [(r() - .5) * 16, (r() - .5) * 12, (r() - .5) * 16]; b.life = 30 + r() * 25; b.thrown = true; t.fuel = Math.min(t.fuel, .6); this.loose.push(b); this.stats.thrown++; for (let k = 0; k < 10; k++) this.spark(w, 6, .9); this.say('snap', .5 + r() * .4, w[0]); } }
+      if (x.hiss <= 0) { x.hiss = 45 + r() * 80; const s = this.pickHot((o, t) => t.fuel > .7); if (s) { for (let k = 0; k < 10; k++) this.puff(add(s[2], mulv(s[3], .2 + k * .03)), .13, [(r() - .5) * .5, 2.4 + r(), .8], .5, -k * .07); this.say('hiss', .6, s[2][0]); } }
+      if (x.check <= 0) { x.check = 2; for (const o of this.logs.slice()) if (o.t.length < Math.max(12, o.n0 * .10) && !this.quietly) { // too little left to be a log: every edge lets go
+          this.logs = this.logs.filter(l => l !== o); const ids = o.t.map((_, i) => i); for (const i of ids) { const t = o.t[i], b = o.part([i]); b.v = add(b.v, [(r() - .5) * 2, r() * 1.5, (r() - .3) * 2]); b.w = [(r() - .5) * 5, (r() - .5) * 5, (r() - .5) * 5]; b.life = 14 + r() * 16; t.fuel = Math.min(t.fuel, .2); t.lit = true; this.loose.push(b); } this.say('shift', .8, o.p[0]); for (let k = 0; k < 12; k++) this.spark(o.p, 4, .7); }
+        const big = [0, 0, 0]; let busy = false; for (const o of this.logs) { big[o.p[1] > 4.6 ? 2 : o.p[2] < 4.4 ? 0 : 1] += o.t.length; if (!o.asleep && len(o.v) > .6) busy = true; } const all = big[0] + big[1] + big[2]; if (!busy && all < 185 && x.wood <= 0) { x.wood = 20; const s = big[0] < 60 && big[2] < 30 ? 0 : big[1] < 60 && big[2] < 30 ? 1 : 2; this.addLog(s, false, big[0] < 25); } }
+    }
+    puff(p, k, v, a, age) { const r = this.r; this.smoke.push({ s: [E, S, T.T, E][r() * 4 | 0], k: k * (.7 + r() * .7), p: p.slice(), v, q: spin(unit([r() - .5, r() - .5, r() - .5]), r() * 6), w: spin(unit([r() - .5, r() - .5, r() - .5]), .02 + r() * .05), age: age || 0, life: 2 + r() * 2.2, c: C[['ice', 'ice', 'slate', 'purple'][r() * 4 | 0]], a, ph: r() }); }
+
+    /* ---- loose tiles, sparks and smoke */
+    drift() {
+      const r = this.r; for (const o of this.logs) for (const t of o.t) if (t.hang) { const v = Yule.sway(o, t, DT); if (v > 1.2 && !this.quietly) this.say('clack', clamp(v / 14, .06, .5), this.spotOf(o, t)[0]); }
+      for (const b of this.loose) { b.life -= DT; if (!b.asleep && b.age > 5) { b.v = mulv(b.v, .8); b.w = mulv(b.w, .8); if (b.age > 9) { b.asleep = true; b.v = [0, 0, 0]; b.w = [0, 0, 0]; } } for (const t of b.t) { if (t.lit) t.fuel = Math.max(0, t.fuel - DT / 26); t.glow = Math.max(0, (t.glow || 0) - DT * .05); t.ash = clamp((t.ash || 0) + (b.asleep ? DT / 16 : 0), 0, 1); }
+        if (b.asleep && b.flat === undefined) { const n = turn(b.q, facing(b.t[0])); b.flat = b.t.length === 1 && Math.abs(n[1]) > .97; b.top = b.p[1] + THICK * .55; if (b.flat) this.attract(b); }
+        if (b.slide) { const s = b.slide; s.t += DT / .16; const k = Math.min(1, s.t), e = k * k; b.p = s.p0.map((v, i) => mix(v, s.p1[i], e)); b.q = even(s.q0.map((v, i) => mix(v, s.q1[i], e))); if (k === 1) { b.p = s.p1; b.q = s.q1; b.slide = null; this.stats.snapped++; this.say('click', .9, b.p[0]); } } }
+      const over = this.loose.length - (this.lite ? 34 : 60); let o = 0; this.loose = this.loose.filter(b => { if (b.asleep && !b.slide && (b.life < 0 || o < over)) { o++; b.fade = (b.fade || 0) + DT / 1.6; if (b.fade > .1 && !b.gone) { b.gone = true; } } return !(b.fade >= 1) && b.age < 160; });
+      for (const s of this.sparks) { s.age += DT; const n = noise(s.p[0] * .9, s.p[1] * .7 - this.t, s.p[2] + s.ph * 9); if (s.rise) { s.v[0] += n * 14 * DT; s.v[1] += 4 * DT; } else s.v[1] -= 14 * DT; s.p = add(s.p, mulv(s.v, DT)); s.q = even(mul(s.w, s.q)); if (s.p[1] < .05) { s.p[1] = .05; s.v = [s.v[0] * .5, 0, s.v[2] * .5]; } } this.sparks = this.sparks.filter(s => s.age < s.life && s.p[1] < this.H).slice(-120);
+      const f = this.flames[r() * this.flames.length | 0]; if (f && r() < (this.lite ? .05 : .11)) this.puff(add(f.p, [(r() - .5) * .6, f.tall * .9, 0]), .22, [(r() - .5) * .3, 1.7 + r() * .9, 0], .34);
+      for (const s of this.smoke) { s.age += DT; if (s.age < 0) continue; s.v[0] += noise(s.p[0] * .4, s.p[1] * .3 - this.t * .4, s.ph * 40) * 1.6 * DT; s.p = add(s.p, mulv(s.v, DT)); s.q = even(mul(s.w, s.q)); } this.smoke = this.smoke.filter(s => s.age < s.life);
+    }
+    /* a tile that comes to rest near another one's edge is pulled over to it and snaps on */
+    attract(b) {
+      const t = b.world(b.t[0]); let best = null; const flat = this.loose.filter(o => o !== b && o.flat && o.asleep && !o.slide && !o.fade && len(sub(o.p, b.p)) < 2.6 && Math.abs(o.p[1] - b.p[1]) < .03 && Math.abs(turn(o.q, facing(o.t[0]))[1]) > .999); if (Math.abs(facing(t)[1]) < .999) return;
+      for (const o of flat) { const u = o.world(o.t[0]); if (u.k !== t.k) continue; const same = facing(u)[1] * facing(t)[1] > 0; JOINS[u.s].forEach((e, i) => JOINS[t.s].forEach((f, j) => { const l = k => Math.hypot(k[1][0] - k[0][0], k[1][1] - k[0][1]); if (Math.abs(l(e) - l(f)) > .01) return; let g = hinge(u, i, t.s, j, Math.PI); if (!same) { // back to back: mirror it over the shared edge
+              const w = where(u)[i], fw = where(t)[j], A = w.a, B = w.b, x = unit(sub(B, A)), n = facing(t), y = cross(n, x), a = f[0], c = f[1], lx = [(c[0] - a[0]) / l(f), (c[1] - a[1]) / l(f), 0], q = mul(frame(x, y, n), back(frame(lx, [-lx[1], lx[0], 0], [0, 0, 1]))), m = [(a[0] + c[0]) / 2 * t.k, (a[1] + c[1]) / 2 * t.k, 0]; void fw; g = { s: t.s, k: t.k, q, p: sub(mulv(add(A, B), .5), turn(q, m)) }; if (dot(sub(g.p, mulv(add(A, B), .5)), sub(u.p, mulv(add(A, B), .5))) > 0) return; }
+            const d = len(sub(g.p, t.p)) + (1 - Math.abs(g.q[0] * t.q[0] + g.q[1] * t.q[1] + g.q[2] * t.q[2] + g.q[3] * t.q[3])) * 3; if (d < (best ? best.d : .75)) best = { d, g }; })); }
+      if (!best) return; const g = best.g, P = corners(g).map(c => [c[0], c[2]]); for (const o of flat) { const c = corners(o.world(o.t[0])).map(c => [c[0], c[2]]); if (overlap(P, c)) return; } for (const k of this.blocks) if (g.p[0] > k.x0 - .8 && g.p[0] < k.x1 + .8 && g.p[2] < k.z1 + .8) return;
+      const lt = b.t[0], q1 = mul(g.q, back(lt.q)); b.slide = { t: 0, p0: b.p, q0: b.q, q1: dot4(q1, b.q) < 0 ? q1.map(v => -v) : q1, p1: sub(g.p, turn(q1, lt.p)) };
+    }
+
+    /* ---- flames */
+    /* where new flames can start: burning panels that face up or out */
+    findHot() { const h = []; for (const o of this.logs) { if (!o.asleep && len(o.v) > 1.5) continue; for (const t of o.t) { if (!t.lit || t.hang || t.fuel > .97 || t.fuel < .08 || t.part === 'inside') continue; const n = turn(o.q, facing(t)); if (n[1] < .25 && n[2] < .45) continue; if (n[1] < -.35) continue; const w = this.spotOf(o, t); h.push({ p: w, n, o, up: n[1] > .25 }); } } this.hot = h; }
+    kindle(c) {
+      const r = this.r, mid = 1 - Math.min(1, Math.abs(c.p[0]) / 5), big = c.up ? r() * (.50 + .7 * mid) : r() * .35, k = big > .30 ? 1 : .5, q = r(), pal = FLAMES[r() < .04 ? 6 : r() * 6 | 0];
+      const f = { k, pal, age: 0, life: k === 1 ? 2.6 + r() * 5 : 1.6 + r() * 3.5, s: r() * 900, yaw: r() * TAU, turn: (r() - .5) * .9, lean: (r() - .5) * .26, size: k }; f.kind = q < .14 ? 'ribbon' : k === 1 && big > .52 && q < .52 ? 'gem' : q < (k === 1 ? .82 : .60) ? 'leaf' : 'bud';
+      if (f.kind === 'ribbon') { f.count = 3 + (r() * (k === 1 ? 4 : 6) | 0); f.tall = (f.count * .5 + 1.9) * k; f.wide = .6 * k; }
+      else { f.n = f.kind === 'gem' ? (r() < .6 ? 3 : 4) : f.kind === 'leaf' ? [4, 5, 3, 4][r() * 4 | 0] : [3, 4, 5][r() * 3 | 0]; f.out = .16 + r() * .22; f.make = this.bud(f); f.tall = (f.make.top + (f.kind === 'leaf' ? 2.8 : 1.85)) * k; f.wide = (f.kind === 'gem' ? (f.n === 3 ? .95 : 1.15) : f.make.rad + (f.kind === 'leaf' ? .12 : 0)) * k; if (k === 1 && (f.kind === 'gem' || f.n > 3)) { f.inner = { ...f, k: .5, kind: 'bud', n: f.kind === 'gem' ? 4 : 3, pal: ['ice', 'yellow', 'yellow'], s: r() * 900 }; f.inner.make = this.bud(f.inner); } }
+      f.p = add(c.p, mulv(c.n, c.up ? .12 : f.wide + .15)); f.p[1] += c.up ? .02 : -.2; f.at = c.o; f.rel = c.o.local(f.p); return f;
+    }
+    /* the fixed part of a flame: a cup of triangles, then bands. Returns tiles and the rim that the petals fold on. */
+    bud(f) {
+      const n = f.n, st = TAU / n, rad = 1 / (2 * Math.sin(Math.PI / n)), v = (y, a, q = rad) => [q * Math.cos(a), y, q * Math.sin(a)], o = [], base = Math.sqrt(1 - rad * rad); let y = base; const P = (s, p, m) => Yule.outward(s, p, m);
+      for (let i = 0; i < n; i++) o.push({ t: P(E, [v(y, i * st), v(y, (i + 1) * st), [0, 0, 0]], [0, y, 0]), h: 0 });
+      if (f.kind === 'gem') { // swells to a ring with twice the sides, then draws in again: squares and triangles by turns
+        const R2 = 1 / (2 * Math.sin(Math.PI / 2 / n)), ap = R2 * Math.cos(Math.PI / 2 / n), dy = Math.sqrt(1 - (ap - rad * Math.cos(Math.PI / n)) ** 2); for (const [lo, hi, h] of [[y, y + dy, .3], [y + 2 * dy, y + dy, .55]]) for (let i = 0; i < n; i++) { const a = i * st, w = j => v(hi, a + (j + .5) * st / 2 - st / 4 + st / 4, R2), m = [0, (lo + hi) / 2, 0]; o.push({ t: P(S, [v(lo, a), v(lo, a + st), w(1), w(0)], m), h }, { t: P(E, [v(lo, a), w(-1), w(0)], m), h: h + .1 }); } y += 2 * dy; }
+      const petals = []; for (let i = 0; i < n; i++) { const A = v(y, i * st), B = v(y, (i + 1) * st), m = mulv(add(A, B), .5), way = t => { let u = unit(sub(B, A)); return dot(cross(u, sub(t.p, m)), facing(t)) < 0 ? mulv(u, -1) : u; };
+        if (f.kind === 'leaf') { const up = [0, 1, 0], t = P(S, [A, B, add(B, up), add(A, up)], [0, y + .5, 0]), t2 = P(I, [add(A, up), add(B, up), add(m, [0, 1 + T.TALL, 0])], [0, y + 1.5, 0]); petals.push({ t, m, u: way(t), t2, m2: add(m, up), r1: rad * Math.cos(Math.PI / n), s: this.r() * 90 }); }
+        else { const t = P(I, [A, B, [0, y + Math.sqrt(4 - rad * rad), 0]], [0, y, 0]); petals.push({ t, m, u: way(t) }); } } return { fixed: o, petals, top: y, rad };
+    }
+    burnFlames() {
+      const r = this.r, t = this.t, most = clamp(4 + this.hot.length / 5, 4, this.lite ? 11 : this.mid ? 16 : 21), F = this.flames; this.tick2 = (this.tick2 || 0) + 1;
+      if (F.length < most && this.hot.length && r() < .5) { const c = this.hot[r() * this.hot.length | 0]; if (!F.some(f => Math.hypot(f.p[0] - c.p[0], f.p[2] - c.p[2]) < (f.k === 1 ? .8 : .5) && Math.abs(f.p[1] - c.p[1]) < 1.6)) { const f = this.kindle(c); if (!F.some(g => Math.hypot(f.p[0] - g.p[0], f.p[2] - g.p[2]) < (f.wide + g.wide) * .9 && f.p[1] < g.p[1] + g.tall && g.p[1] < f.p[1] + f.tall)) F.push(f); } }
+      let mass = 0; this.want.fill(0); const sway = noise(t * .3, 7, 1) * .12;
+      for (const f of F) { f.age += DT; f.p = add(f.at.p, turn(f.at.q, f.rel)); f.on = ss(0, .40, f.age) * ss(f.life, f.life - .45, f.age); f.flare = .82 + .36 * noise(t * 2.6, f.s, 0) + .22 * noise(t * 6.1, f.s, 5); if (f.age > f.life - .4 && !f.shedded && r() < .7) { f.shedded = true; this.wisp(f); } const m = f.on * f.k * f.k * (f.kind === 'gem' ? 1.7 : f.kind === 'leaf' ? 1.3 : f.kind === 'bud' ? 1 : .6) * f.flare; mass += m; for (let l = 0; l < 3; l++) this.want[l] += m * Math.exp(-(((f.p[0] - LAMPS[l][0]) / 2.6) ** 2)); f.tilt = mul(spin([0, 0, 1], -(f.lean * .4 + sway + .16 * noise(t * 1.5, f.s, 2))), mul(spin([1, 0, 0], .14 * noise(t * 1.3, f.s, 9) - .04), spin(UP, f.yaw + f.turn * f.age))); }
+      this.flames = F.filter(f => f.age < f.life && this.logs.includes(f.at)); this.mass = mass; const glow = this.bed.reduce((a, b) => a + b.glow, 0) / Math.max(1, this.bed.length), w = this.want; for (let l = 0; l < 3; l++) w[l] = .18 + w[l] * .22; w[3] = .20 + glow * .55 + mass * .025; w[4] = .10 + mass * .030; w[5] = .10 + mass * .035; for (let l = 0; l < NL; l++) this.power[l] += (w[l] - this.power[l]) * .22; this.level = clamp(mass / 7.5, .15, 1.6); this.flick += ((1 + .16 * noise(t * 3.1, 4, 4) + .10 * noise(t * 8, 1, 7)) - this.flick) * .5; this.throwPower += ((.9 + mass * .24) * this.flick - this.throwPower) * .25;
+      for (const s of this.wisps) { s.age += DT; s.v[1] += 3 * DT; s.v[0] += noise(s.p[0], s.p[1] * .5 - t, s.ph * 9) * 5 * DT; s.p = add(s.p, mulv(s.v, DT)); s.q = even(mul(s.w, s.q)); } this.wisps = this.wisps.filter(s => s.age < s.life);
+    }
+    /* a flame that dies lets one of its tips go, and the tip flies up */
+    wisp(f) { const list = this.flameTiles(f), tips = list.filter(e => e.t.s === I); const e = tips[this.r() * tips.length | 0]; if (!e) return; const r = this.r; this.wisps.push({ s: I, k: f.k, p: e.t.p, q: e.t.q, v: [(r() - .5) * .8, 2.6 + r() * 1.4, 0], w: spin(unit([r() - .5, r() - .5, r() - .5]), .03 + r() * .05), age: 0, life: .5 + r() * .5, c: C[f.pal[2]], ph: r() }); }
+    /* every tile of a flame, in the world, at this moment */
+    flameTiles(f) {
+      const o = [], t = this.t, put = (T0, h) => o.push({ t: { s: T0.s, k: f.k, p: add(f.p, turn(f.tilt, mulv(T0.p, f.k))), q: mul(f.tilt, T0.q) }, h });
+      if (f.make) { for (const e of f.make.fixed) put(e.t, e.h); const open = 1.25 * (1 - ss(0, .45, f.age)) + .9 * ss(f.life - .5, f.life, f.age); f.make.petals.forEach((e, i) => { if (e.t2) { // a petal of two tiles: out at the rim, in again at the fold
+            const a = clamp(f.out + open * .8 + .16 * noise(t * 1.7, f.s + e.s, 1) + .05 * noise(t * 6, e.s, 4), .02, 1.32), r1 = e.r1 + Math.sin(a), tip = clamp(.34 + .42 * noise(t * 2.1, e.s, f.s) + open * 2, .06, 2.4), b = Math.min(1.95 - a, Math.asin(clamp((r1 - tip) / T.TALL, -.8, .95))), q = spin(e.u, a), m2 = add(e.m, turn(q, sub(e.m2, e.m))), q2 = spin(e.u, -b); put({ s: S, p: add(e.m, turn(q, sub(e.t.p, e.m))), q: mul(q, e.t.q) }, .42); put({ s: I, p: add(m2, turn(q2, sub(e.t2.p, e.m2))), q: mul(q2, e.t2.q) }, .95); return; }
+          const a = clamp(open + .03 + .50 * Math.max(0, noise(t * 1.9 + i * 7.7, f.s, 3) - .18) + .05 * noise(t * 6, f.s + i, 8), .004, 1.22), q = spin(e.u, a); put({ s: I, p: add(e.m, turn(q, sub(e.t.p, e.m))), q: mul(q, e.t.q) }, .95); }); }
+      else { const g = f.chain || (f.chain = { s: E, k: 1, q: spin([0, 0, 1], Math.PI / 2), p: [0, .55, 0] }); let c = g, side = 1; put(c, 0); const amp = .34; for (let i = 1; i <= f.count; i++) { c = hinge(c, side, E, side, Math.PI + amp * (noise(t * 1.6 - i * .45, f.s, i * .3) * 1.5 + (i & 1 ? .25 : -.25)), 1); side = side === 1 ? 2 : 1; put(c, i / (f.count + 1)); } put(hinge(c, side, I, 0, Math.PI + amp * noise(t * 2.1, f.s, 44), 1), 1); }
+      return o;
+    }
+
+    /* ---- light. How open each panel's two sides are to the fire, past the logs. A few panels are looked at again each time. */
+    open(p, n, own) { let s = 0, w = 0; for (let l = 0; l < 5; l++) { const d = sub(LAMPS[l], p), k = dot(d, n), L2 = len(d); if (k <= 0 && l !== 4) continue; const g = this.power[l] / (1 + L2 * L2 / 16) + .02; w += g; let on = 1; for (const o of this.logs) { const a = turn(back(o.q), sub(p, o.p)), b = turn(back(o.q), sub(LAMPS[l], o.p)), y0 = a[1] - o.axis[1], z0 = a[2] - o.axis[2], dy = b[1] - a[1], dz = b[2] - a[2], A = dy * dy + dz * dz, B = y0 * dy + z0 * dz, t = clamp(-B / (A || 1), 0, 1); if (o === own && t < .12) continue; const D = Math.hypot(y0 + dy * t, z0 + dz * t), x = a[0] + (b[0] - a[0]) * t - o.axis[0]; if (Math.abs(x) < o.half && t < .97) on *= .25 + .75 * ss(o.rad * .72, o.rad * 1.05, D); } s += g * on; } return w ? s / w : .3; }
+    see(count) { let k = 0; for (const o of this.logs) { const c = Math.min(o.t.length, count), a = o.look || 0; for (let j = 0; j < c; j++) { const t = o.t[(a + j) % o.t.length], w = o.world(t), n = facing(w); k++; const f = this.open(add(w.p, mulv(n, .1)), n, o) * (w.p[1] < 1.2 ? .6 : 1), b = .22 + .5 * (t.hang ? 1 : 0); t.vis = count > 1e6 ? [f, b] : [mix(t.vis[0], f, .4), mix(t.vis[1], b, .4)]; } o.look = (a + c) % Math.max(1, o.t.length); } return k; }
+
+    /* ---- place every tile for this picture */
+    compose() {
+      const A = this.solid.clear(), B = this.clear.clear(), P = (t, ...a) => (a[2] ? B : A).add(t, ...a), pick = (o, x) => { const b = (x - o.axis[0] + o.half) / (2 * o.half) * 12 - .5, i = clamp(b | 0, 0, 11), j = Math.min(11, i + 1); return mix(o.core[i], o.core[j], clamp(b - i, 0, 1)); };
+      for (const set of this.iron) for (const t of set) P(t, t.f, t.b, t.clear, 1, 0, 0, t.ph, t.tower ? [t.p[0] > 0 ? BX : -BX, 1.2, FRONT + .5] : null, t.tower ? .22 : 0, .8, t.tower ? .5 : .3);
+      for (const b of this.bed) { const f = b.glow * (.6 + .6 * noise(b.p[0] * .8 + 5, this.t * .5, b.p[2] * .8)); P(b, b.c, b.c, b.clear, 1, b.clear ? 0 : Math.max(0, f) * 1.1, 0, b.ph, b.clear ? [b.p[0], b.p[1] - .15, b.p[2]] : null, b.clear ? Math.max(0, f) * 1.1 : 0, .45, .45); }
+      for (const o of this.logs) for (const t of o.t) { const w = o.world(t), x = t.p[0], c = add(o.p, turn(o.q, [x, o.axis[1], o.axis[2]])), g = pick(o, x), h = t.lit ? t.glow : 0, burnt = t.lit ? ss(1, .86, t.fuel) : .35 * ss(.6, 1, t.heat); t.flash = Math.max(0, (t.flash || 0) - .12); this.show(P, w, t, h * (.75 + .5 * noise(x * .7 + 3, this.t * .4 + t.ph, t.p[1])) + t.flash, burnt, c, g * 1.25 + h * .35 + t.flash, 1); }
+      for (const b of this.loose) { const s = 1 - ss(.0, 1, b.fade || 0); for (const t of b.t) { const w = b.world(t), n = facing(w); this.show(P, w, t, t.glow * .8, t.lit ? .8 + (t.ash || 0) : 0, sub(w.p, mulv(n, .25)), t.glow * .5, s); } }
+      for (const f of this.flames) { const mid = add(f.p, turn(f.tilt, [0, f.tall * .36, 0])); for (const [g, pow] of [[f, 1.25], ...(f.inner ? [[f.inner, 1.9]] : [])]) { if (g !== f) { g.p = add(f.p, turn(f.tilt, [0, f.kind === 'gem' ? .9 : .42, 0])); g.tilt = f.tilt; g.age = f.age; g.life = f.life; } for (const e of this.flameTiles(g)) { const h = clamp(e.h + .10 * (hash(e.t.p[0] * 3, g.s | 0, 1) - .5), 0, .999), c = C[g.pal[h < .28 ? 0 : h < .8 ? 1 : 2]]; B.add(e.t, c, c, 1, f.on, 0, 0, hash(g.s | 0, h * 97 | 0, 2), mid, pow * f.on * f.flare * (f.k === 1 ? 1.15 : .75), .4, .4, .17 * f.on * f.flare); } } }
+      for (const s of this.wisps) { const k = 1 - s.age / s.life; B.add(s, s.c, s.c, 1, k, 0, 0, s.ph, s.p, 1.4 * k, .4, .4, .5 * k); }
+      for (const s of this.sparks) { const k = 1 - s.age / s.life; A.add(s, C.orange, C.orange, 0, 1, 1.2 + 2.6 * k, 1, s.ph, null, 0, .3, .3, 0); }
+      for (const s of this.smoke) if (s.age > 0) { const k = s.age / s.life; B.add(s, s.c, s.c, 1, s.a * ss(0, .2, k) * ss(1, .5, k), 0, 0, s.ph, null, 0, .9, .9, 0); }
+    }
+    show(P, w, t, h, burnt, c, g, s) { if (s < 1) P(w, t.f, t.b, 1, t.clear ? s : s * .9, 0, 0, t.ph, c, g, .8, .5, 0); else P(w, t.f, t.b, t.clear, 1, t.clear ? 0 : h, t.clear ? .8 * ss(.45, .06, t.fuel) : burnt, t.ph, c, g, t.vis[0], t.vis[1], t.clear ? h * .22 : 0); }
+
+    /* ---- what the player asks for */
+    scene() { return { camera: this.cam, seed: this.seed }; }
+    fixed() { return [this.hearth]; }
+    dynamic() { return [this.solid, this.clear]; }
+    tick() {
+      this.n++; this.t += DT; this.events = []; if (this.n % 3 === 0) for (const o of this.logs.slice()) this.burn(o, DT * 3); this.happen(); this.physics(); this.drift(); if (this.n % 8 === 0 || !this.hot.length) this.findHot(); this.burnFlames(); this.see(this.lite ? 6 : 14);
+      for (const b of this.bed) { const w = Math.exp(-(b.p[0] ** 2) / 14 - (b.p[2] - 4.4) ** 2 / 9) * (.45 + .8 * hash(b.ph * 1e5 | 0, 1, 2)); b.glow += (w - b.glow) * .0004; }
+      this.compose(); return this.events;
+    }
+    frame(now) { const k = this.flick, t = this.t, m = this.level; return { hearth: this.hearth, solid: this.solid, clear: this.clear, lamps: this.lampPos || (this.lampPos = new Float32Array(LAMPS.flat())), power: this.power, throwAt: [.5 * noise(t * 1.1, 2, 2), 8.6 + .5 * noise(t * 1.7, 5, 1), 4.3 + .4 * noise(t * 1.3, 8, 3)], throwBack: [.5 * noise(t * 1.1, 2, 2), 2.3 + .3 * noise(t * 1.7, 5, 1), 8.6], throwPower: this.throwPower * k, fire: [2.9, 1.42, .58], amb: [.09 + .05 * m, .075 + .03 * m, .085 + .018 * m], sky: [.030, .036, .055], exposure: 1.15, glow: .9, time: now % 1000 }; }
+
+    /* every joined thing on screen as a bare list of tiles, for the checker */
+    parts() {
+      const out = [['walls', this.wallSet], ['floor', this.floorSet], ...this.iron.map(t => ['iron', t])]; for (const o of this.logs) out.push(['log', o.t.map(t => o.world(t))]); for (const b of this.loose) if (b.t.length > 1) out.push(['piece', b.t.map(t => b.world(t))]);
+      for (const f of this.flames) { out.push(['flame', this.flameTiles(f).map(e => e.t)]); if (f.inner) out.push(['flame', this.flameTiles(f.inner).map(e => e.t)]); } return out;
+    }
+  }
+  const dot4 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const overlap = (P, Q) => { for (const [A, B] of [[P, Q], [Q, P]]) for (let i = 0; i < A.length; i++) { const a = A[i], b = A[(i + 1) % A.length], X = b[1] - a[1], Y = a[0] - b[0], f = l => l.map(p => p[0] * X + p[1] * Y), p = f(A), q = f(B); if (Math.max(...p) < Math.min(...q) + .02 || Math.max(...q) < Math.min(...p) + .02) return false; } return true; };
+  Yule.logs = Yule.logs || {}; Yule.logs.magnetTileFire = { Fire, title: 'magnet tile fireplace', looks: Object.keys(LOOKS), TICK };
+}
+</script>
+<script>
+/* ==== shared/player.js ==== */
+/* player.js: puts any log on a screen. Owns the start button, full screen, sleep prevention, the
+   picture clock, sound timing, picture quality and the small set of controls. A log supplies
+   { Fire, title, looks, TICK } where Fire has scene(), tick(), frame(), dynamic() and fixed(). */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+Yule.play = function (log) {
+  const $ = id => document.getElementById(id), KEY = 'yule:' + log.title, DT = 1000 / log.TICK;
+  // area: the most pixels drawn, in millions. The memory it takes grows with it, and phones have little to spare.
+  const LEVELS = {
+    high: { area: 2.6, bloom: true, mirror: true, msaa: true, fps: 30 },
+    medium: { area: 1.2, bloom: true, mirror: true, msaa: true, fps: 30 },
+    light: { area: .7, bloom: false, mirror: false, msaa: false, light: true, fps: 20 },
+  }, ORDER = ['light', 'medium', 'high'];
+  const tv = /tizen|web0s|webos|smart-?tv|smarttv|bravia|aft[a-z]|crkey|googletv|viera|hbbtv|roku/i.test(navigator.userAgent) || navigator.deviceMemory <= 2;
+  const hand = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  const set = Object.assign({ volume: .6, quality: 'auto', look: log.looks[0], delay: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* private window: settings last for this visit */ } };
+  let auto = tv ? 'light' : hand ? 'medium' : 'high', cap = 'high', flat = false, canvas = $('fire'), R, fire, ctx, sound, muted = false, begun = false, lock = null, broken = false, checked = false;
+  const levelName = () => { const n = set.quality === 'auto' ? auto : LEVELS[set.quality] ? set.quality : 'high'; return ORDER[Math.min(ORDER.indexOf(n), ORDER.indexOf(cap))]; };
+  const level = () => LEVELS[levelName()], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- building a scene */
+  const size = () => { const w = innerWidth || 640, h = innerHeight || 360, k = Math.min(devicePixelRatio || 1, Math.sqrt((flat ? .9 : level().area) * 1e6 / (w * h))); return [Math.max(64, w * k | 0), Math.max(64, h * k | 0)]; };
+  let made = null;
+  function renderer() {                                       // 3D if it works here, plain drawing if not
+    const L = level(); if (R && !R.dead && made === L && (R.kind === 'simple') === flat) return;
+    if (R) { try { if (!R.dead) R.destroy(); } catch (e) { /* its graphics are already gone */ } if (R.dead || flat || made.msaa !== L.msaa) newCanvas(); } R = null;
+    if (!flat) try { R = new Yule.Renderer(canvas, L); } catch (e) { flat = true; say('This browser can\'t draw the fire in 3D (' + e.message + '), so this is a simpler drawing of the same tiles.'); newCanvas(); }
+    if (flat) R = new Yule.FlatRenderer(canvas, L); Object.assign(R.opt, L); made = L;
+  }
+  function build(fresh) {
+    const tall = innerHeight > innerWidth;                    // a phone held upright, or a screen hung on its side
+    if (fresh || !fire || fire.tallView !== tall) fire = new log.Fire(Date.now().toString(36) + Math.random().toString(36).slice(2), { look: set.look === 'surprise' ? Math.random() * log.looks.length | 0 : Math.max(0, log.looks.indexOf(set.look)), quality: flat ? 'light' : levelName(), tall });
+    renderer(); fire.quality(flat ? 'light' : levelName()); checked = false; seen = null; same = 0;
+    const [w, h] = size(); canvas.width = w; canvas.height = h;
+    try { R.setScene(fire.scene(), w, h); for (const p of fire.fixed()) R.upload(p); } catch (e) { if (flat) throw e; return simpler(e.message); }
+    if (!R.ready) { $('build').hidden = false; $('build').style.setProperty('--p', 0); } quiet();
+  }
+  function newCanvas() { const x = R && R.gl && !R.dead && R.gl.getExtension('WEBGL_lose_context'), c = canvas.cloneNode(false); c.classList.remove('on'); canvas.replaceWith(c); canvas = c; wire(); if (x) x.loseContext(); } // hands the old picture's memory back at once
+  /* the 3D picture failed in a way that trying again won't cure: draw the same pieces the plain way */
+  function simpler(why) { console.warn('Yule: ' + why); if (flat) return fail(why); flat = true; say('The 3D picture failed on this device (' + why + '), so this is a simpler drawing of the same tiles.'); build(false); }
+  const fail = m => { broken = true; quiet(); $('build').hidden = true; $('card').hidden = true; $('bar').hidden = true; $('sorry').hidden = false; $('why').textContent = m; };
+  let sayT; function say(m, ms) { $('note').textContent = m; $('note').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { $('note').hidden = true; }, ms || 15000); }
+
+  /* ---- losing the graphics chip. Phones do this when memory runs short, and the picture freezes. The roar
+     stops with the picture, the page says what happened, and the fire is drawn again at a lighter setting. */
+  let losses = 0, saving = null;
+  function lost(why) {
+    if (saving || flat || broken) return; const away = document.visibilityState !== 'visible'; if (!away) losses++; if (R) { R.dead = true; R.ready = false; } quiet();
+    if (!away) cap = ORDER[Math.max(0, ORDER.indexOf(levelName()) - 1)];
+    if (!away) say(why + (losses > 2 ? ' It kept happening, so this is a simpler drawing of the same tiles.' : ' Lighting it again with a lighter picture.')); if (losses > 2) flat = true;
+    const again = () => { if (document.visibilityState !== 'visible') { saving = setTimeout(again, 700); return; } saving = null; try { build(false); } catch (e) { fail(e.message); } };
+    saving = setTimeout(again, 700);
+  }
+  function wire() {
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (e.target === canvas) lost('The picture stopped because this device ran short of graphics memory.'); });
+  }
+  const quiet = () => { if (sound) sound.hush(document.visibilityState !== 'visible' || broken || stalled || !R || !R.ready); };
+
+  /* ---- the clock
+     Pictures change 30 times a second. The next one is worked out early, its sounds are booked on the
+     speaker's own clock for the moment it will be seen, and only then is it shown. */
+  let alive = 0, stalled = false, due = 0, ready = false, last = 0, lastDraw = 0, slow = 0, since = 0, sinceN = 0, prevLevel = .5, seen = null, same = 0, looks = 0, fps = 0;
+  function heardAt(ms) {                                      // page time -> speaker time, allowing for output delay
+    let s = null; try { s = ctx.getOutputTimestamp && ctx.getOutputTimestamp(); } catch (e) { /* older browser */ }
+    if (s && s.performanceTime > 0 && s.contextTime > 0 && Math.abs(s.contextTime - ctx.currentTime) < 1 && Math.abs(s.performanceTime - performance.now()) < 1000) return s.contextTime + (ms - s.performanceTime) / 1000;
+    return ctx.currentTime + (ms - performance.now()) / 1000 - (ctx.outputLatency || ctx.baseLatency || 0);
+  }
+  function prepare() {                                        // work out the next picture and book its sounds
+    const ev = fire.tick(); ready = true;
+    if (sound && !muted && ctx.state === 'running') {
+      for (const e of ev) sound.hit(e, heardAt(due + (e.tick - fire.n) * DT + set.delay));               // the sound chain itself adds about 7 ms, which covers the screen lighting up
+      sound.bed(fire.level, fire.level - prevLevel, heardAt(due + set.delay));
+    } prevLevel = fire.level;
+  }
+  function loop(now) {
+    requestAnimationFrame(loop); alive = performance.now(); if (stalled) { stalled = false; quiet(); } if (broken || saving) return;
+    try {
+      if (R.kind === '3D' && R.gl.isContextLost()) return lost('The picture stopped because this device took its graphics away.');
+      if (!R.ready) {
+        const p = R.bakeStep(begun ? 24 : 12); $('build').style.setProperty('--p', p); if (!R.ready) return;
+      }
+      if (!checked) {                                         // first picture of a new scene
+        for (const p of fire.dynamic()) R.upload(p); R.check(fire.frame(now / 1000, 1)); checked = true; $('build').hidden = true; canvas.classList.add('on'); if (!begun && !$('card').classList.contains('on')) { $('card').classList.add('on'); $('loud').focus(); } // only now can it be started
+        due = now + 60; ready = false; last = lastDraw = since = now; sinceN = slow = 0; quiet(); return;
+      }
+      const wait = 1000 / level().fps - 5, moving = begun || !still; if (now - lastDraw < wait && !(moving && ready && now + 8 >= due)) { if (!R.fine) R.bakeStep(4); return; }
+      if (now - due > 600) { due = now + 30; ready = false; }  // the page was asleep: carry on from here, never race to catch up
+      let fresh = false; if (moving) { if (!ready) prepare(); if (now + 8 >= due) { fresh = true; ready = false; due += DT; } }
+      if (fresh && !flat && now - due > DT) { prepare(); ready = false; due += DT; }   // a slow device skips a picture now and then and keeps its pace
+      if (fresh) for (const p of fire.dynamic()) R.upload(p);
+      if (fresh || R.kind === '3D') { R.frame(fire.frame(now / 1000, Math.min(.2, (now - last) / 1000))); last = now; } lastDraw = now;
+      /* Look at the screen itself now and then: if the picture is the same over and over while pieces should
+         be moving, the drawing has failed without saying so. */
+      if (fresh && ++looks % (looks < 60 || same ? 6 : 60) === 0) { const v = R.sample(); same = v === seen || R.dark ? same + 1 : 0; seen = v; if (same > 3) { same = 0; return simpler(R.dark ? 'the picture went blank' : 'the picture was not changing'); } }
+      if (moving && !ready) prepare();                         // use the spare time now, for the picture after this one
+      if (!R.fine) { R.bakeStep(4); since = now; sinceN = 0; return; }  // finer light, worked out while the fire burns
+      sinceN++; if (now - since > 5000) {
+        fps = sinceN * 1000 / (now - since); since = now; sinceN = 0; details();
+        slow = !flat && fps < level().fps * .72 && document.visibilityState === 'visible' ? slow + 1 : 0;
+        if (slow >= 2 && set.quality === 'auto' && levelName() !== 'light') { slow = 0; auto = ORDER[ORDER.indexOf(levelName()) - 1]; build(false); }
+      }
+    } catch (e) { console.error(e); if (R && R.kind === '3D' && R.gl.isContextLost()) lost('The picture stopped because this device took its graphics away.'); else try { simpler(e.message); } catch (x) { fail(x.message); } }
+  }
+  // the crackle belongs to the picture: if the browser stops drawing, it goes quiet too
+  setInterval(() => { if (begun && !stalled && !broken && document.visibilityState === 'visible' && performance.now() - alive > 2500) { stalled = true; quiet(); say('This browser has paused the picture. Tap the screen, or open the page on its own.'); } }, 1000);
+  const details = () => { $('about').textContent = 'Picture: ' + (R ? R.about : 'none') + ', ' + levelName() + (fps ? ', ' + Math.round(fps) + ' a second' : '') + (losses ? ', restarted ' + losses + ' times' : ''); };
+
+  /* ---- starting, sound, sleep */
+  async function awake() { try { if (navigator.wakeLock && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; } $('sleep').hidden = !!lock; }
+  function audio() {
+    if (ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    ctx = new A({ latencyHint: 'interactive' }); sound = new Yule.FireSound(ctx, fire.seed, level() === LEVELS.light); if (ctx.resume) ctx.resume();
+  }
+  function full() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (f) try { const p = f.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed here: it still fills the window */ } }
+  function start(loud) {
+    if (begun || broken || !checked) return; begun = true; muted = !loud; if (loud) { audio(); if (sound) sound.volume(set.volume, 2.5); }
+    awake(); $('card').hidden = true; label(); $('bar').hidden = false; details(); show(); $('fullb').focus(); quiet();
+  }
+  function mute(m) { muted = m; if (!m) { audio(); if (ctx && ctx.resume) ctx.resume(); } if (sound) sound.volume(m ? 0 : set.volume); label(); }
+  const label = () => { $('mute').textContent = muted ? 'Turn sound on' : 'Turn sound off'; $('vol').value = Math.round(set.volume * 100); $('delay').value = set.delay; $('delayv').textContent = set.delay ? (set.delay > 0 ? '+' : '−') + Math.abs(set.delay) + ' ms' : 'even'; $('quality').value = set.quality; $('look').value = set.look; };
+
+  /* ---- controls appear on any movement or key and leave by themselves */
+  let timer, away = false; const visible = () => $('bar').classList.contains('on');
+  function hide() { clearTimeout(timer); $('bar').classList.remove('on'); document.body.classList.add('quiet'); if ($('bar').contains(document.activeElement)) canvas.focus(); }
+  function show() { if (!begun || away) return; $('bar').classList.add('on'); document.body.classList.remove('quiet'); clearTimeout(timer); timer = setTimeout(hide, 5000); }
+  let px = -1, py = -1; addEventListener('pointermove', e => { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 3) { px = e.clientX; py = e.clientY; show(); } });
+  addEventListener('pointerdown', show);
+  addEventListener('keydown', e => {
+    const k = e.key, field = /^(SELECT|INPUT)$/.test(e.target.tagName);
+    if (!begun) { const b = [$('loud'), $('soft')], i = b.indexOf(document.activeElement); if (/^Arrow/.test(k)) { b[i === 0 ? 1 : 0].focus(); e.preventDefault(); } else if (k === 'Enter' && i < 0) start(true); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((k === 'h' || k === 'H') && !e.repeat) { away = !away; if (away) { hide(); say('Controls hidden. Press H to bring them back.', 3000); } else { $('note').hidden = true; show(); } return; }  // H keeps the controls away until H is pressed again
+    if (k === 'm' || k === 'M') { mute(!muted); show(); } else if (k === 'f' || k === 'F') full(); else if (k === 'n' || k === 'N') build(true);
+    else if (!visible()) { if (away && !/^Arrow(Up|Down)$/.test(k)) return; if (k === 'Escape' || k === 'Tab' && !show()) return; if (k === 'ArrowUp' || k === 'ArrowDown') { set.volume = Math.max(0, Math.min(1, set.volume + (k === 'ArrowUp' ? .05 : -.05))); if (sound && !muted) sound.volume(set.volume); save(); label(); } show(); if (!away && /^(Enter| |Arrow)/.test(k)) { $('mute').focus(); e.preventDefault(); } }
+    else { show(); if (k === 'Escape' || k === 'GoBack') hide(); else if (/^Arrow(Left|Right)$/.test(k) && e.target.type !== 'range') { const c = [...$('bar').querySelectorAll('button,input,select')], i = c.indexOf(document.activeElement); c[(i + (k === 'ArrowRight' ? 1 : c.length - 1)) % c.length].focus(); e.preventDefault(); } else if (field) return; }
+  });
+  $('loud').onclick = () => start(true); $('soft').onclick = () => start(false); $('mute').onclick = () => mute(!muted); $('fullb').onclick = full; $('fresh').onclick = () => build(true);
+  $('vol').oninput = e => { set.volume = e.target.value / 100; if (muted && begun) mute(false); else if (sound) sound.volume(set.volume); save(); show(); };
+  $('delay').oninput = e => { set.delay = +e.target.value; save(); label(); show(); };
+  $('quality').onchange = e => { set.quality = e.target.value; cap = 'high'; losses = 0; flat = false; save(); slow = 0; build(false); };
+  $('look').onchange = e => { set.look = e.target.value; save(); build(true); };
+  document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; quiet(); if (on) { ready = false; due = performance.now() + 60; if (begun) awake(); if (ctx && ctx.state !== 'running' && ctx.resume) ctx.resume(); } });
+  // A change of size only stretches or crops the picture at first. It is drawn afresh once the window has settled
+  // into a different shape, so a phone's sliding toolbars can't keep starting it over.
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (broken || saving) return; const [w, h] = size(), a = w / h, b = canvas.width / canvas.height; if (Math.abs(a / b - 1) > .12 || w > canvas.width * 1.25) build(false); }, 700); });
+  for (const l of log.looks) { const o = document.createElement('option'); o.value = o.textContent = l; $('look').append(o); }
+  wire(); try { label(); build(true); } catch (e) { fail(e.message); }
+  requestAnimationFrame(loop);
+  Yule.now = { get fire() { return fire; }, get renderer() { return R; }, get sound() { return sound; }, get quality() { return levelName(); }, lost, set, start };   // for looking inside from the console
+};
+</script>
+<script>Yule.play(Yule.logs.magnetTileFire);</script>
+</body>
+</html>

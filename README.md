@@ -7,6 +7,7 @@ Digital yule logs for a TV or any screen, served at https://yule.blocknothing.or
 | Front page | `/` | `index.html`, with its pictures in `pictures/` |
 | Brick fireplace | `/brick/` | `brick/index.html` |
 | Linking cube fireplace | `/cubes/` | `cubes/index.html` |
+| Magnet tile fireplace | `/tiles/` | `tiles/index.html` |
 
 There is no build step and nothing loads from other sites. Each fire is one self-contained HTML file. The `*-card.jpg` files are the preview pictures shown when a link is shared.
 
