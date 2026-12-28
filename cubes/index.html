@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Linking cube fireplace</title>
-<meta name="claude:search" content="A digital yule log for a TV or screen: a stone fireplace, burning logs, flames, embers and smoke built from math linking cubes that join peg to socket. It is worked out live and never repeats. Press start for a soft crackle that matches each spark, and choose full screen in the controls. Also known as a fireplace video, fireplace screensaver or ambient fire.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A digital yule log for a TV or screen: a stone fireplace, burning logs, flames, embers and smoke built from math linking cubes that join peg to socket. It is worked out live and never repeats. Press start for a soft crackle that matches each spark, and tap or move the mouse for its few small controls. Also known as a fireplace video, fireplace screensaver or ambient fire.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120805">
 <meta name="description" content="A fireplace of linking cubes for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
 <link rel="canonical" href="https://yule.blocknothing.org/cubes/">
@@ -22,6 +22,10 @@
 <meta name="twitter:title" content="Linking cube yule log">
 <meta name="twitter:description" content="A fireplace of linking cubes for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
 <meta name="twitter:image" content="https://yule.blocknothing.org/linking-cube-card.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yule log">
 <style>
 :root{color-scheme:dark;--ink:#ffeedd;--glow:#ff8a1f;--wood:#2a1208;--edge:#5a2a12}
 *{box-sizing:border-box;min-width:0}
@@ -41,17 +45,47 @@ button,select{font:inherit;color:var(--ink);min-height:48px;padding:8px 20px;bor
 button:hover,select:hover{filter:brightness(1.2)}
 #loud{background:var(--glow);color:#240c00;font-weight:800}
 :focus-visible{outline:4px solid #ffd45c;outline-offset:3px}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:40px 16px 18px;background:linear-gradient(transparent,#120603f2 45%);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
-#bar.on{opacity:1;visibility:visible}
-#bar label{display:grid;gap:4px;font-size:15px;color:#e5c4a8;text-align:left}
-#bar select{padding:8px 12px}
-input[type=range]{width:170px;height:48px;margin:0;accent-color:var(--glow)}
-#sleep{margin:12px 0 0;text-align:center;font-size:15px;color:#e5c4a8}
 #note{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 16px;border-radius:8px;background:#1c0b05f0;box-shadow:0 0 0 2px var(--edge);font-size:16px;z-index:2}
-#about{margin:10px 0 0;text-align:center;font-size:14px;color:#c9a78b;overflow-wrap:anywhere}
 #sorry{position:fixed;top:0;left:0;right:0;bottom:0;display:grid;place-content:center;padding:24px;text-align:center}
 #sorry p{max-width:34em;margin:8px auto}
-@media(max-width:700px){#bar{max-height:70vh;overflow:auto}input[type=range]{width:140px}}
+/* controls.css: the small controls in the corner. Nothing shows by itself: body.c1 brings the buttons, body.c2 the panel above them. */
+#dock{--b:44px;position:fixed;z-index:3;right:12px;right:max(12px,env(safe-area-inset-right));bottom:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;font-size:15px;line-height:1.3;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#tools,#panel{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s,transform .3s}
+#tools{display:flex;padding:0 3px;border-radius:26px;background:#160803b8;box-shadow:0 0 0 1px #ffb27a2e;transform:translateY(5px)}
+.c1 #tools,.c2 #panel{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .15s,transform .15s}
+#tools button{display:grid;place-items:center;width:var(--b);height:var(--b);min-height:0;padding:0;border-radius:50%;background:none;box-shadow:none}
+#tools svg{width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools .solid{fill:currentColor}
+#panel .pair svg{width:20px;height:20px;margin:-3px 5px -4px 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#mute .cross,#mute.off .waves,#fullb .shrink,#fullb.in .grow,#more .down,.c2 #more .up{display:none}
+#mute.off .cross,#fullb.in .shrink,.c2 #more .down{display:inline}
+#panel{width:322px;max-width:calc(100vw - 24px);max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow:auto;overscroll-behavior:contain;margin-bottom:8px;padding:8px 12px;border-radius:14px;background:#1a0a05e0;box-shadow:0 0 0 1px #ffb27a2e,0 8px 30px #0008;transform:translateY(14px);display:flex;flex-direction:column;gap:4px}
+#panel>*{flex:none}
+#panel .line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+#panel .line span{flex:none}
+#panel small{font-size:13px;color:#d3ab8c}
+#panel input[type=range]{flex:1;width:60px;max-width:160px;height:40px;margin:0;accent-color:var(--glow)}
+#panel select{flex:0 1 160px;width:160px}
+#panel select,#panel button{min-height:40px;padding:6px 10px;font-size:15px;border-radius:8px;background:#5a2a12b0;box-shadow:none}
+#panel .pair{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0}
+#panel .pair button{flex:1 1 auto;min-width:max-content;white-space:nowrap}
+#panel #tune{padding:6px 0;background:none;text-align:left;color:#e5c4a8}
+#tune:after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 9px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#tune[aria-expanded=true]:after{margin-bottom:-1px;transform:rotate(225deg)}
+#panel p{margin:4px 0 6px;font-size:13px;color:#d3ab8c;overflow-wrap:anywhere}
+#dock :focus-visible{outline:3px solid #ffd45c;outline-offset:-2px}
+#note.brief{padding:6px 14px;font-size:15px}
+#note{top:max(16px,env(safe-area-inset-top))}
+/* phones and tablets: the fire also lies under the browser's sliding bars, so it never changes size when they move */
+.hand #fire{position:absolute;height:100vh;height:100lvh;touch-action:manipulation}
+.hand #dock *{touch-action:manipulation}
+/* an iPhone in Safari has no full screen for pages: let the page slide a little, so a swipe up shrinks Safari's bars */
+html.slide{height:auto;overflow:hidden auto;overscroll-behavior:none}
+.slide body{height:100vh;height:100lvh;overflow:visible}
+@media(hover:hover) and (pointer:fine){#dock{--b:38px}}
+@media(min-width:1800px){#dock{--b:52px;font-size:18px}#panel{width:396px}#panel select,#panel button{font-size:18px}#panel p,#panel small{font-size:15px}}
+@media(max-height:420px) and (orientation:landscape){#panel{max-height:calc(100vh - 68px);max-height:calc(100dvh - 68px);margin-bottom:6px;padding:4px 12px}#panel .line{min-height:40px}}
+@media(prefers-reduced-motion:reduce){#tools,#panel{transition:none;transform:none}}
 </style>
 </head>
 <body>
@@ -60,21 +94,27 @@ input[type=range]{width:170px;height:48px;margin:0;accent-color:var(--glow)}
 <main id="card">
   <h1>Linking cube fireplace</h1>
   <div class="row"><button id="loud">Light it with sound</button><button id="soft">Light it silently</button></div>
-  <p>For full screen, press the button in the controls or the F key. Move the pointer, tap or press any key to bring the controls back. The H key keeps them hidden until you press H again.</p>
+  <p id="hint"></p>
 </main>
-<div id="bar" hidden>
-  <div class="row">
-    <button id="mute">Turn sound off</button>
-    <label for="vol">Volume<input id="vol" type="range" min="0" max="100"></label>
-    <label for="delay"><span>Sound timing: <span id="delayv">even</span></span><input id="delay" type="range" min="-200" max="200" step="10"></label>
-    <label for="look">Fireplace<select id="look"><option value="surprise">Surprise me</option></select></label>
-    <button id="fresh">Build a new one</button>
-    <label for="quality">Picture<select id="quality"><option value="auto">Automatic</option><option value="high">Best</option><option value="medium">Medium</option><option value="light">Lighter, for TVs</option></select></label>
-    <button id="fullb">Full screen</button>
-    <button id="fires" onclick="location.href='../'+(/claude|^$/.test(location.hostname)?'index.html':'')">All fires</button>
+<div id="dock">
+  <div id="panel" role="group" aria-label="Settings">
+    <label class="line" for="vol"><span>Volume</span><input id="vol" type="range" min="0" max="100"></label>
+    <label class="line" for="look"><span>Fireplace</span><select id="look"></select></label>
+    <div class="pair"><button id="fresh">Build a new fire</button><button id="fires" onclick="location.href='../'+(/claude|^$/.test(location.hostname)?'index.html':'')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20"/></svg>Other houses</button></div>
+    <button id="tune" aria-expanded="false" aria-controls="fine">Fine tuning</button>
+    <div id="fine" hidden>
+      <label class="line" for="delay"><span>Sound timing <small id="delayv">even</small></span><input id="delay" type="range" min="-200" max="200" step="10"></label>
+      <label class="line" for="quality"><span>Picture</span><select id="quality"><option value="auto">Automatic</option><option value="high">Best</option><option value="medium">Medium</option><option value="light">Lighter, for TVs</option></select></label>
+      <p id="about"></p>
+    </div>
+    <p id="whole" hidden>For the whole screen on an iPhone, tap Share, then Add to Home Screen, and open the fire from there.</p>
+    <p id="sleep" hidden>This browser can't hold the screen awake. Turn off sleep on this device to leave the fire running.</p>
   </div>
-  <p id="sleep" hidden>This browser can't hold the screen awake. Turn off sleep on this device to leave the fire running.</p>
-  <p id="about"></p>
+  <div id="tools" role="group" aria-label="Controls">
+    <button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M4 9.5v5h3.2l4.3 3.8V5.7L7.2 9.5z"/><path class="waves" d="M14.8 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="cross" d="M15 9.7l4.6 4.6M19.6 9.7L15 14.3"/></svg></button>
+    <button id="fullb"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="grow" d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><path class="shrink" d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg></button>
+    <button id="more" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="up" d="M6 14.5l6-6 6 6"/><path class="down" d="M6 9.5l6 6 6-6"/></svg></button>
+  </div>
 </div>
 <p id="note" role="status" hidden></p>
 <div id="sorry" hidden><h1>The fire can't be drawn here</h1><p>The drawing failed in this browser. Try a current Chrome, Edge, Safari or Firefox, or plug a computer into the TV.</p><p id="why"></p></div>
@@ -685,9 +725,116 @@ var Yule = globalThis.Yule || (globalThis.Yule = {});
 }
 </script>
 <script>
+/* ==== shared/controls.js ==== */
+/* controls.js: the small controls in the corner, the same file for every log.
+   Three states. 0: nothing but the fire. 1: the essentials, three small buttons. 2: the panel, opened
+   upward from them only when asked for. Each state left alone steps down to the one below it.
+   Touch: a tap on the fire brings the buttons, the next tap sends them off. Mouse: movement brings them, a click
+   on the fire sends them off. More taps or movement never open the panel and never keep it open.
+   The player supplies `act`: set, save, muted(), mute(m), volume(v), delay(v), fresh(), quality(q), look(l), say(text, ms). */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+Yule.controls = function (act, looks) {
+  const $ = id => document.getElementById(id), dock = $('dock'), panel = $('panel'), root = document.documentElement, body = document.body, UA = navigator.userAgent, now = () => performance.now();
+  const media = q => { try { return matchMedia(q).matches; } catch (e) { return false; } }, points = navigator.maxTouchPoints || 0;
+  const ipad = /ipad/i.test(UA) || /macintosh/i.test(UA) && points > 1, hand = ipad || /iphone|ipod|android/i.test(UA) || media('(hover: none) and (pointer: coarse)');
+  const FIRST = 3500, STAY = [0, 2500, 5000], FOLDED = 1500, KEYS = 8000;      // how long each state stays when left alone, in ms
+  let state = 0, on = false, away = false, timer, held = false, picking = 0, deaf = 0, px = -1, py = -1, turn;
+
+  /* ---- full screen */
+  const ask = root.requestFullscreen || root.webkitRequestFullscreen, inFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const allowed = !!ask && (document.fullscreenEnabled || document.webkitFullscreenEnabled || false), app = navigator.standalone === true || media('(display-mode: standalone)') || hand && media('(display-mode: fullscreen)');
+  const stuck = /iphone|ipod/i.test(UA) && !allowed;                           // an iPhone: Safari gives full screen to videos only
+  let alone = true; try { alone = window.top === window; } catch (e) { alone = false; }
+  if (hand) root.classList.add('hand'); if (stuck && !app && alone) { root.classList.add('slide'); $('whole').hidden = false; }
+  $('fullb').hidden = stuck || app;
+  let wanted = false;                                                           // the person pressed for full screen, so the buttons can go at once
+  function enter(asked) {
+    wanted = asked;
+    const no = () => { if (asked) act.say('Full screen isn\'t allowed here. Open the fire on its own page and try again.', 5000); };
+    if (!allowed) return no(); try { const p = ask.call(root, { navigationUI: 'hide' }); if (p && p.catch) p.catch(no); } catch (e) { no(); }
+  }
+  const full = () => { if (inFull()) { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } else enter(true); };
+  const fulled = () => { deaf = now() + 1200; label(); if (inFull()) { if (state === 1 && wanted) rest(700); } else go(1); };
+  document.addEventListener('fullscreenchange', fulled); document.addEventListener('webkitfullscreenchange', fulled);
+
+  /* ---- the three states */
+  function go(n, stay) {
+    if (!on || away && n) return; const f = document.activeElement; state = n;
+    body.classList.toggle('c1', n > 0); body.classList.toggle('c2', n > 1); body.classList.toggle('quiet', !n);
+    $('more').setAttribute('aria-expanded', n > 1); name($('more'), n > 1 ? 'Close settings' : 'Settings'); picking = 0;
+    if (!n && dock.contains(f)) $('fire').focus({ preventScroll: true }); else if (n < 2 && panel.contains(f)) $('more').focus();
+    rest(stay);
+  }
+  function rest(ms) { clearTimeout(timer); if (state) timer = setTimeout(() => { if (held || now() < picking) return rest(1000); if (state > 1) go(1, FOLDED); else go(0); }, ms || STAY[state]); }
+  const name = (b, t) => { b.setAttribute('aria-label', t); b.title = t; };
+  // A click, not a press: by then the tap is over, so it can't also land on a button that has just appeared under the finger.
+  function onFire(e) { if (!on || away) return; deaf = now() + 500; px = e.clientX; py = e.clientY; if (state > 1) go(1, FOLDED); else go(state ? 0 : 1); }
+
+  /* ---- mouse */
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return; if (now() < deaf || px < 0) { px = e.clientX; py = e.clientY; return; }
+    if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) < 5) return; px = e.clientX; py = e.clientY;
+    if (!state) go(1); else if (state === 1 || panel.contains(e.target) || $('tools').contains(e.target)) rest();
+  });
+  dock.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && state > 1) rest(1200); });
+  root.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && state === 1) rest(500); });
+  dock.addEventListener('pointerdown', e => { if (e.target.tagName === 'SELECT') picking = now() + 20000; else held = true; rest(); });
+  const free = () => { if (held) { held = false; rest(); } }; addEventListener('pointerup', free); addEventListener('pointercancel', free); addEventListener('blur', free);
+  dock.addEventListener('scroll', () => rest(), true); dock.addEventListener('input', () => rest());
+  for (const s of dock.querySelectorAll('select')) for (const t of ['change', 'blur']) s.addEventListener(t, () => { picking = 0; if (state) rest(); });
+
+  /* ---- keys and TV remotes */
+  const shown = a => a.filter(b => !b.hidden && !b.closest('[hidden]')), tools = () => shown([...$('tools').children]), items = () => shown([...panel.querySelectorAll('button,input,select')]);
+  function step(s, d) { s.selectedIndex = (s.selectedIndex + d + s.options.length) % s.options.length; clearTimeout(turn); turn = setTimeout(() => s.dispatchEvent(new Event('change', { bubbles: true })), 600); }
+  addEventListener('keydown', e => {
+    if (!on || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key, t = document.activeElement, up = k === 'ArrowUp', down = k === 'ArrowDown';
+    if (t && t.tagName === 'SELECT' && now() < picking) { if (/^(Escape|Enter|Tab)$/.test(k)) picking = 0; rest(KEYS); return; }  // its own list is open
+    if (k === 'h' || k === 'H') { if (e.repeat) return; if (away) { away = false; act.say('', 1); go(1); } else { go(0); away = true; act.say('Controls hidden. Press H to bring them back.', 3000); } return; }
+    if (k === 'm' || k === 'M') { act.mute(!act.muted()); go(state || 1); return; }
+    if (k === 'f' || k === 'F') { if (!e.repeat) full(); return; }
+    if (k === 'n' || k === 'N') { if (!e.repeat) act.fresh(); return; }
+    if (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack') { if (state) { if (k !== 'Escape') e.preventDefault(); if (state > 1) go(1, KEYS); else go(0); } return; }
+    if (!state || !dock.contains(t)) {
+      if (up || down) { act.volume(act.set.volume + (up ? .05 : -.05)); act.say('Volume ' + Math.round(act.set.volume * 100) + '%', 1200); e.preventDefault(); }
+      else if (!away && /^(Enter| |ArrowLeft|ArrowRight|Tab)$/.test(k)) { go(state || 1, KEYS); $('mute').focus(); e.preventDefault(); }
+      return;
+    }
+    rest(KEYS); const T = tools(), i = T.indexOf(t); let to = null;
+    if (up || down) {
+      if (state === 1) { if (down) go(0); else { go(2, KEYS); const I = items(); to = I[I.length - 1]; } }
+      else { const I = items(), j = I.indexOf(t); if (i >= 0) { if (up) to = I[I.length - 1]; else go(1, KEYS); } else to = up ? I[Math.max(0, j - 1)] : I[j + 1] || $('more'); }
+    } else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+      const d = k === 'ArrowRight' ? 1 : -1; if (t.type === 'range') return;
+      if (t.tagName === 'SELECT') step(t, d); else if (i >= 0) to = T[(i + d + T.length) % T.length]; else { const P = t.closest('.pair'), I = P ? shown([...P.children]) : [t]; to = I[(I.indexOf(t) + d + I.length) % I.length]; }
+    } else { if ((k === 'Enter' || k === ' ') && t.tagName === 'SELECT' && t.showPicker) try { t.showPicker(); picking = now() + 20000; e.preventDefault(); } catch (x) { /* the browser opens it in its own way */ } return; }
+    e.preventDefault(); if (to) { to.focus(); if (to.scrollIntoView) to.scrollIntoView({ block: 'nearest' }); }
+  });
+
+  /* ---- what each control does */
+  $('mute').onclick = () => { act.mute(!act.muted()); rest(); }; $('fullb').onclick = full; $('fresh').onclick = () => { act.fresh(); rest(); };
+  $('more').onclick = () => go(state > 1 ? 1 : 2, state > 1 ? FOLDED : 0);
+  $('tune').onclick = () => { const open = $('fine').hidden; $('fine').hidden = !open; $('tune').setAttribute('aria-expanded', open); rest(); if (open && $('tune').scrollIntoView) $('tune').scrollIntoView({ block: 'nearest' }); };
+  $('vol').oninput = e => act.volume(e.target.value / 100); $('delay').oninput = e => act.delay(+e.target.value);
+  $('quality').onchange = e => act.quality(e.target.value); $('look').onchange = e => act.look(e.target.value);
+  for (const [v, t] of [['surprise', 'Surprise me'], ...looks.map(l => [l, l])]) { const o = document.createElement('option'); o.value = v; o.textContent = t; $('look').append(o); }
+  function label() {
+    const m = act.muted(), s = act.set; $('mute').classList.toggle('off', m); name($('mute'), m ? 'Turn sound on' : 'Turn sound off');
+    $('fullb').classList.toggle('in', inFull()); name($('fullb'), inFull() ? 'Leave full screen' : 'Full screen');
+    $('vol').value = Math.round(s.volume * 100); $('delay').value = s.delay; $('delayv').textContent = s.delay ? (s.delay > 0 ? '+' : '−') + Math.abs(s.delay) + ' ms' : 'even'; $('quality').value = s.quality; $('look').value = s.look;
+  }
+  name($('more'), 'Settings');
+  $('hint').textContent = hand ? 'Tap the fire for its controls. They fade away by themselves.' + (stuck && !app && alone ? ' For the whole screen on an iPhone, tap Share, then Add to Home Screen, and open the fire from there.' : '') : 'Move the mouse for the controls. They fade away by themselves. F is full screen.';
+  return {
+    label, onFire, get state() { return state; },
+    start() { on = true; $('fire').focus({ preventScroll: true }); label(); if (hand && !inFull() && !app) enter(false); go(1, FIRST); },    // on a phone or tablet the tap that lights the fire also fills the screen
+    stop() { go(0); on = false; dock.hidden = true; },
+  };
+};
+</script>
+<script>
 /* ==== shared/player.js ==== */
 /* player.js: puts any log on a screen. Owns the start button, full screen, sleep prevention, the
-   picture clock, sound timing, picture quality and the small set of controls. A log supplies
+   picture clock, sound timing and picture quality. The small controls in the corner are in controls.js. A log supplies
    { Fire, title, looks, TICK } where Fire has scene(), tick(), frame(), dynamic() and fixed(). */
 var Yule = globalThis.Yule || (globalThis.Yule = {});
 Yule.play = function (log) {
@@ -699,7 +846,7 @@ Yule.play = function (log) {
     light: { area: .7, aa: 1, seg: 12, bloom: false, msaa: false, fps: 20 },
   }, ORDER = ['light', 'medium', 'high'];
   const tv = /tizen|web0s|webos|smart-?tv|smarttv|bravia|aft[a-z]|crkey|googletv|viera|hbbtv|roku/i.test(navigator.userAgent) || navigator.deviceMemory <= 2;
-  const hand = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  let controls; const hand = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
   const set = Object.assign({ volume: .6, quality: 'auto', look: log.looks[0], delay: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* private window: settings last for this visit */ } };
   let auto = tv ? 'light' : hand ? 'medium' : 'high', cap = 'high', flat = false, canvas = $('fire'), R, fire, ctx, sound, muted = false, begun = false, lock = null, broken = false, checked = false;
@@ -707,7 +854,7 @@ Yule.play = function (log) {
   const level = () => LEVELS[levelName()], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---- building a scene */
-  const size = () => { const w = innerWidth || 640, h = innerHeight || 360, k = Math.min(devicePixelRatio || 1, Math.sqrt((flat ? .9 : level().area) * 1e6 / (w * h))); return [Math.max(64, w * k | 0), Math.max(64, h * k | 0)]; };
+  const size = () => { const w = canvas.clientWidth || innerWidth || 640, h = canvas.clientHeight || innerHeight || 360, k = Math.min(devicePixelRatio || 1, Math.sqrt((flat ? .9 : level().area) * 1e6 / (w * h))); return [Math.max(64, w * k | 0), Math.max(64, h * k | 0)]; };
   let made = null;
   function renderer() {                                       // 3D if it works here, plain drawing if not
     const L = level(); if (R && !R.dead && made === L && (R.kind === 'simple') === flat) return;
@@ -726,8 +873,8 @@ Yule.play = function (log) {
   function newCanvas() { const x = R && R.gl && !R.dead && R.gl.getExtension('WEBGL_lose_context'), c = canvas.cloneNode(false); c.classList.remove('on'); canvas.replaceWith(c); canvas = c; wire(); if (x) x.loseContext(); } // hands the old picture's memory back at once
   /* the 3D picture failed in a way that trying again won't cure: draw the same pieces the plain way */
   function simpler(why) { console.warn('Yule: ' + why); if (flat) return fail(why); flat = true; say('The 3D picture failed on this device (' + why + '), so this is a simpler drawing of the same cubes.'); build(false); }
-  const fail = m => { broken = true; quiet(); $('build').hidden = true; $('card').hidden = true; $('bar').hidden = true; $('sorry').hidden = false; $('why').textContent = m; };
-  let sayT; function say(m, ms) { $('note').textContent = m; $('note').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { $('note').hidden = true; }, ms || 15000); }
+  const fail = m => { broken = true; quiet(); $('build').hidden = true; $('card').hidden = true; if (controls) controls.stop(); $('sorry').hidden = false; $('why').textContent = m; };
+  let sayT; function say(m, ms) { $('note').textContent = m; $('note').classList.toggle('brief', ms < 6000); $('note').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { $('note').hidden = true; }, ms || 8000); }
 
   /* ---- losing the graphics chip. Phones do this when memory runs short, and the picture freezes. The roar
      stops with the picture, the page says what happened, and the fire is drawn again at a lighter setting. */
@@ -740,7 +887,7 @@ Yule.play = function (log) {
     saving = setTimeout(again, 700);
   }
   function wire() {
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (e.target === canvas) lost('The picture stopped because this device ran short of graphics memory.'); });
+    canvas.addEventListener('click', e => { if (controls) controls.onFire(e); }); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (e.target === canvas) lost('The picture stopped because this device ran short of graphics memory.'); });
   }
   const quiet = () => { if (sound) sound.hush(document.visibilityState !== 'visible' || broken || stalled || !R || !R.ready); };
 
@@ -798,39 +945,27 @@ Yule.play = function (log) {
     if (ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     ctx = new A({ latencyHint: 'interactive' }); sound = new Yule.FireSound(ctx, fire.seed, level() === LEVELS.light); if (ctx.resume) ctx.resume();
   }
-  function full() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (f) try { const p = f.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed here: it still fills the window */ } }
   function start(loud) {
     if (begun || broken || !checked) return; begun = true; muted = !loud; if (loud) { audio(); if (sound) sound.volume(set.volume, 2.5); }
-    awake(); $('card').hidden = true; label(); $('bar').hidden = false; details(); show(); $('fullb').focus(); quiet();
+    $('card').hidden = true; controls.start(); awake(); details(); quiet();
   }
   function mute(m) { muted = m; if (!m) { audio(); if (ctx && ctx.resume) ctx.resume(); } if (sound) sound.volume(m ? 0 : set.volume); label(); }
-  const label = () => { $('mute').textContent = muted ? 'Turn sound on' : 'Turn sound off'; $('vol').value = Math.round(set.volume * 100); $('delay').value = set.delay; $('delayv').textContent = set.delay ? (set.delay > 0 ? '+' : '−') + Math.abs(set.delay) + ' ms' : 'even'; $('quality').value = set.quality; $('look').value = set.look; };
+  const label = () => { if (controls) controls.label(); };
 
-  /* ---- controls appear on any movement or key and leave by themselves */
-  let timer, away = false; const visible = () => $('bar').classList.contains('on');
-  function hide() { clearTimeout(timer); $('bar').classList.remove('on'); document.body.classList.add('quiet'); if ($('bar').contains(document.activeElement)) canvas.focus(); }
-  function show() { if (!begun || away) return; $('bar').classList.add('on'); document.body.classList.remove('quiet'); clearTimeout(timer); timer = setTimeout(hide, 5000); }
-  let px = -1, py = -1; addEventListener('pointermove', e => { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 3) { px = e.clientX; py = e.clientY; show(); } });
-  addEventListener('pointerdown', show);
-  addEventListener('keydown', e => {
-    const k = e.key, field = /^(SELECT|INPUT)$/.test(e.target.tagName);
-    if (!begun) { const b = [$('loud'), $('soft')], i = b.indexOf(document.activeElement); if (/^Arrow/.test(k)) { b[i === 0 ? 1 : 0].focus(); e.preventDefault(); } else if (k === 'Enter' && i < 0) start(true); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if ((k === 'h' || k === 'H') && !e.repeat) { away = !away; if (away) { hide(); say('Controls hidden. Press H to bring them back.', 3000); } else { $('note').hidden = true; show(); } return; }  // H keeps the controls away until H is pressed again
-    if (k === 'm' || k === 'M') { mute(!muted); show(); } else if (k === 'f' || k === 'F') full(); else if (k === 'n' || k === 'N') build(true);
-    else if (!visible()) { if (away && !/^Arrow(Up|Down)$/.test(k)) return; if (k === 'Escape' || k === 'Tab' && !show()) return; if (k === 'ArrowUp' || k === 'ArrowDown') { set.volume = Math.max(0, Math.min(1, set.volume + (k === 'ArrowUp' ? .05 : -.05))); if (sound && !muted) sound.volume(set.volume); save(); label(); } show(); if (!away && /^(Enter| |Arrow)/.test(k)) { $('mute').focus(); e.preventDefault(); } }
-    else { show(); if (k === 'Escape' || k === 'GoBack') hide(); else if (/^Arrow(Left|Right)$/.test(k) && e.target.type !== 'range') { const c = [...$('bar').querySelectorAll('button,input,select')], i = c.indexOf(document.activeElement); c[(i + (k === 'ArrowRight' ? 1 : c.length - 1)) % c.length].focus(); e.preventDefault(); } else if (field) return; }
-  });
-  $('loud').onclick = () => start(true); $('soft').onclick = () => start(false); $('mute').onclick = () => mute(!muted); $('fullb').onclick = full; $('fresh').onclick = () => build(true);
-  $('vol').oninput = e => { set.volume = e.target.value / 100; if (muted && begun) mute(false); else if (sound) sound.volume(set.volume); save(); show(); };
-  $('delay').oninput = e => { set.delay = +e.target.value; save(); label(); show(); };
-  $('quality').onchange = e => { set.quality = e.target.value; cap = 'high'; losses = 0; flat = false; save(); slow = 0; build(false); };
-  $('look').onchange = e => { set.look = e.target.value; save(); build(true); };
+  /* ---- the start card's keys; everything after it is in controls.js */
+  addEventListener('keydown', e => { if (begun) return; const k = e.key, b = [$('loud'), $('soft')], i = b.indexOf(document.activeElement); if (/^Arrow/.test(k)) { b[i === 0 ? 1 : 0].focus(); e.preventDefault(); } else if (k === 'Enter' && i < 0) start(true); });
+  $('loud').onclick = () => start(true); $('soft').onclick = () => start(false); $('note').onclick = () => { $('note').hidden = true; };
+  controls = Yule.controls({
+    set, say, mute, muted: () => muted, fresh: () => build(true),
+    volume(v) { set.volume = Math.max(0, Math.min(1, v)); if (muted && begun) mute(false); else if (sound) sound.volume(set.volume); save(); label(); },
+    delay(v) { set.delay = v; save(); label(); },
+    quality(q) { set.quality = q; cap = 'high'; losses = 0; flat = false; save(); slow = 0; build(false); },
+    look(l) { set.look = l; save(); build(true); },
+  }, log.looks);
   document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; quiet(); if (on) { ready = false; due = performance.now() + 60; if (begun) awake(); if (ctx && ctx.state !== 'running' && ctx.resume) ctx.resume(); } });
   // A change of size only stretches or crops the picture at first. It is drawn afresh once the window has settled
   // into a different shape, so a phone's sliding toolbars can't keep starting it over.
   let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (broken || saving) return; const [w, h] = size(), a = w / h, b = canvas.width / canvas.height; if (Math.abs(a / b - 1) > .12 || w > canvas.width * 1.25) build(false); }, 700); });
-  for (const l of log.looks) { const o = document.createElement('option'); o.value = o.textContent = l; $('look').append(o); }
   wire(); try { label(); build(true); } catch (e) { fail(e.message); }
   requestAnimationFrame(loop);
   Yule.now = { get fire() { return fire; }, get renderer() { return R; }, get sound() { return sound; }, get quality() { return levelName(); }, lost, set, start };   // for looking inside from the console
