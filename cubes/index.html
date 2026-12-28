@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Linking cube fireplace</title>
+<meta name="claude:search" content="A digital yule log for a TV or screen: a stone fireplace, burning logs, flames, embers and smoke built from math linking cubes that join peg to socket. It is worked out live and never repeats. Press start for a soft crackle that matches each spark, and choose full screen in the controls. Also known as a fireplace video, fireplace screensaver or ambient fire.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#120805">
+<meta name="description" content="A fireplace of linking cubes for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
+<link rel="canonical" href="https://yule.blocknothing.org/cubes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Yule logs">
+<meta property="og:url" content="https://yule.blocknothing.org/cubes/">
+<meta property="og:title" content="Linking cube yule log">
+<meta property="og:description" content="A fireplace of linking cubes for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
+<meta property="og:image" content="https://yule.blocknothing.org/linking-cube-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Flames of red, orange and yellow linking cubes on burning cube logs in a stone fireplace">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Linking cube yule log">
+<meta name="twitter:description" content="A fireplace of linking cubes for your TV or screen, with a fire that crackles, never repeats and is built live in your browser.">
+<meta name="twitter:image" content="https://yule.blocknothing.org/linking-cube-card.jpg">
+<style>
+:root{color-scheme:dark;--ink:#ffeedd;--glow:#ff8a1f;--wood:#2a1208;--edge:#5a2a12}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:#120805;color:var(--ink);overflow:hidden;font:500 18px/1.45 ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Nunito,"Trebuchet MS",system-ui,sans-serif}
+#fire{position:fixed;top:0;left:0;width:100%;height:100%;display:block;object-fit:cover;opacity:0;outline:0;transition:opacity .9s}
+#fire.on{opacity:1}
+.quiet,.quiet *{cursor:none!important}
+#build{position:fixed;left:50%;top:50%;width:320px;max-width:60vw;transform:translate(-50%,-50%);text-align:center;text-shadow:0 1px 6px #000}
+#build i{display:block;height:16px;margin-top:12px;border-radius:3px;background:linear-gradient(90deg,var(--glow) calc(var(--p,0)*100%),#3a1a0c 0);box-shadow:inset 0 0 0 2px #0006}
+#card{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:20px 24px;border-radius:10px;background:#1c0b05e8;box-shadow:0 0 0 2px var(--edge),0 14px 50px #000a;text-align:center;opacity:0;visibility:hidden;transition:opacity .6s .4s,visibility 0s .4s}
+#card.on{opacity:1;visibility:visible}
+h1{margin:0 0 14px;font-size:34px;line-height:1.05;font-weight:800}
+#card p{margin:14px 0 0;font-size:16px;color:#e5c4a8;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end}
+button,select{font:inherit;color:var(--ink);min-height:48px;padding:8px 20px;border:0;border-radius:6px;background:var(--edge);box-shadow:inset 0 2px 0 #ffffff24,inset 0 -3px 0 #0005;cursor:pointer}
+button:hover,select:hover{filter:brightness(1.2)}
+#loud{background:var(--glow);color:#240c00;font-weight:800}
+:focus-visible{outline:4px solid #ffd45c;outline-offset:3px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:40px 16px 18px;background:linear-gradient(transparent,#120603f2 45%);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+#bar.on{opacity:1;visibility:visible}
+#bar label{display:grid;gap:4px;font-size:15px;color:#e5c4a8;text-align:left}
+#bar select{padding:8px 12px}
+input[type=range]{width:170px;height:48px;margin:0;accent-color:var(--glow)}
+#sleep{margin:12px 0 0;text-align:center;font-size:15px;color:#e5c4a8}
+#note{position:fixed;left:50%;top:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);margin:0;padding:10px 16px;border-radius:8px;background:#1c0b05f0;box-shadow:0 0 0 2px var(--edge);font-size:16px;z-index:2}
+#about{margin:10px 0 0;text-align:center;font-size:14px;color:#c9a78b;overflow-wrap:anywhere}
+#sorry{position:fixed;top:0;left:0;right:0;bottom:0;display:grid;place-content:center;padding:24px;text-align:center}
+#sorry p{max-width:34em;margin:8px auto}
+@media(max-width:700px){#bar{max-height:70vh;overflow:auto}input[type=range]{width:140px}}
+</style>
+</head>
+<body>
+<canvas id="fire" tabindex="-1" role="img" aria-label="A fire burning in a stone fireplace built from linking cubes"></canvas>
+<div id="build" role="status">Joining the cubes<i></i></div>
+<main id="card">
+  <h1>Linking cube fireplace</h1>
+  <div class="row"><button id="loud">Light it with sound</button><button id="soft">Light it silently</button></div>
+  <p>For full screen, press the button in the controls or the F key. Move the pointer, tap or press any key to bring the controls back. The H key keeps them hidden until you press H again.</p>
+</main>
+<div id="bar" hidden>
+  <div class="row">
+    <button id="mute">Turn sound off</button>
+    <label for="vol">Volume<input id="vol" type="range" min="0" max="100"></label>
+    <label for="delay"><span>Sound timing: <span id="delayv">even</span></span><input id="delay" type="range" min="-200" max="200" step="10"></label>
+    <label for="look">Fireplace<select id="look"><option value="surprise">Surprise me</option></select></label>
+    <button id="fresh">Build a new one</button>
+    <label for="quality">Picture<select id="quality"><option value="auto">Automatic</option><option value="high">Best</option><option value="medium">Medium</option><option value="light">Lighter, for TVs</option></select></label>
+    <button id="fullb">Full screen</button>
+    <button id="fires" onclick="location.href='../'+(/claude|^$/.test(location.hostname)?'index.html':'')">All fires</button>
+  </div>
+  <p id="sleep" hidden>This browser can't hold the screen awake. Turn off sleep on this device to leave the fire running.</p>
+  <p id="about"></p>
+</div>
+<p id="note" role="status" hidden></p>
+<div id="sorry" hidden><h1>The fire can't be drawn here</h1><p>The drawing failed in this browser. Try a current Chrome, Edge, Safari or Firefox, or plug a computer into the TV.</p><p id="why"></p></div>
+<script>
+/* ==== shared/joints.js ==== */
+/* joints.js: how real linking cubes join, and a checker that proves a build obeys it.
+   The cube: 2 cm a side, one round peg on one face, a round socket in each of the other five. So:
+   1. Within one connected thing every cube is the same size and sits on the same grid.
+   2. A joint is one cube's peg in a neighbour's socket. A cube has one peg, so it makes one joint outward and can
+      take up to five inward. Two pegs can't meet face to face.
+   3. A thing holds together through its joints alone. Cubes that only touch are not joined.
+   So N joined cubes use N-1 pegs, and the last peg is left showing. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], X = 0, UP = 2, DOWN = 3;
+  /* A block of grid. occ: is there a cube. peg: which way its peg points. par: the cube its peg is in, or -1 */
+  class Grid {
+    constructor(nx, ny, nz) { Object.assign(this, { nx, ny, nz, size: nx * ny * nz }); this.step = [1, -1, nx, -nx, nx * ny, -nx * ny]; this.occ = new Uint8Array(this.size); this.peg = new Int8Array(this.size).fill(-1); this.par = new Int32Array(this.size).fill(-1); this.q = new Int32Array(this.size); }
+    i(x, y, z) { return x + this.nx * (y + this.ny * z); }
+    has(x, y, z) { return x >= 0 && y >= 0 && z >= 0 && x < this.nx && y < this.ny && z < this.nz && this.occ[x + this.nx * (y + this.ny * z)] === 1; }
+    /* the cell next to i on side d, or -1 past the edge */
+    next(i, d) { const { nx, ny } = this, x = i % nx, y = (i / nx | 0) % ny, z = i / (nx * ny) | 0;
+      switch (d) { case 0: return x + 1 < nx ? i + 1 : -1; case 1: return x ? i - 1 : -1; case 2: return y + 1 < ny ? i + nx : -1; case 3: return y ? i - nx : -1; case 4: return z + 1 < this.nz ? i + nx * ny : -1; default: return z ? i - nx * ny : -1; } }
+    /* Join every cube reachable from the chain `spine` (spine[0] is the first cube down). Cubes are added one at a time,
+       the way hands would do it: each new cube's peg goes into a cube already there, and the side behind it must still
+       be open so it can slide in. free: the way the first cube's peg, the one left over, points.
+       order: which sides to try first. Returns how many cubes were joined and how many could only be reached boxed in. */
+    join(spine, free, order) {
+      const { occ, peg, par, q } = this; let head = 0, tail = 0, boxed = 0;
+      peg[spine[0]] = free; par[spine[0]] = -1; q[tail++] = spine[0];
+      for (let k = 1; k < spine.length; k++) { const c = spine[k], p = spine[k - 1]; if (peg[c] >= 0) continue; for (let d = 0; d < 6; d++) if (this.next(c, d) === p) { peg[c] = d; par[c] = p; } q[tail++] = c; }
+      for (;;) {
+        while (head < tail) { const p = q[head++];
+          for (let k = 0; k < 6; k++) { const d = order[k], c = this.next(p, d); if (c < 0 || !occ[c] || peg[c] >= 0) continue; if (tail === 1 && d === free) continue;
+            const back = this.next(c, d); if (back >= 0 && peg[back] >= 0) continue;  // nowhere to slide in from: some other neighbour may do
+            peg[c] = d ^ 1; par[c] = p; q[tail++] = c; } }
+        let more = 0; for (let t = 0; t < tail && !more; t++) for (let d = 0; d < 6; d++) { const c = this.next(q[t], d); if (c >= 0 && occ[c] && peg[c] < 0) { peg[c] = d ^ 1; par[c] = q[t]; q[tail++] = c; boxed++; more = 1; break; } }
+        if (!more) return { n: tail, boxed };
+      }
+    }
+    /* take one cube away. The cubes whose pegs were in it have lost their only hold. */
+    remove(i) { this.occ[i] = 0; this.peg[i] = -1; this.par[i] = -1; const lost = []; for (let d = 0; d < 6; d++) { const c = this.next(i, d); if (c >= 0 && this.occ[c] && this.par[c] === i) { this.par[c] = -1; lost.push(c); } } return lost; }
+    /* everything held up by cube i, itself included */
+    held(i) { const out = [i]; for (let k = 0; k < out.length; k++) for (let d = 0; d < 6; d++) { const c = this.next(out[k], d); if (c >= 0 && this.occ[c] && this.par[c] === out[k]) out.push(c); } return out; }
+  }
+  /* The checker knows nothing of how a thing was built. It gets a bare list of cubes, [x, y, z, peg side, size],
+     and goes by the rules above. */
+  Yule.checkThing = list => {
+    const f = { cubes: list.length, joints: 0, loose: 0, offGrid: 0, sizes: 0, shared: 0, pegs: 0, clash: 0, apart: 0, cantBuild: 0 }, at = new Map(), s = list[0][4], o = list[0];
+    list.forEach((c, i) => { if (c[4] !== s) f.sizes++; const p = [0, 1, 2].map(k => (c[k] - o[k]) / s); if (p.some(v => Math.abs(v - Math.round(v)) > 1e-4)) f.offGrid++; if (!(c[3] >= 0 && c[3] < 6)) f.pegs++; const k = p.map(Math.round).join(); if (at.has(k)) f.shared++; at.set(k, i); c.at = p.map(Math.round); });
+    const up = list.map((_, i) => i), root = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, near = (c, d) => { const v = DIRS[d], j = at.get([c.at[0] + v[0], c.at[1] + v[1], c.at[2] + v[2]].join()); return j === undefined ? -1 : j; }, takes = list.map(() => 0);
+    list.forEach((c, i) => { const j = near(c, c[3]); if (j < 0) { f.loose++; return; } if (list[j][3] === (c[3] ^ 1)) { f.clash++; return; } f.joints++; takes[j]++; up[root(i)] = root(j); });
+    f.apart = new Set(list.map((_, i) => root(i))).size - 1; f.socketsFull = takes.filter(n => n > 5).length;
+    // Could hands build it? Take it apart again: a cube comes off if no peg is in it and the side away from its peg is open.
+    const gone = new Uint8Array(list.length), stack = list.map((_, i) => i); let left = list.length;
+    while (stack.length) { const i = stack.pop(); if (gone[i] || takes[i]) continue; const c = list[i], b = near(c, c[3] ^ 1); if (b >= 0 && !gone[b] && left > 1) continue; gone[i] = 1; left--; const j = near(c, c[3]); if (j >= 0) takes[j]--; for (let d = 0; d < 6; d++) { const k = near(c, d); if (k >= 0 && !gone[k]) stack.push(k); } }
+    f.cantBuild = left; f.faults = f.offGrid + f.sizes + f.shared + f.pegs + f.clash + f.apart + f.socketsFull + Math.max(0, f.loose - 1); return f;
+  };
+  Yule.joints = { Grid, DIRS, X, UP, DOWN };
+}
+</script>
+<script>
+/* ==== shared/cubes.js ==== */
+/* cubes.js: the one shape this fire is made of, a linking cube, and lists of placed cubes for the renderers.
+   Every measure is a fraction of the cube's own side (2 cm), read off the cube's published design drawings. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { DIRS } = Yule.joints;
+  const M = { lip: .400, neck: .3725, high: .14, hole: .175, bore: .3675, rim: .3975, deep: .15, edge: .045 };
+  /* The sockets round the sides carry a triangle, square, pentagon and hexagon, in that order. The one opposite the
+     peg has a round hole. The shapes stand with their tops toward the peg. */
+  const SHAPES = [[3, .179], [4, .184], [5, .189], [6, .195]], ROUND = 4, PEG = 5;  // corners, and centre to corner
+  // the ten colors of the standard set, and the three greys from the counting sets
+  const hex = h => [h >> 16 & 255, h >> 8 & 255, h & 255].map(v => Math.pow(v / 255, 2.2));
+  const COLORS = { white: hex(0xf1efe9), light: hex(0xb4b7bc), medium: hex(0x83868c), dark: hex(0x54575d), black: hex(0x2b2a2d), brown: hex(0x6e4029), red: hex(0xdc1f26), orange: hex(0xff7e14), yellow: hex(0xffd01c), green: hex(0x12935c) };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const quat = (u, v, n) => { // turn that takes x,y,z to u,v,n
+    const [a, b, c] = [u[0], v[1], n[2]], t = a + b + c; let q;
+    if (t > 0) { const s = Math.sqrt(t + 1) * 2; q = [(v[2] - n[1]) / s, (n[0] - u[2]) / s, (u[1] - v[0]) / s, s / 4]; }
+    else if (a > b && a > c) { const s = Math.sqrt(1 + a - b - c) * 2; q = [s / 4, (v[0] + u[1]) / s, (n[0] + u[2]) / s, (v[2] - n[1]) / s]; }
+    else if (b > c) { const s = Math.sqrt(1 + b - a - c) * 2; q = [(v[0] + u[1]) / s, s / 4, (n[1] + v[2]) / s, (n[0] - u[2]) / s]; }
+    else { const s = Math.sqrt(1 + c - a - b) * 2; q = [(n[0] + u[2]) / s, (n[1] + v[2]) / s, s / 4, (u[1] - v[0]) / s]; } return q; };
+  const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+  const turn = (q, x, y, z) => { const a = 2 * (q[1] * z - q[2] * y), b = 2 * (q[2] * x - q[0] * z), c = 2 * (q[0] * y - q[1] * x); return [x + q[3] * a + q[1] * c - q[2] * b, y + q[3] * b + q[2] * a - q[0] * c, z + q[3] * c + q[0] * b - q[1] * a]; };
+  const axis = d => DIRS.findIndex(e => e[0] === d[0] && e[1] === d[1] && e[2] === d[2]);
+  /* LOOK[peg * 4 + turn][side] = { q, shape, u, v }: how each side looks when the peg points `peg` and the cube has been
+     twisted on its peg by that many quarter turns. u and v are the sides that its picture's x and y run toward. */
+  const LOOK = []; for (let p = 0; p < 6; p++) { const n = DIRS[p], a0 = DIRS[(p + 2) % 6 & ~1 | 0], b0 = cross(n, a0), ring = [a0, b0, a0.map(v => -v), b0.map(v => -v)];
+    for (let r = 0; r < 4; r++) { const o = []; ring.forEach((s, k) => { const u = cross(n, s); o[axis(s)] = { q: quat(u, n, s), shape: (k + r) % 4, u: axis(u), v: p }; });
+      const w = ring[r], x = cross(w, n); o[p] = { q: quat(x, w, n), shape: PEG, u: axis(x), v: axis(w) }; const m = n.map(v => -v), y = cross(w, m); o[p ^ 1] = { q: quat(y, w, m), shape: ROUND, u: axis(y), v: axis(w) }; LOOK.push(o); } }
+  /* Lists of placed sides and pegs. 24 numbers each: centre + size, turn, color + see-through, light at the four
+     corners, openness at the four corners, and [shape, glow inside the sockets, glow all over, flicker phase]. */
+  const STRIDE = 24;
+  class Pile {
+    constructor(cap, kind) { this.kind = kind; this.n = 0; this.a = new Float32Array((cap || 256) * STRIDE); }
+    clear() { this.n = 0; return this; }
+    add(x, y, z, s, q, c, al, L, O, k, g, h, f) {
+      const o = this.n * STRIDE; if (o + STRIDE > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; } const a = this.a; this.n++;
+      a[o] = x; a[o + 1] = y; a[o + 2] = z; a[o + 3] = s; a[o + 4] = q[0]; a[o + 5] = q[1]; a[o + 6] = q[2]; a[o + 7] = q[3]; a[o + 8] = c[0]; a[o + 9] = c[1]; a[o + 10] = c[2]; a[o + 11] = al;
+      a[o + 12] = L[0]; a[o + 13] = L[1]; a[o + 14] = L[2]; a[o + 15] = L[3]; a[o + 16] = O[0]; a[o + 17] = O[1]; a[o + 18] = O[2]; a[o + 19] = O[3]; a[o + 20] = k; a[o + 21] = g; a[o + 22] = h; a[o + 23] = f; return o;
+    }
+  }
+  /* the peg as triangles: a low, wide ring with a lip, open in the middle */
+  const pegMesh = seg => { const P = [[M.neck, 0, 1, 0], [M.neck, .075, 1, 0], [M.neck, .075, .7, -.7], [M.lip, .10, .7, -.7], [M.lip, .10, 1, .15], [M.lip, .118, 1, .15], [M.lip, .118, .7, .7], [.368, M.high, .5, .85], [.368, M.high, 0, 1], [M.hole + .012, M.high, 0, 1], [M.hole + .012, M.high, -.6, .7], [M.hole, .125, -.8, .5], [M.hole, .125, -1, 0], [M.hole, -.02, -1, 0]], o = [];
+    for (let k = 0; k < P.length - 1; k++) { const a = P[k], b = P[k + 1]; if (a[0] === b[0] && a[1] === b[1]) continue; for (let i = 0; i < seg; i++) { const v = (p, j) => { const t = j / seg * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); o.push(p[0] * c, p[0] * s, p[1], p[2] * c, p[2] * s, p[3]); }; v(a, i); v(a, i + 1); v(b, i); v(b, i); v(a, i + 1); v(b, i + 1); } }
+    for (let i = 0; i < seg; i++) { const t = i / seg * 6.283185, u = (i + 1) / seg * 6.283185; for (const [r, w] of [[0, 0], [M.hole, t], [M.hole, u]]) o.push(r * Math.cos(w), r * Math.sin(w), -.02, 0, 0, 1); } return new Float32Array(o); };
+  Yule.cubes = { M, SHAPES, ROUND, PEG, COLORS, LOOK, Pile, STRIDE, pegMesh, quat, mul, turn, ONE: [0, 0, 0, 1] };
+  /* seeded random numbers and value noise with no short period */
+  Yule.rng = seed => { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    let a = h, b = h ^ 0x9e3779b9, c = 0x243f6a88, d = 1; const f = () => { const t = (a + b | 0) + d | 0; d = d + 1 | 0; a = b ^ b >>> 9; b = c + (c << 3) | 0; c = c << 21 | c >>> 11; c = c + t | 0; return (t >>> 0) / 4294967296; };
+    for (let i = 0; i < 12; i++) f(); return f; };
+  const hash = (x, y, z) => { let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x9e3779b1); h = Math.imul(h ^ h >>> 15, 0x85ebca6b); h = Math.imul(h ^ h >>> 13, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+  Yule.hash = hash;
+  Yule.noise = (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let u = x - X, v = y - Y, w = z - Z; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); w *= w * (3 - 2 * w);
+    const l = (a, b, t) => a + (b - a) * t; return l(l(l(hash(X, Y, Z), hash(X + 1, Y, Z), u), l(hash(X, Y + 1, Z), hash(X + 1, Y + 1, Z), u), v), l(l(hash(X, Y, Z + 1), hash(X + 1, Y, Z + 1), u), l(hash(X, Y + 1, Z + 1), hash(X + 1, Y + 1, Z + 1), u), v), w) * 2 - 1; };
+}
+</script>
+<script>
+/* ==== shared/render.js ==== */
+/* render.js: WebGL 1 renderer for linking cubes, seen from a fixed camera. Each open side of a cube is one flat
+   square; the socket, its shaped cutout and their shadows are worked out per pixel, so they stay crisp at any size.
+   Pegs are real triangles because they stick out. The light at each side's corners comes ready made with the cubes. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { STRIDE, pegMesh } = Yule.cubes, NL = 7;
+  const VS = `
+attribute vec3 aP,aN; attribute vec4 iP,iQ,iC,iV,iA,iK;
+uniform mat4 uVP; uniform vec3 uEye;
+varying vec4 vU,vE,vQ,vC,vK,vV,vA; varying vec3 vN;
+vec3 rot(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
+void main(){ vec3 w=iP.xyz+rot(iQ,aP*iP.w); vec4 c=vec4(-iQ.xyz,iQ.w); vU=vec4(aP,iP.w); vE=vec4(rot(c,uEye-w),0.); vQ=iQ; vC=iC; vK=iK; vV=iV; vA=iA; vN=aN; gl_Position=uVP*vec4(w,1.); }`;
+  const HEAD = d => (d ? '#extension GL_OES_standard_derivatives : enable\n' : '') + `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec4 vU,vE,vQ,vC,vK,vV,vA; varying vec3 vN;
+vec3 rot(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
+// distance to a regular shape with k corners, standing on its point; r: centre to corner
+float shape(vec2 p,float k,float r){ float a=3.14159265/k,t=atan(p.x,p.y); t=mod(t+a,2.*a)-a; return length(p)*cos(abs(t)-a)-r*cos(a); }
+float cut(vec2 p,float s){ if(s>3.5) return length(p)-.175; if(s<.5) return shape(p+vec2(0.,.03),3.,.179);
+ if(s<1.5){ vec2 d=abs(p)-.130; return max(d.x,d.y);} return s<2.5?shape(p,5.,.189):shape(p.yx,6.,.195); }
+/* what the eye meets at p on a side. n: which way it faces. x: how open it is. y: glow from inside. */
+vec3 gN; vec2 gX;
+void side(vec2 p,vec3 e,vec3 l){ gN=vec3(0.,0.,1.); gX=vec2(1.,0.); vec2 a=abs(p); float d=.5-max(a.x,a.y),r=length(p),s=vK.x;
+ if(s<4.5&&r<.3975){
+  if(r>.3675){ gN=normalize(vec3(-p/r,.9)); return; }
+  vec2 v=-e.xy/max(e.z,.02); vec2 q=p+v*.15; float R=length(q);
+  if(R>.3675){ float A=dot(v,v),B=dot(p,v),t=(-B+sqrt(max(0.,B*B+A*(.13506-r*r))))/max(A,1e-5); vec2 h=p+v*t; gN=vec3(-h/.3675,0.); gX=vec2(mix(.92,.42,clamp(t/.15,0.,1.)),.30*clamp(t/.15,0.,1.)); return; }
+  float o=.42+.46*smoothstep(0.,.17,.3675-R); vec2 sh=q+l.xy/max(l.z,.12)*.13; o*=mix(.42,1.,smoothstep(.03,-.05,length(sh)-.3675));
+  float k=cut(q,s); if(k<0.){ vec2 g=q+v*.13; float m=cut(g,s); if(m<0.){ gX=vec2(.13,1.); } else { gX=vec2(.34*o+.05,.72); } return; }
+  gX=vec2(o*mix(.72,1.,smoothstep(0.,.02,k)),.16+.5*exp(-k*17.)); return; }
+ if(s>4.5) gX.x=mix(.40,1.,smoothstep(.36,.46,r));
+ float b=.045; if(d<b){ float t=1.-d/b; vec2 g=step(a.yx,a.xy)*sign(p); gN=normalize(vec3(g*t*t*1.1,1.)); gX.x*=mix(.30,1.,smoothstep(.0,.016,d)); } }
+vec4 pick(vec4 v,vec2 p){ return vec4(mix(mix(v.x,v.y,p.x),mix(v.z,v.w,p.x),p.y)); }
+`;
+  const BODY = (aa, peg, glowOnly) => HEAD(aa > 1) + `
+uniform vec3 uEye,uLP[${NL}],uAmb,uFire,uSky; uniform float uLW[${NL}],uExp,uTime;
+void main(){ vec3 e=normalize(vE.xyz),W=uEye-rot(vQ,vE.xyz); vec2 uv=clamp(vU.xy+.5,0.,1.);
+ float vis=pick(vV,uv).x,open=pick(vA,uv).x; vec4 c=vec4(-vQ.xyz,vQ.w); vec3 L=vec3(0.); float T=0.;
+ for(int i=0;i<${NL};i++){ vec3 d=uLP[i]-W; float r=length(d),a=uLW[i]/(1.+r*r/34.); L+=d/r*a; T+=a; }
+ vec3 l=rot(c,L)/max(T,1e-4); vec3 up=rot(c,vec3(0.,1.,0.)); vec3 ld=normalize(l+vec3(0.,0.,1e-4)),h=normalize(ld+e);
+ float dif=0.,spc=0.,amb=0.,ox=0.,gl=0.;
+ ${peg ? `{ gN=normalize(vN); float r=length(vU.xy); gX=vec2(1.,0.); if(r<.18){ gX.x=mix(.16,.9,smoothstep(-.02,.14,vU.z)); gX.y=.8; } else gX.x=mix(.55,1.,smoothstep(0.,.09,vU.z)); const float K=1.;`
+    : `vec2 dx=${aa > 1 ? 'dFdx(vU.xy)' : 'vec2(0.)'},dy=${aa > 1 ? 'dFdy(vU.xy)' : 'vec2(0.)'}; const float K=1./${aa}.;
+ for(int j=0;j<${aa};j++){ vec2 o=${aa === 4 ? 'j==0?vec2(-.375,-.125):j==1?vec2(.125,-.375):j==2?vec2(.375,.125):vec2(-.125,.375)' : aa === 2 ? 'j==0?vec2(-.25,-.25):vec2(.25,.25)' : 'vec2(0.)'};
+  side(clamp(vU.xy+dx*o.x+dy*o.y,-.5,.5),e,ld);`}
+  float n=dot(gN,l); dif+=max(0.,n*.92+.08*T/max(T,1.))*gX.x*K; spc+=pow(max(dot(gN,h),0.),46.)*gX.x*K*step(0.,n); amb+=(.62+.38*dot(gN,up))*gX.x*K; ox+=gX.x*K; gl+=gX.y*K; }
+ float k=T*vis; vec3 lit=uFire*dif*k+uAmb*amb*open; vec3 col=vC.rgb*lit+uFire*spc*k*.16+uSky*pow(1.-max(e.z,0.),4.)*open*.5;
+ float fl=.80+.20*sin(uTime*(5.+vK.w*4.)+vK.w*40.)+.10*sin(uTime*(13.+vK.w*7.)+vK.w*90.);
+ vec3 glow=vec3(0.); if(vK.y>.001) glow+=mix(vec3(1.,.10,.006),vec3(1.,.42,.055),clamp(gl*vK.y*.9,0.,1.))*gl*vK.y*fl*2.6;
+ if(vK.z>.001){ float f=mix(.16,1.,ox)*(.66+.34*e.z)*(.92-.12*up.z); glow+=vK.z*(vC.rgb*f*.95+min(vC.rgb*1.5+vec3(.34,.20,.02),vec3(1.4))*gl*.62); }
+ ${glowOnly ? 'gl_FragColor=vec4(pow(1.-exp(-glow*uExp),vec3(.4545)),vC.a);' : 'gl_FragColor=vec4(pow(1.-exp(-(col+glow)*uExp),vec3(.4545)),vC.a); gl_FragColor.rgb*=vC.a;'} }`;
+  const QVS = `attribute vec3 aP; varying vec2 vU; void main(){vU=aP.xy*.5+.5;gl_Position=vec4(aP.xy,0.,1.);}`;
+  const QFS = {
+    blur: `varying vec2 vU; uniform sampler2D tA; uniform vec2 uD; void main(){ vec3 c=texture2D(tA,vU).rgb*.227;
+ c+=(texture2D(tA,vU+uD*1.385).rgb+texture2D(tA,vU-uD*1.385).rgb)*.316; c+=(texture2D(tA,vU+uD*3.231).rgb+texture2D(tA,vU-uD*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`,
+    glow: `varying vec2 vU; uniform sampler2D tA; uniform float uK; void main(){ vec3 c=texture2D(tA,vU).rgb; gl_FragColor=vec4(c*c*uK,1.); }`,
+    back: `varying vec2 vU; uniform vec3 uTop; void main(){ gl_FragColor=vec4(uTop*(.5+.5*vU.y),1.); }`,
+  };
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /* one camera for both ways of drawing: the frame always holds width x height around the point looked at */
+  Yule.view = (c, W, H) => { const f = unit(sub(c.look, c.eye)), r = unit(cross(f, [0, 1, 0])), u = cross(r, f), dist = Math.hypot(...sub(c.look, c.eye)), asp = W / H; let w = c.width, h = w / asp; if (h < c.height) { h = c.height; w = h * asp; } return { eye: c.eye, f, r, u, tx: w / 2 / dist, ty: h / 2 / dist, near: c.near, far: c.far }; };
+  const viewProj = v => { const { eye: e, r, u, f, tx, ty, near: n, far } = v, A = (far + n) / (far - n), B = -2 * far * n / (far - n), m = new Float32Array(16);
+    for (let i = 0; i < 3; i++) { m[i * 4] = r[i] / tx; m[i * 4 + 1] = u[i] / ty; m[i * 4 + 2] = f[i] * A; m[i * 4 + 3] = f[i]; } m[12] = -dot(e, r) / tx; m[13] = -dot(e, u) / ty; m[14] = -dot(e, f) * A + B; m[15] = -dot(e, f); return m; };
+
+  class Renderer {
+    constructor(canvas, opt) {
+      this.canvas = canvas; this.opt = opt = Object.assign({ aa: 4, bloom: true, msaa: true, seg: 20 }, opt); this.kind = '3D';
+      const gl = this.gl = opt.gl || canvas.getContext('webgl', { antialias: opt.msaa, alpha: false, depth: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!opt.keep });
+      if (!gl) throw new Error('This browser has no WebGL'); this.inst = gl.getExtension('ANGLE_instanced_arrays'); if (!this.inst) throw new Error('This browser cannot draw many copies of a shape at once');
+      this.fineLines = !!gl.getExtension('OES_standard_derivatives'); this.prog = {}; this.px = new Uint8Array(4); this.piles = new Map(); this.targets = {}; this.ready = false; this.fine = true;
+      const buf = a => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); return { b, n: a.length / 6 }; };
+      const q = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, -.5], [.5, .5], [-.5, .5]]; this.mesh = { side: buf(new Float32Array(q.flatMap(p => [...p, 0, 0, 0, 1]))), peg: buf(pegMesh(opt.seg)), quad: buf(new Float32Array([-1, -1, 0, 0, 0, 1, 3, -1, 0, 0, 0, 1, -1, 3, 0, 0, 0, 1])) };
+    }
+    program(name) {
+      if (this.prog[name]) return this.prog[name]; const gl = this.gl, q = QFS[name], p = gl.createProgram(), aa = this.fineLines ? this.opt.aa : 1;
+      const fs = q ? '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' + q : name === 'side' ? BODY(aa, false, false) : name === 'peg' ? BODY(1, true, false) : name === 'sideGlow' ? BODY(1, false, true) : BODY(1, true, true);
+      for (const [t, s] of [[gl.VERTEX_SHADER, q ? QVS : VS], [gl.FRAGMENT_SHADER, fs]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }
+      ['aP', 'aN', 'iP', 'iQ', 'iC', 'iV', 'iA', 'iK'].forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(name + ': ' + gl.getProgramInfoLog(p));
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const x = gl.getActiveUniform(p, i); u[x.name.replace('[0]', '')] = { l: gl.getUniformLocation(p, x.name), t: x.type }; } return this.prog[name] = { p, u };
+    }
+    use(name, set) { const gl = this.gl, P = this.program(name); gl.useProgram(P.p); let unit = 0;
+      for (const k in set) { const u = P.u[k]; if (!u) continue; const v = set[k];
+        if (u.t === gl.SAMPLER_2D) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, v.tex); gl.uniform1i(u.l, unit++); } else if (u.t === gl.FLOAT) typeof v === 'number' ? gl.uniform1f(u.l, v) : gl.uniform1fv(u.l, v); else if (u.t === gl.FLOAT_VEC2) gl.uniform2fv(u.l, v); else if (u.t === gl.FLOAT_VEC3) gl.uniform3fv(u.l, v); else gl.uniformMatrix4fv(u.l, false, v); } return P; }
+    target(w, h, depth) {
+      const gl = this.gl, t = { w, h, tex: gl.createTexture(), fb: gl.createFramebuffer() }; gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.tex, 0);
+      if (depth) { t.rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, t.rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, t.rb); }
+      const st = gl.checkFramebufferStatus(gl.FRAMEBUFFER); if (st !== gl.FRAMEBUFFER_COMPLETE && !gl.isContextLost()) throw new Error('The graphics chip refused a ' + w + ' by ' + h + ' picture (code ' + st + ')'); return t;
+    }
+    release() { const gl = this.gl; for (const k in this.targets) { const t = this.targets[k]; gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); if (t.rb) gl.deleteRenderbuffer(t.rb); } this.targets = {}; }
+    bind(t) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null); gl.viewport(0, 0, t ? t.w : this.W, t ? t.h : this.H); }
+    fill(name, set) { const gl = this.gl; this.use(name, set); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); for (let i = 1; i < 8; i++) { this.inst.vertexAttribDivisorANGLE(i, 0); gl.disableVertexAttribArray(i); } gl.bindBuffer(gl.ARRAY_BUFFER, this.mesh.quad.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    upload(p) { const gl = this.gl; let g = this.piles.get(p); if (!g) this.piles.set(p, g = { b: gl.createBuffer(), cap: 0, n: 0 }); g.n = p.n; if (!p.n) return; gl.bindBuffer(gl.ARRAY_BUFFER, g.b); if (p.n > g.cap) { g.cap = Math.max(64, p.n * 1.4 | 0); gl.bufferData(gl.ARRAY_BUFFER, g.cap * STRIDE * 4, gl.DYNAMIC_DRAW); } gl.bufferSubData(gl.ARRAY_BUFFER, 0, p.a.subarray(0, p.n * STRIDE)); }
+    drop(p) { const g = this.piles.get(p); if (g) this.gl.deleteBuffer(g.b); this.piles.delete(p); }
+    draw(kind, name, p) {
+      const g = this.piles.get(p), gl = this.gl, I = this.inst, m = this.mesh[kind]; if (!g || !g.n) return; const P = this.prog[name]; gl.useProgram(P.p); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); if (kind === 'peg') gl.disable(gl.CULL_FACE);
+      for (let i = 0; i < 8; i++) { gl.enableVertexAttribArray(i); I.vertexAttribDivisorANGLE(i, i < 2 ? 0 : 1); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, m.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, g.b); for (let i = 0; i < 6; i++) gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, STRIDE * 4, i * 16);
+      I.drawArraysInstancedANGLE(gl.TRIANGLES, 0, m.n, g.n); for (let i = 2; i < 8; i++) I.vertexAttribDivisorANGLE(i, 0);
+    }
+    setScene(scene, W, H) { for (const p of [...this.piles.keys()]) this.drop(p); this.scene = scene; this.W = W; this.H = H; this.cam = Yule.view(scene.camera, W, H); this.VP = viewProj(this.cam); this.release();
+      if (this.opt.bloom) { const w = Math.max(16, W >> 2), h = Math.max(16, H >> 2); this.targets.g1 = this.target(w, h, true); this.targets.g2 = this.target(w, h, false); }
+      for (const n of ['side', 'peg', 'back']) this.program(n); if (this.opt.bloom) for (const n of ['sideGlow', 'pegGlow', 'blur', 'glow']) this.program(n); this.ready = true; }
+    bakeStep() { return 1; }
+    /* f: { sides:[Pile], pegs:[Pile], smoke:Pile, lamps, power, fire, amb, sky, exposure, glow, time } */
+    frame(f) {
+      const gl = this.gl, T = this.targets; if (!this.ready) return; gl.colorMask(true, true, true, true); gl.depthMask(true); gl.frontFace(gl.CCW); gl.disable(gl.BLEND);
+      const u = { uVP: this.VP, uEye: this.cam.eye, uLP: f.lamps, uLW: f.power, uAmb: f.amb, uFire: f.fire, uSky: f.sky, uExp: f.exposure, uTime: f.time };
+      const all = (a, b) => { this.use(a, u); for (const p of f.sides) this.draw('side', a, p); this.use(b, u); for (const p of f.pegs) this.draw('peg', b, p); };
+      if (T.g1) { this.bind(T.g1); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); all('sideGlow', 'pegGlow');
+        for (let i = 0; i < 3; i++) { const k = [1.1, 2.4, 5][i]; this.bind(T.g2); this.fill('blur', { tA: T.g1, uD: [k / T.g1.w, 0] }); this.bind(T.g1); this.fill('blur', { tA: T.g2, uD: [0, k / T.g1.h] }); } }
+      this.bind(null); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); this.fill('back', { uTop: f.back || [.01, .008, .008] }); all('side', 'peg');
+      if (f.smoke && f.smoke.n) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); this.draw('side', 'side', f.smoke); gl.depthMask(true); gl.disable(gl.BLEND); }
+      if (T.g1 && f.glow) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this.fill('glow', { tA: T.g1, uK: f.glow }); gl.disable(gl.BLEND); }
+    }
+    /* a few rows of the picture just drawn, boiled down to one number, to tell whether it changed */
+    sample() { const gl = this.gl, w = Math.max(1, this.W * .4 | 0), a = new Uint8Array(w * 4); let h = 7, light = 0; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      for (const k of [.42, .5, .58, .66]) { gl.readPixels(this.W * .3 | 0, this.H * k | 0, w, 1, gl.RGBA, gl.UNSIGNED_BYTE, a); for (let i = 0; i < a.length; i++) { h = Math.imul(h ^ a[i], 16777619); if (i % 4 < 3) light += a[i]; } } this.dark = light / w / 12 < 3; return h; }
+    /* is the fire really reaching the screen? Draw with and without the burning part and compare. */
+    check(f) { const gl = this.gl; for (let i = 0; i < 8 && gl.getError(); i++); this.frame(f); const e = gl.getError(), a = this.sample(), dark = this.dark; this.frame({ ...f, sides: f.sides.slice(0, 1), pegs: [] }); const b = this.sample(); this.frame(f);
+      if (gl.isContextLost()) return; if (e) throw new Error('The graphics chip reported error ' + e); if (dark) throw new Error('The graphics chip drew nothing'); if (a === b) throw new Error('The graphics chip drew the room but not the fire'); }
+    get about() { const x = this.gl.getExtension('WEBGL_debug_renderer_info'); return '3D, ' + this.W + ' by ' + this.H + (x ? ', ' + this.gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''); }
+    destroy() { const gl = this.gl; this.release(); for (const p of [...this.piles.keys()]) this.drop(p); for (const k in this.mesh) gl.deleteBuffer(this.mesh[k].b); for (const k in this.prog) gl.deleteProgram(this.prog[k].p); this.prog = {}; this.ready = false; }
+  }
+  Yule.Renderer = Renderer;
+}
+</script>
+<script>
+/* ==== shared/flat.js ==== */
+/* flat.js: the plain way to draw the same cubes, with an ordinary 2D canvas. Used when 3D graphics are missing or
+   misbehave. Same cubes, same places, same pictures; simpler light. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { STRIDE, turn } = Yule.cubes, poly = (k, r, off, dy) => Array.from({ length: k }, (_, i) => { const a = i / k * 6.283185 + off; return [Math.sin(a) * r, Math.cos(a) * r + dy]; });
+  const CUT = [poly(3, .179, 0, -.03), poly(4, .184, .785, 0), poly(5, .189, 0, 0), poly(6, .195, .5236, 0), poly(12, .175, 0, 0)];
+  class FlatRenderer {
+    constructor(canvas, opt) { this.kind = 'simple'; this.canvas = canvas; this.opt = Object.assign({}, opt); this.c = canvas.getContext('2d', { alpha: false }); if (!this.c) throw new Error('This browser cannot draw pictures on a page'); this.ready = false; this.fine = true; this.age = 0; }
+    setScene(scene, W, H) { this.W = W; this.H = H; const v = this.v = Yule.view(scene.camera, W, H); this.back = this.canvas.ownerDocument.createElement('canvas'); this.back.width = W; this.back.height = H; this.age = 0; this.ready = true;
+      this.at = (x, y, z) => { x -= v.eye[0]; y -= v.eye[1]; z -= v.eye[2]; const q = x * v.f[0] + y * v.f[1] + z * v.f[2]; return [W / 2 * (1 + (x * v.r[0] + y * v.r[1] + z * v.r[2]) / q / v.tx), H / 2 * (1 - (x * v.u[0] + y * v.u[1] + z * v.u[2]) / q / v.ty), q]; }; }
+    upload() {} drop() {} destroy() { this.ready = false; } bakeStep() { return 1; }
+    light(f, x, y, z, n) { let t = 0; for (let i = 0; i < f.power.length; i++) { const a = f.lamps[i * 3] - x, b = f.lamps[i * 3 + 1] - y, c = f.lamps[i * 3 + 2] - z, r = Math.hypot(a, b, c); t += f.power[i] / (1 + r * r / 34) * Math.max(0, (a * n[0] + b * n[1] + c * n[2]) / r * .92 + .08); } return t; }
+    paint(g, f, piles) {
+      const L = []; for (const [p, kind] of piles) for (let i = 0; i < p.n; i++) { const o = i * STRIDE, a = p.a; L.push([this.at(a[o], a[o + 1], a[o + 2])[2], a, o, kind]); } L.sort((a, b) => b[0] - a[0]);
+      const tone = v => Math.min(255, Math.pow(1 - Math.exp(-v * f.exposure), .4545) * 255) | 0;
+      for (const [, a, o, kind] of L) { const s = a[o + 3], q = [a[o + 4], a[o + 5], a[o + 6], a[o + 7]], n = turn(q, 0, 0, 1), x = a[o], y = a[o + 1], z = a[o + 2], h = kind === 'peg' ? .14 * s : 0, O = this.at(x + n[0] * h, y + n[1] * h, z + n[2] * h), u = turn(q, s, 0, 0), v = turn(q, 0, s, 0), U = this.at(x + n[0] * h + u[0], y + n[1] * h + u[1], z + n[2] * h + u[2]), V = this.at(x + n[0] * h + v[0], y + n[1] * h + v[1], z + n[2] * h + v[2]);
+        if (O[2] <= 0) continue; const vis = (a[o + 12] + a[o + 13] + a[o + 14] + a[o + 15]) / 4, open = (a[o + 16] + a[o + 17] + a[o + 18] + a[o + 19]) / 4, e = this.light(f, x, y, z, n) * vis, gi = a[o + 21], ga = a[o + 22];
+        const ink = (k, g) => { const c = [0, 1, 2].map(j => tone(a[o + 8 + j] * (f.fire[j] * e * k + f.amb[j] * open * k * (.62 + .38 * n[1]) + ga * (.5 + .5 * k)) + [1, .2, .02][j] * gi * g * 1.6)); return 'rgb(' + c + ')'; };
+        g.globalAlpha = a[o + 11]; g.setTransform(U[0] - O[0], U[1] - O[1], V[0] - O[0], V[1] - O[1], O[0], O[1]);
+        if (kind === 'peg') { g.fillStyle = ink(.95, 0); g.beginPath(); g.arc(0, 0, .39, 0, 7); g.fill(); g.fillStyle = ink(.35, .8); g.beginPath(); g.arc(0, 0, .175, 0, 7); g.fill(); continue; }
+        g.fillStyle = ink(.4, 0); g.fillRect(-.5, -.5, 1, 1); g.fillStyle = ink(1, 0); g.fillRect(-.48, -.48, .96, .96); const k = a[o + 20]; if (k > 4.5) continue;
+        g.fillStyle = ink(.62, .4); g.beginPath(); g.arc(0, 0, .38, 0, 7); g.fill(); g.fillStyle = ink(.25, 1); g.beginPath(); CUT[k | 0].forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.fill(); }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+    }
+    frame(f) { const c = this.c; if (this.age++ % 20 === 0) { const g = this.back.getContext('2d'); g.fillStyle = '#050404'; g.fillRect(0, 0, this.W, this.H); this.paint(g, f, [[f.sides[0], 'side'], [f.pegs[0], 'peg']]); }
+      c.globalCompositeOperation = 'source-over'; c.drawImage(this.back, 0, 0); this.paint(c, f, [...f.sides.slice(1).map(p => [p, 'side']), ...f.pegs.slice(1).map(p => [p, 'peg']), [f.smoke, 'side']]); }
+    sample() { const d = this.c.getImageData(this.W * .3 | 0, this.H * .4 | 0, Math.max(1, this.W * .4 | 0), Math.max(1, this.H * .3 | 0)).data; let h = 7, l = 0; for (let i = 0; i < d.length; i += 28) { h = Math.imul(h ^ d[i], 16777619); l += d[i]; } this.dark = l / (d.length / 28) < 3; return h; }
+    check(f) { this.frame(f); }
+    get about() { return 'simple, ' + this.W + ' by ' + this.H; }
+  }
+  Yule.FlatRenderer = FlatRenderer;
+}
+</script>
+<script>
+/* ==== shared/sound.js ==== */
+/* sound.js: fire sounds made from scratch, nothing recorded.
+   bed() follows the size of the flames; hit() plays one crackle for one visible event. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const TAU = 6.283185307;
+  // one tiny fracture: a burst of noise and a few quickly dying resonances of the wood around it
+  function crack(out, sr, at, amp, bright, r) {
+    const i0 = at * sr | 0, tn = (.0004 + r() * .0016) * sr, n = Math.min(out.length - i0, sr * .05 | 0), m = [];
+    for (let k = 0; k < 3; k++) m.push([(900 + r() * r() * 5200) * bright, (.0012 + r() * .006) * sr, .25 + r() * .5, r() * TAU]);
+    let lp = 0; for (let i = 0; i < n; i++) { const w = r() * 2 - 1; lp += (w - lp) * .55; let v = (w * .5 + lp * .7) * Math.exp(-i / tn); for (const [f, t, a, p] of m) v += Math.sin(TAU * f * i / sr + p) * a * Math.exp(-i / t); out[i0 + i] += v * amp; }
+  }
+  const body = (out, sr, at, amp, f, tau, r) => { const i0 = at * sr | 0, n = Math.min(out.length - i0, tau * 7 * sr | 0), at2 = .0012 * sr; for (let i = 0; i < n; i++) { const k = i / sr; out[i0 + i] += Math.sin(TAU * f * (k - k * k * .9)) * amp * Math.exp(-k / tau) * Math.min(1, i / at2); } };
+  /* returns mono samples whose loudest moment is right at the start (a hiss swells instead). e, 0 to 1, is how big the event is */
+  Yule.makeHit = (kind, e, sr, r) => {
+    const len = { tick: .12, pop: .32, snap: .75, settle: 1.5, shift: .9, hiss: 1.5, drop: .16, click: .09 }[kind], o = new Float32Array(len * sr | 0);
+    if (kind === 'tick') { crack(o, sr, 0, .10 + e * .22, .8 + r() * .6, r); for (let i = r() * 2 | 0; i > 0; i--) crack(o, sr, .006 + r() * .05, (.10 + e * .2) * (.2 + r() * .4), 1.1, r); }
+    else if (kind === 'pop') { crack(o, sr, 0, .3 + e * .4, .6 + r() * .3, r); body(o, sr, 0, .10 + e * .22, 260 + r() * 240, .016 + r() * .012, r); for (let i = 2 + r() * 4 | 0; i > 0; i--) crack(o, sr, .012 + r() * r() * .2, .05 + r() * .16 * e, 1, r); }
+    else if (kind === 'snap') { crack(o, sr, 0, .28 + .44 * e, .5, r); crack(o, sr, .0025, .4 * e, .8, r); body(o, sr, 0, .36 * e, 170 + r() * 110, .034, r); for (let i = 9 + r() * 9 | 0; i > 0; i--) { const t = r() * r() * .55; crack(o, sr, .018 + t, (.05 + r() * .22) * e * Math.exp(-t * 3.2), .9 + r() * .4, r); } }
+    else if (kind === 'settle') {
+      body(o, sr, 0, .55, 74, .10, r); body(o, sr, 0, .26, 143, .055, r); crack(o, sr, 0, .18, .35, r); body(o, sr, .13, .24, 88, .07, r);
+      let lp = 0; for (let i = 0; i < o.length; i++) { const k = i / sr; lp += ((r() * 2 - 1) - lp) * .06; o[i] += lp * .5 * Math.exp(-k * 4.5) * Math.min(1, k * 60); }
+      for (let i = 0; i < 26; i++) { const t = r() * r() * 1.1; crack(o, sr, .03 + t, (.04 + r() * .16) * Math.exp(-t * 1.8), .9, r); }
+    } else if (kind === 'shift') { // a log slips a little: a dull knock, a scrape, a few crumbs
+      body(o, sr, 0, .20 + .3 * e, 92 + r() * 30, .06, r); crack(o, sr, 0, .10 + .1 * e, .35, r); let lp = 0; for (let i = 0; i < o.length; i++) { const k = i / sr; lp += ((r() * 2 - 1) - lp) * .11; o[i] += lp * .34 * e * Math.exp(-k * 8) * Math.min(1, k * 90); }
+      for (let i = 0; i < 9; i++) crack(o, sr, .03 + r() * r() * .6, (.03 + r() * .12) * e, .9, r);
+    } else if (kind === 'hiss') { // steam finding its way out of damp wood
+      let lp = 0, hp = 0, w = 1; for (let i = 0; i < o.length; i++) { const k = i / sr, n = r() * 2 - 1; lp += (n - lp) * .62; hp += (lp - hp) * .22; if (i % 900 === 0) w = .6 + r() * .4; o[i] = (lp - hp) * .075 * (.5 + e) * w * Math.min(1, k / .10) * Math.exp(-k * 2.4) * Math.min(1, (o.length - i) / sr / .2); }
+    } else if (kind === 'drop') { // a small piece lands on the hearth
+      for (const [f, a, t] of [[1450, .20, .006], [2700, .13, .0036], [4300, .07, .002]]) { const g = f * (.9 + r() * .2); for (let i = 0; i < o.length; i++) o[i] += Math.sin(TAU * g * i / sr) * a * (.25 + e) * Math.exp(-i / sr / t) * Math.min(1, i / 8); }
+    } else { // two pieces pressed together: hard, small, plastic
+      for (const [f, a, t] of [[2150, .16, .0035], [3720, .12, .0024], [5900, .07, .0016], [820, .10, .005]]) { const g = f * (.94 + r() * .12); for (let i = 0; i < o.length; i++) o[i] += Math.sin(TAU * g * i / sr) * a * (.5 + e) * Math.exp(-i / sr / t) * Math.min(1, i / 8); }
+    }
+    return o;
+  };
+  class FireSound {
+    constructor(ctx, seed, light) {
+      this.ctx = ctx; const r = this.r = Yule.rng(seed + ':sound'), sr = ctx.sampleRate, G = v => { const g = ctx.createGain(); g.gain.value = v; g.gain.setValueAtTime(v, ctx.currentTime); return g; };  // said both ways: some browsers forget a plain value once a change is booked
+      this.out = G(0); this.fade = G(1); const press = ctx.createDynamicsCompressor(); press.threshold.value = -14; press.ratio.value = 3; press.attack.value = .003; press.release.value = .18;
+      const floor = ctx.createBiquadFilter(); floor.type = 'highpass'; floor.frequency.value = 48; floor.Q.value = .6; // below this, small speakers only rattle
+      this.out.connect(floor); floor.connect(this.fade); this.fade.connect(press); press.connect(ctx.destination);
+      // Two long noise beds of unrelated length, each drifting in speed, so their mix never comes round again.
+      const noise = (sec, brown) => { const b = ctx.createBuffer(1, sec * sr | 0, sr), d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { const w = r() * 2 - 1; if (brown) { l = l * .996 + w * .062; d[i] = l; } else d[i] = w * .5; } for (let i = 0, f = sr * .05 | 0; i < f; i++) { const k = i / f; d[i] = d[i] * k + d[d.length - f + i] * (1 - k); } const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = b.duration - .05; s.start(0, r() * sec * .8); s.playbackRate.setValueAtTime(1, ctx.currentTime); return s; };
+      this.a = noise(light ? 11.3 : 19.3, true); this.b = noise(light ? 7.7 : 13.7, false);
+      const band = (src, type, f, q) => { const x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; const g = G(0); src.connect(x); x.connect(g); g.connect(this.out); return g; };
+      this.low = band(this.a, 'lowpass', 130, .5); this.roar = band(this.a, 'bandpass', 260, .45); this.lap = band(this.b, 'bandpass', 620, .5); this.air = band(this.b, 'bandpass', 4200, .4);
+      if (!light) { const n = sr * .5 | 0, ir = ctx.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += ((r() * 2 - 1) - l) * .35; d[i] = l * Math.exp(-i / sr * 11) * (i > sr * .006 ? 1 : 0); } } this.room = ctx.createConvolver(); this.room.buffer = ir; const w = G(.16); this.room.connect(w); w.connect(this.out); }
+      this.live = 0; this.beds = 0;
+    }
+    glide(p, v, sec) { const t = this.ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + sec); }
+    volume(v, sec) { this.glide(this.out.gain, v * v * 1.25, sec || .15); }
+    hush(on) { this.glide(this.fade.gain, on ? 0 : 1, .3); }
+    /* level: how much flame there is; change: how much it just grew or shrank */
+    bed(level, change, at) {
+      if (this.beds++ % 3) return;                           // four times a second is plenty for a slow roar
+      // straight ramps from point to point, with the easing done here, so every browser plays the same curve
+      const t = this.bedAt = Math.max(at + .25, this.ctx.currentTime + .01, (this.bedAt || 0) + .005), L = Math.min(1.5, level), f = Math.min(1, Math.abs(change) * 5);
+      const ease = (p, v, k) => { const now = p.now === undefined ? v : p.now + (v - p.now) * k; p.now = now; p.linearRampToValueAtTime(now, t); };
+      ease(this.low.gain, .045 + L * .10, .45); ease(this.roar.gain, .06 + L * .36, .55); ease(this.lap.gain, .010 + L * .050 + f * .070, .8); ease(this.air.gain, .0025 + L * .0065 + f * .006, .7);
+      ease(this.a.playbackRate, .86 + L * .12 + (this.r() - .5) * .10, .15); ease(this.b.playbackRate, .92 + (this.r() - .5) * .12, .15);
+    }
+    hit(ev, at) {
+      const c = this.ctx; if (this.live > 24) return; const o = Yule.makeHit(ev.kind, ev.e, c.sampleRate, this.r), b = c.createBuffer(1, o.length, c.sampleRate); b.getChannelData(0).set(o);
+      const s = c.createBufferSource(); s.buffer = b; const g = c.createGain(); g.gain.value = ev.kind === 'click' ? .5 : .8; s.connect(g); let end = g;
+      if (c.createStereoPanner) { end = c.createStereoPanner(); end.pan.value = Math.max(-.7, Math.min(.7, ev.x / 420)); g.connect(end); }
+      end.connect(this.out); if (this.room) end.connect(this.room); this.live++;
+      s.onended = () => { this.live--; s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(Math.max(at, c.currentTime)); return s;
+    }
+  }
+  Yule.FireSound = FireSound;
+}
+</script>
+<script>
+/* ==== logs/linking-cube-fire/fireplace.js ==== */
+/* fireplace.js: a stone hearth, burning logs and flames, all built from linking cubes.
+   One unit is one cube. y is up, z comes toward the viewer, the hearth floor is at y = 0.
+   Each connected thing (the hearth, a fire iron, a log, a piece broken off it, one tongue of flame) keeps to one cube
+   size on one grid and is held together by its cubes' pegs. Loose cubes (embers, sparks, smoke) lie or fly singly. */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+{
+  const { Grid, DIRS, UP } = Yule.joints, { COLORS, LOOK, Pile, PEG, mul, turn, ONE } = Yule.cubes, noise = Yule.noise, hash = Yule.hash;
+  const TICK = 15, DT = 1 / TICK, NL = 7, SM = .5, TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, mix = (a, b, t) => a + (b - a) * t;
+  const NAMES = Object.keys(COLORS), C = Object.fromEntries(NAMES.map((n, i) => [n, i])), RGB = NAMES.map(n => COLORS[n]);
+  const LOOKS = { 'Grey stone': { stone: [C.medium, C.medium, C.light, C.dark, C.dark, C.medium, C.light, C.brown], floor: [C.dark, C.dark, C.medium, C.black], w: 4, h: 2 }, 'Red brick': { stone: [C.red, C.red, C.red, C.brown, C.red, C.brown], floor: [C.dark, C.medium, C.dark], w: 3, h: 1 }, 'White hearth': { stone: [C.white, C.white, C.light, C.white, C.light], floor: [C.light, C.medium, C.medium], w: 5, h: 2 } };
+  const LAMPS = [[-8.5, 9, 8], [-4.2, 11, 8.3], [0, 12, 8], [4.2, 11, 8.3], [8.5, 9, 8], [0, 1.1, 10], [0, 5, 19.5]];
+  const ROW = [12.4, 4.7, 8.6], FZ = 23, WZ = 15;                                       // where the three logs lie; how deep the floor and the side walls are
+  const OX = 33, OY = 7, OZ = 3, AO = [.38, .58, .78, 1];                       // where world zero sits in the big grid; how open a corner is with 3, 2, 1 or 0 neighbours
+  const order = [3, 0, 1, 4, 5, 2], yaw = a => [0, Math.sin(a / 2), 0, Math.cos(a / 2)], roll = a => [0, 0, Math.sin(a / 2), Math.cos(a / 2)];
+
+  /* a body of joined cubes that can move as one piece */
+  class Thing {
+    constructor(g, col, twist) { this.g = g; this.col = col; this.twist = twist; this.p = [0, 0, 0]; this.q = ONE; this.c = [g.nx / 2, g.ny / 2, g.nz / 2]; const n = g.size; this.heat = new Float32Array(n); this.fuel = new Float32Array(n).fill(1); this.life = new Float32Array(n).fill(160); this.lit = new Uint8Array(n); this.seen = new Uint8Array(n * 6 * NL).fill(110); this.age = 0; this.at = 0; this.move = null; this.skin(); this.n0 = this.n; }
+    skin() { const g = this.g, s = []; let n = 0; for (let i = 0; i < g.size; i++) if (g.occ[i]) { n++; for (let d = 0; d < 6; d++) { const k = g.next(i, d); if (k < 0 || !g.occ[k]) { s.push(i); break; } } } this.surf = s; this.n = n; }
+    cell(i) { const g = this.g; return [i % g.nx + .5 - this.c[0], (i / g.nx | 0) % g.ny + .5 - this.c[1], (i / (g.nx * g.ny) | 0) + .5 - this.c[2]]; }
+    world(i, p, q) { const l = this.cell(i), w = turn(q || this.q, l[0], l[1], l[2]); p = p || this.p; return [w[0] + p[0], w[1] + p[1], w[2] + p[2]]; }
+  }
+
+  class Fire {
+    constructor(seed, opt) {
+      this.seed = seed; this.opt = opt = Object.assign({ look: 0, quality: 'high', tall: false }, opt); this.r = Yule.rng(seed + ':fire'); this.tallView = !!opt.tall; this.n = 0; this.t = this.r() * 500; this.level = 1; this.events = []; this.stats = { boxed: 0, breaks: 0, logs: 0, thrown: 0, removed: 0, oldest: 0 };
+      this.H = opt.tall ? 46 : 31; this.cam = opt.tall ? { eye: [-13, 19, 54], look: [0, 12.5, 7], width: 26, height: 36, near: 8, far: 130 } : { eye: [-13, 20, 54], look: [0, 9.6, 9], width: 44, height: 25.5, near: 8, far: 130 };
+      this.hearthSides = new Pile(6000, 'side'); this.hearthPegs = new Pile(16, 'peg'); this.sides = new Pile(6000, 'side'); this.pegs = new Pile(400, 'peg'); this.smokeP = new Pile(256, 'side'); this.power = new Float32Array(NL).fill(1); this.want = new Float32Array(NL).fill(1); this.quality(opt.quality);
+      this.things = []; this.loose = []; this.bed = []; this.smoke = []; this.sparks = []; this.tongues = []; this.hot = []; this.wait = 0; this.near = new Uint8Array(66 * (this.H + OY + 1) * (FZ + 3)); this.next = { pop: 3, snap: 9, tick: .5, hiss: 40, check: 2 };
+      this.fg = new Grid(62, this.tallView ? 84 : 58, 38); this.fh = new Float32Array(this.fg.size); this.ft = new Uint8Array(this.fg.size); for (let i = 0; i < this.ft.length; i++) this.ft[i] = hash(i, 3, 9) * 4;
+      this.hearth(); this.irons(); this.layBed();
+      this.addLog(0, true); this.addLog(1, true); this.addLog(2, true); this.mark();
+      this.preburn(); this.mark(); this.lightHearth(); for (const o of this.things) this.lightThing(o, o.surf, 3, 1);
+      this.findHot(); for (let i = 0; i < 40; i++) this.flames(); this.loose.length = 0; this.sparks.length = 0; this.events = []; this.compose(true);
+    }
+    quality(q) { this.lite = q === 'light'; }
+
+    /* ---- the stone hearth: walls, floor and the front edge, one body on one grid */
+    hearth() {
+      const L = LOOKS[Object.keys(LOOKS)[this.opt.look < 0 || this.opt.look == null ? 0 : this.opt.look]], H = this.H, g = this.big = new Grid(66, H + OY + 1, FZ + 3), col = this.bigCol = new Uint8Array(g.size), s = this.r() * 1e6 | 0, pick = (a, h) => a[Math.min(a.length - 1, h * a.length | 0)];
+      const put = (x, y, z, c) => { const X = x + OX, Y = y + OY, Z = z + OZ; if (X < 0 || Y < 0 || Z < 0 || X >= g.nx || Y >= g.ny || Z >= g.nz) return; const i = g.i(X, Y, Z); g.occ[i] = 1; col[i] = c; };
+      // stones in courses, each course shifted by half a stone; about a third stand one cube proud
+      const wall = (k, u, y, at) => { const row = Math.floor(y / L.h), n = Math.floor((u + (row & 1) * (L.w >> 1)) / L.w), h = hash(n, row, s + k); at(0, pick(L.stone, h)); if (hash(n, row, s + k + 50) < .30) at(1, pick(L.stone, h)); };
+      for (let y = -1; y < H; y++) {
+        for (let x = -18; x < 18; x++) wall(1, x, y, (o, c) => { if (!o || (x > -18 && x < 17)) put(x, y, -1 + o, c); });
+        for (let z = 0; z < WZ; z++) { wall(2, z, y, (o, c) => { if (!o || z < WZ - 1) put(-18 + o, y, z, c); }); wall(3, z, y, (o, c) => { if (!o || z < WZ - 1) put(17 - o, y, z, c); }); }
+        for (let x = 18; x < 33; x++) { wall(4, x, y, (o, c) => put(x, y, WZ - 1 + o, c)); wall(5, x, y, (o, c) => put(-1 - x, y, WZ - 1 + o, c)); }
+      }
+      for (let x = -33; x < 33; x++) for (let z = -1; z < FZ; z++) { const n = Math.floor((x + (Math.floor(z / 3) & 1) * 2 + 40) / 4), m = Math.floor(z / 3), c = pick(L.floor, hash(n, m, s + 9)); put(x, -1, z, c); if (z === FZ - 1) for (let y = -7; y < -1; y++) put(x, y, z, pick(L.stone, hash(Math.floor((x + (y & 2)) / 4), y >> 1, s + 11))); }
+      this.bigFit = g.join([g.i(OX, OY - 1, FZ - 1 + OZ)], 4, [5, 0, 1, 2, 4, 3]); this.stone = g.occ.slice(); this.world = g.occ.slice(); this.bigTwist = Uint8Array.from({ length: g.size }, (_, i) => hash(i, s, 4) * 4);
+    }
+    /* two black fire irons, a body each: a foot, a bar and a post with its spare peg on top */
+    irons() {
+      this.iron = [-9, 8].map(x => { const list = []; for (let y = 5; y >= 0; y--) list.push([x, y, 18]); for (let z = 17; z >= 1; z--) list.push([x, 1, z]); list.push([x, 0, 1]);
+        const g = new Grid(1, 6, 18), id = p => g.i(0, p[1], p[2] - 1), out = []; for (const p of list) g.occ[id(p)] = 1; g.join([id(list[0])], UP, [3, 5, 4, 0, 1, 2]); for (const p of list) { out.push([...p, g.peg[id(p)]]); const i = this.big.i(p[0] + OX, p[1] + OY, p[2] + OZ); this.stone[i] = 1; this.world[i] = 1; } return { g, list: out, id }; });
+    }
+    /* loose embers and ash under the logs, single cubes lying any way they fell */
+    layBed() { const r = this.r; for (let k = 0; k < 1500 && this.bed.length < (this.lite ? 95 : 150); k++) { const a = r() * TAU, d = Math.sqrt(r()), x = Math.cos(a) * d * 11.5, z = 9 + Math.sin(a) * d * 6; this.restAt(x, z, .75, r() < .5 ? C.black : r() < .4 ? C.dark : r() < .6 ? C.light : C.white, (1.25 - d) * (r() < .62 ? .5 + r() * .8 : .05)); } }
+    restAt(x, z, s, col, glow, y) { // find a free place on the bed, on the floor or on top of others
+      let h = s / 2; const need = s * 1.32; for (let pass = 0; pass < 3; pass++) { let hit = null; for (const b of this.bed) if (Math.abs(b.y - h) < s * .95 && Math.hypot(b.x - x, b.z - z) < (need + b.s * .32) * .78 + .12) { hit = b; break; } if (!hit) { const X = Math.floor(x) + OX, Y = Math.floor(h) + OY, Z = Math.floor(z) + OZ; if (this.world[this.big.i(X, Y, Z)] || h > 1.6) return null; const o = { x, y: h, z, s, col, glow, q: mul(yaw(this.r() * TAU), ONE), peg: this.r() * 6 | 0, tw: this.r() * 4 | 0, ph: this.r(), age: 0 }; this.bed.push(o); return o; } h = hit.y + hit.s / 2 + s / 2 + .001; } return null; }
+
+    /* ---- logs */
+    addLog(slot, first) {
+      const r = this.r, kind = first ? [0, 1, 2][(slot + (this.kind0 = this.kind0 === undefined ? r() * 3 | 0 : this.kind0) + (this.again || 0)) % 3] : r() * 4 | 0, R = [3.1, 2.65, 2.2][slot] + (r() - .5) * .4, len = [27, 25, 19][slot] + (r() * 3 | 0), s = r() * 1e6 | 0, m = Math.ceil(R) + 4, g = new Grid(len + 2, m * 2 + 1, m * 2 + 1), col = new Uint8Array(g.size), bend = r() * TAU, by = (.5 + r()) * .9, taper = (r() - .5) * .36;
+      const mid = x => [m + .5 + Math.sin(x / len * Math.PI + (r.k || 0)) * by * Math.sin(bend), m + .5 + Math.sin(x / len * Math.PI) * by * Math.cos(bend)], knots = Array.from({ length: 1 + (r() * 2.4 | 0) }, () => ({ x: len * (.18 + r() * .64), a: [1.57, 0, .8, 2.3, -.6][r() * 5 | 0], r: 1 + r() * .7, h: slot < 2 ? .8 + r() * 1.2 : 1.2 + r() * 2.4 }));
+      for (let x = 1; x <= len; x++) for (let y = 0; y < g.ny; y++) for (let z = 0; z < g.nz; z++) { const c = mid(x), u = y + .5 - c[0], v = z + .5 - c[1], d = Math.hypot(u, v), a = Math.atan2(u, v), ca = Math.cos(a), sa = Math.sin(a), rough = noise(ca * 1.9 + s, x * .13, sa * 1.9), R1 = R * (1 + taper * (x / len - .5)) + rough * .8 + (noise(x * .33, s, a) > .42 ? .4 : 0);
+        const off = Math.round((noise(y * .5, z * .5, s) + 1) * .9), in_ = x > off && x <= len - Math.round((noise(y * .5, z * .5, s + 7) + 1) * .9); let on = d < R1 && in_, knot = false;
+        for (const k of knots) { const du = u * Math.sin(k.a) + v * Math.cos(k.a), dv = u * Math.cos(k.a) - v * Math.sin(k.a); if (du > 0 && du < R + k.h && Math.hypot(x - k.x, dv) < k.r) { if (!on) knot = true; on = true; } } if (!on) continue;
+        const i = g.i(x, y, z), n = noise(x * .16, ca * 2.2 + s, sa * 2.2), e = hash(x, y * 50 + z, s); g.occ[i] = 1; const end = d < R1 - .9 && (x <= off + 1 || x >= len - 2);
+        if (end && !knot) col[i] = Math.round(d) & 1 ? C.white : C.brown;                    // cut end: rings
+        else if (kind === 1) col[i] = noise(x * .8, ca * 1.4 + s, sa * 1.4) > .34 ? C.black : e > .90 ? C.light : C.white;   // birch
+        else if (kind === 2) col[i] = n > .30 ? C.black : e > .90 ? C.orange : n < -.38 ? C.dark : C.brown;   // pine
+        else if (kind === 3) col[i] = sa > .25 && n > -.05 ? C.green : n > .38 ? C.black : C.brown;  // mossy
+        else col[i] = n > .30 ? C.black : e > .95 ? C.dark : C.brown; }                        // brown oak
+      // the core runs the length of the log, pegs along it; everything else is pegged in toward the core
+      const spine = []; let last = null; for (let x = 1; x <= len; x++) { const c = mid(x), y = Math.floor(c[0]), z = Math.floor(c[1]); if (!g.has(x, y, z)) { if (last) break; continue; } if (last) { if (y !== last[1]) { const i = g.i(x, last[1], last[2]); if (g.occ[i]) spine.push(i); } if (z !== last[2]) { const i = g.i(x, y, last[2]); if (g.occ[i] && spine[spine.length - 1] !== i) spine.push(i); } } const i = g.i(x, y, z); if (spine[spine.length - 1] !== i) spine.push(i); last = [x, y, z]; }
+      const fit = g.join(spine, 1, [2, 3, 4, 5, 0, 1]); this.stats.boxed += fit.boxed; for (let i = 0; i < g.size; i++) if (g.occ[i] && g.peg[i] < 0) g.occ[i] = 0;  // a crumb that nothing holds is not part of the log
+      const o = new Thing(g, col, Uint8Array.from({ length: g.size }, (_, i) => hash(i, s, 1) * 4)); o.slot = slot; o.kind = kind; o.s = s; o.wood = true; if (first) this.stats.logs++;
+      for (const i of o.surf) o.heat[i] = 0; for (let i = 0; i < g.size; i++) if (g.occ[i]) o.life[i] = 95 + 130 * (.5 + .5 * noise(i % g.nx * .2, s, (i / g.nx | 0) * .13)) + 40 * r();
+      if (r() < .5) o.q = yaw(Math.PI); const a = slot === 2 ? (r() < .5 ? -1 : 1) * (.10 + r() * .14) : (r() - .5) * .05; if (slot === 2) o.q = mul(yaw(a), o.q); o.p = [(r() - .5) * [2, 2, 5][slot], this.H + 8, ROW[slot]];
+      if (first) { this.things.push(o); this.mark(o); o.p[1] = this.nestle(o, 5); if (first !== 'any' && o.p[1] > [6, 6.5, 11.5][slot]) { this.things.pop(); this.stats.logs--; this.again = (this.again || 0) + 1; return this.addLog(slot, this.again % 5 ? true : 'any'); } this.mark(); } else this.coming = { o, k: 0, best: null, h: o.q, z: o.p[2] }; return o;
+    }
+    /* try the log a few ways round, each a quarter turn about its length, and a little forward or back: keep the lowest */
+    lay(o, h, z, k, tries, best) { const j = k % tries, top = Math.min(this.H, this.things.reduce((a, b) => b === o ? a : Math.max(a, b.p[1] + 4), 6) + 7), a = (k / tries | 0) * Math.PI / 4, off = j - (tries >> 1), q = mul(h, [Math.sin(a), 0, 0, Math.cos(a)]), p = [o.p[0], top, z + off * (tries > 3 ? .5 : 1)], y = this.drop(o, p, q), cost = y === null ? 1e9 : y + Math.abs(off) * .1; return !best || cost < best[0] ? [cost, y, q, p[2]] : best; }
+    nestle(o, tries) { let best = null; const h = o.q, z = o.p[2]; for (let k = 0; k < 4 * tries; k++) best = this.lay(o, h, z, k, tries, best); o.q = best[2]; o.p[2] = best[3]; return best[1] === null ? 2 : best[1]; }
+    arrive() { const c = this.coming, o = c.o; if (this.things.some(t => t.move)) return; if (c.k < 12) { c.best = this.lay(o, c.h, c.z, c.k++, 3, c.best); return; } this.coming = null; if (c.best[1] === null || c.best[1] > [7, 7.5, 12.5][o.slot] + this.wait) { this.wait += .5; return; } this.wait = 0; o.q = c.best[2]; o.p[2] = c.best[3]; this.mark(); const y = this.drop(o, [o.p[0], Math.min(this.H, c.best[1] + 6), o.p[2]], o.q); if (y === null) return; this.stats.logs++; o.p[1] = this.H + 6; o.move = { from: o.p.slice(), to: [o.p[0], y, o.p[2]], q0: o.q, q1: o.q, v: 0, kind: 'arrive' }; this.things.push(o); this.lightThing(o, o.surf.filter((_, i) => i % 3 === 0), 1, .6); }
+    /* how far down a body can go before one of its cubes meets something. null: there is no room for it here */
+    drop(o, p, q, floor) { const pts = []; for (const i of o.surf) { const l = o.cell(i); for (let k = 0; k < 8; k++) { const w = turn(q, l[0] + (k & 1 ? .4 : -.4), l[1] + (k & 2 ? .42 : -.42), l[2] + (k & 4 ? .4 : -.4)); pts.push(w[0] + p[0], w[1], w[2] + p[2]); } }
+      const g = this.big, W = this.world, clear = y => { for (let k = 0; k < pts.length; k += 3) { const X = Math.floor(pts[k]) + OX, Y = Math.floor(pts[k + 1] + y) + OY, Z = Math.floor(pts[k + 2]) + OZ; if (Y < 0 || Z < 0 || X < 0 || X >= g.nx || Z >= g.nz) return false; if (Y < g.ny && W[X + g.nx * (Y + g.ny * Z)]) return false; } return true; };
+      let y = p[1], up = 0; if (q === ONE || Math.abs(q[2]) < 1e-3) y = Math.round(y * 2) / 2; const step = .25; while (!clear(y)) { y += step; if (++up > 10) return null; } while (y - step > (floor || 0) && clear(y - step)) y -= step; return y; }
+    /* write every resting body into the big grid, for shadows and for things that land. skip: leave this one out */
+    mark(skip) { const W = this.world, g = this.big; W.set(this.stone); for (const o of this.things) { if (o === skip) continue; const m = o.move, mp = m && m.to, mq = m && m.q1; for (const i of o.surf) { const w = o.world(i, mp, mq), X = Math.floor(w[0]) + OX, Y = Math.floor(w[1]) + OY, Z = Math.floor(w[2]) + OZ; if (X >= 0 && X < g.nx && Y >= 0 && Y < g.ny && Z >= 0 && Z < g.nz) { const k = X + g.nx * (Y + g.ny * Z); if (!W[k]) W[k] = 2; } } } this.dirty = false; }
+
+    /* ---- burning. Fire creeps from cube to cube. A cube takes fire, blackens, glows from inside, turns to ash and goes. */
+    burn(o, dt) {
+      const g = o.g, r = this.r, { heat, fuel, lit, life } = o, gone = []; o.age += dt; const nx = g.nx, BX = this.big.nx, BY = this.big.ny, late = o.age > 260 ? .006 : 0;
+      for (const i of o.surf) {
+        if (lit[i]) { fuel[i] -= dt / life[i]; if (fuel[i] <= 0) gone.push(i); continue; }
+        let n = 0; for (let d = 0; d < 6; d++) { const a = g.next(i, d); if (a >= 0 && lit[a] && fuel[a] > .12) n += 1; if (a >= 0 && !g.occ[a]) for (let e = 0; e < 6; e += 1) if (e >> 1 !== d >> 1) { const b = g.next(a, e); if (b >= 0 && lit[b] && g.occ[b] && fuel[b] > .12) n += .22; } }
+        const w = o.world(i), X0 = clamp(Math.floor(w[0]) + OX, 0, BX - 1), Y0 = clamp(Math.floor(w[1]) + OY, 0, BY - 1), Z0 = clamp(Math.floor(w[2]) + OZ, 0, FZ + 2), dry = .35 + 1.3 * (.5 + .5 * noise(i % nx * .3, o.s * .01, (i / nx | 0) * .17)), near = this.near[X0 + BX * (Y0 + BY * Z0)] ? .034 * dry : 0, under = Math.exp(-(w[0] * w[0]) / 70) * (w[1] < 4 ? 1 : .35);
+        heat[i] += dt * (n * .030 * dry + under * .0055 * dry + near + late); if (heat[i] > 1) { lit[i] = 1; o.hotAt = this.n; } }
+      if (!gone.length) return; const lost = []; for (const i of gone) if (g.occ[i]) { this.stats.removed++; lost.push(...g.remove(i)); lit[i] = 0; } for (const i of gone) for (let d = 0; d < 6; d++) { const k = g.next(i, d); if (k >= 0 && g.occ[k] && !lit[k]) heat[k] = Math.max(heat[k], .55 + r() * .3); }
+      for (const c of lost) if (g.occ[c]) this.breakOff(o, c); o.skin(); this.dirty = true; if (!this.quietly) for (const i of gone.slice(0, 2)) { const w = o.world(i); this.puff(w, 1); } this.fresh(o, gone);
+    }
+    /* cube c has lost its hold. It and all that hang from it are a body of their own now, and it falls. */
+    breakOff(o, c) {
+      const g = o.g, ids = g.held(c); if (ids.length < 3) { for (const i of ids) { this.letGo(o, i); } return null; }
+      const n = new Grid(g.nx, g.ny, g.nz), b = new Thing(n, o.col, o.twist); for (const k of ['heat', 'fuel', 'life', 'lit', 'seen']) b[k] = o[k].slice(); for (const i of ids) { n.occ[i] = 1; n.peg[i] = g.peg[i]; n.par[i] = i === c ? -1 : g.par[i]; } for (const i of ids) { g.occ[i] = 0; g.peg[i] = -1; g.par[i] = -1; o.lit[i] = 0; }
+      b.skin(); b.n0 = Math.max(b.n, o.n0 * .5); b.wood = o.wood; b.slot = o.slot; b.kind = o.kind; b.s = o.s; b.age = o.age; b.p = o.p.slice(); b.c = o.c.slice(); b.q = o.q; this.things.push(b); o.skin(); this.recentre(b); if (o.n) this.recentre(o);
+      const big = b.n > 40 && o.n > 40; if (big) { this.stats.breaks++; for (const [x, y] of [[b, o], [o, b]]) this.sag(x, y.p[0]); } else this.sag(b.n < o.n || !o.n ? b : o, null); if (!this.quietly && big) { const w = b.world(c); this.burst(w, 16, 1); this.say('snap', .9, w[0]); } return b;
+    }
+    letGo(o, i) { if (!o.g.occ[i]) return; const w = o.world(i), peg = o.g.peg[i], tw = o.twist[i]; o.g.remove(i); o.lit[i] = 0; this.loose.push({ x: w[0], y: w[1], z: w[2], s: 1, q: o.q, peg, tw, col: C.black, glow: 1, vx: (this.r() - .5), vy: 0, vz: this.r() * .8, spin: [this.r() - .5, this.r() - .5, this.r() - .5], ph: this.r(), age: 0 }); }
+    recentre(o) { let x = 0, y = 0, z = 0; for (const i of o.surf) { const l = o.cell(i); x += l[0]; y += l[1]; z += l[2]; } const k = 1 / Math.max(1, o.surf.length); x = Math.round(x * k); y = Math.round(y * k); z = Math.round(z * k); const w = turn(o.q, x, y, z); o.c = [o.c[0] + x, o.c[1] + y, o.c[2] + z]; o.p = [o.p[0] + w[0], o.p[1] + w[1], o.p[2] + w[2]]; }
+    /* let a body down onto whatever is under it. toward: the broken end, which dips */
+    sag(o, toward) {
+      if (!o.n) return; this.mark(o); const p = o.move ? o.move.to.slice() : o.p.slice(), a = toward === null ? (this.r() - .5) * .3 : Math.sign(o.p[0] - toward) * (.13 + this.r() * .10); let q1 = o.q, y = null; for (const k of [1, .5, 0]) { q1 = k ? mul(roll(a * k), o.q) : o.q; y = this.drop(o, p, q1); if (y !== null) break; } if (y === null) return this.crumble(o);
+      o.move = { from: o.p.slice(), to: [p[0], y, p[2]], q0: o.q, q1, t: 0, d: toward === null ? .35 : .6, kind: toward === null ? 'bit' : 'half' }; if (this.quietly) { o.p = o.move.to; o.q = q1; o.move = null; } this.mark(); }
+    preburn() { this.quietly = true; const seedAt = (o, x0, w) => { for (const i of o.surf) { const p = o.world(i); if (Math.abs(p[0] - x0) < w * (.6 + .6 * hash(i, o.s, 2)) && noise(p[0] * .4, p[1] * .4, p[2] * .4 + o.s) > -.25) { o.lit[i] = 1; o.fuel[i] = .35 + .6 * hash(i, 5, o.s); } } }; seedAt(this.things[0], -1.5, 4.5); seedAt(this.things[1], 2, 6); seedAt(this.things[2], 1, 2.2); for (let k = 0; k < 70; k++) for (const o of this.things.slice()) this.burn(o, 1); this.quietly = false; this.cleanUp(); }
+    cleanUp() { this.things = this.things.filter(o => o.n > 0); }
+
+    /* ---- small events you can see and hear */
+    say(kind, e, x) { if (!this.quietly) this.events.push({ tick: this.n, kind, e, x: x * 22 }); }
+    puff(w, n) { for (let k = 0; k < n; k++) this.sparks.push({ x: w[0], y: w[1], z: w[2], vx: (this.r() - .5) * 2, vy: 2 + this.r() * 4, vz: (this.r() - .5) * 2, s: .16 + this.r() * .10, life: 1 + this.r() * 2, age: 0, q: yaw(this.r() * 6), peg: this.r() * 6 | 0, ph: this.r(), rise: 1 }); }
+    burst(w, n, up) { for (let k = 0; k < n; k++) this.sparks.push({ x: w[0], y: w[1], z: w[2], vx: (this.r() - .5) * 9, vy: 2 + this.r() * 9 * up, vz: (this.r() - .3) * 7, s: .15 + this.r() * .13, life: .5 + this.r() * 1.3, age: 0, q: yaw(this.r() * 6), peg: this.r() * 6 | 0, ph: this.r(), rise: 0 }); }
+    spot(test) { for (let k = 0; k < 60; k++) { const o = this.things[this.r() * this.things.length | 0]; if (!o || o.move) continue; const i = o.surf[this.r() * o.surf.length | 0]; if (o.lit[i] && test(o, i)) return [o, i]; } return null; }
+    happen() {
+      const r = this.r, x = this.next, open = (o, i, n) => { for (let d = 0; d < 6; d++) { const k = o.g.next(i, d); if (k >= 0 && o.g.occ[k]) continue; const v = turn(o.q, ...DIRS[d]); if (v[0] * n[0] + v[1] * n[1] + v[2] * n[2] > .7) return v; } return null; }; for (const k in x) x[k] -= DT;
+      if (x.tick <= 0) { x.tick = .12 + r() * r() * 2.2; const s = this.spot((o, i) => open(o, i, [0, 1, 0]) || open(o, i, [0, 0, 1])); if (s) { const w = s[0].world(s[1]); this.puff([w[0], w[1] + .6, w[2] + .3], 1 + (r() * 2 | 0)); this.say('tick', r(), w[0]); } }
+      if (x.pop <= 0) { x.pop = 4 + r() * 11; const s = this.spot((o, i) => open(o, i, [0, 0, 1]) || open(o, i, [0, 1, 0])); if (s) { const w = s[0].world(s[1]), e = .3 + r() * .7; this.burst([w[0], w[1] + .5, w[2] + .5], 5 + e * 9 | 0, .6 + e * .5); this.say('pop', e, w[0]); } }
+      if (x.snap <= 0) { x.snap = 16 + r() * 26; // a cube snaps clean off the log and flies onto the hearth
+        const s = this.spot((o, i) => o.fuel[i] < .9 && o.g.held(i).length === 1 && w3(o, i)[1] > 2.5 && open(o, i, [0, 0, 1])); if (s) { const [o, i] = s, w = o.world(i), peg = o.g.peg[i], tw = o.twist[i]; o.g.remove(i); o.lit[i] = 0; for (let d = 0; d < 6; d++) { const k = o.g.next(i, d); if (k >= 0 && o.g.occ[k]) o.heat[k] = Math.max(o.heat[k], .92); } o.skin(); this.fresh(o, [i]); this.dirty = true; this.stats.thrown++;
+          this.loose.push({ x: w[0], y: w[1], z: w[2] + .2, s: 1, q: o.q, peg, tw, col: C.black, glow: 1.5, vx: (r() - .5) * 7, vy: 6 + r() * 5, vz: 3.2 + r() * 2.2, spin: [(r() - .5) * 9, (r() - .5) * 6, (r() - .5) * 9], ph: r(), age: 0, thrown: true }); this.burst(w, 10, .9); this.say('snap', .5 + r() * .4, w[0]); } }
+      if (x.hiss <= 0) { x.hiss = 45 + r() * 80; const s = this.spot((o, i) => o.fuel[i] > .8 && open(o, i, [0, 0, 1])); if (s) { const w = s[0].world(s[1]); for (let k = 0; k < 9; k++) this.smoke.push({ x: w[0], y: w[1] + .3, z: w[2] + .9 + k * .06, vx: (r() - .5) * .8, vy: 2.2 + r() * 1.5, vz: .7, s: .26, col: C.white, life: 1.2 + r() * .8, age: -k * .09, q: yaw(r() * 6), peg: 2, ph: r(), a: .5 }); this.say('hiss', .6, w[0]); } }
+      if (x.check <= 0) { x.check = 2.5; // does anything now have room to settle? is it time for fresh wood?
+        if (!this.things.some(o => o.move)) { for (const o of this.things.slice()) { if (o.n < Math.max(18, o.n0 * .10)) { this.crumble(o); break; } this.mark(o); const y = this.drop(o, o.p, o.q); this.mark(); if (y !== null && o.p[1] - y > .45) { o.move = { from: o.p.slice(), to: [o.p[0], y, o.p[2]], q0: o.q, q1: o.q, t: 0, d: .3, kind: 'slip' }; break; } }
+          const wood = this.things.reduce((a, o) => a + o.n, 0); if (wood < 1050 && !this.coming && !this.things.some(o => o.move)) { const load = [0, 1].map(s => this.things.reduce((a, o) => a + (Math.abs(o.p[2] - ROW[s]) < 2.8 ? o.n : 0), 0)), s = load[0] < 420 ? 0 : load[1] < 420 ? 1 : 2; this.addLog(s, false); } } }
+      function w3(o, i) { return o.world(i); }
+    }
+    /* what is left of a log gives way: every joint lets go */
+    crumble(o) { const w = o.p; for (let i = 0; i < o.g.size; i++) if (o.g.occ[i]) { const p = o.world(i); this.loose.push({ x: p[0], y: p[1], z: p[2], s: 1, q: o.q, peg: o.g.peg[i], tw: o.twist[i], col: o.fuel[i] > .6 && !o.lit[i] ? o.col[i] : C.black, glow: .9, vx: (p[0] - w[0]) * .5 + this.r() - .5, vy: this.r() * 2, vz: (p[2] - w[2]) * .5 + this.r() * .6, spin: [(this.r() - .5) * 4, (this.r() - .5) * 4, (this.r() - .5) * 4], ph: this.r(), age: 0 }); } this.things = this.things.filter(t => t !== o); this.dirty = true; this.burst(w, 14, .7); this.say('shift', .8, w[0]); }
+
+    /* bodies on the move, flying cubes, sparks and smoke, one picture's worth */
+    motion() {
+      const r = this.r; for (const o of this.things) { const m = o.move; if (!m) continue; let k; if (m.kind === 'arrive') { m.v += 30 * DT; o.p[1] = Math.max(m.to[1], o.p[1] - m.v * DT); k = o.p[1] <= m.to[1] ? 1 : 0; } else { m.t += DT; k = Math.min(1, m.t / m.d); const e = k * k; o.p = m.from.map((v, i) => mix(v, m.to[i], e)); const q = m.q0.map((v, i) => mix(v, m.q1[i], e)), l = Math.hypot(...q); o.q = q.map(v => v / l); }
+        if (k === 1) { o.p = m.to.slice(); o.q = m.q1; o.move = null; this.dirty = true; const x = o.p[0]; if (m.kind === 'arrive' || m.kind === 'half') { this.say('settle', 1, x); this.burst([x - 3, m.to[1] + 1, o.p[2] + 1], 14, .9); this.burst([x + 3, m.to[1] + 1, o.p[2] + 1], 14, .9); } else { this.say('shift', m.kind === 'slip' ? .5 : .35, x); this.burst([x, m.to[1], o.p[2] + 1], 5, .6); } if (m.kind === 'arrive') for (const i of o.surf) { const w = o.world(i); if (w[1] < o.p[1] && Math.abs(w[0]) < 6) o.heat[i] = .25 + r() * .5; } } }
+      for (const a of this.loose) { a.age += DT; if (a.still) { a.glow = Math.max(0, a.glow - DT * .045); if (a.age > 26 && a.col === C.black && a.glow < .3) a.col = a.ph < .5 ? C.dark : C.light; continue; }
+        a.vy -= 24 * DT; a.x += a.vx * DT; a.y += a.vy * DT; a.z += a.vz * DT; const w = a.spin; let q = [a.q[0], a.q[1], a.q[2], a.q[3]]; const dq = mul([w[0] * DT / 2, w[1] * DT / 2, w[2] * DT / 2, 0], q); q = q.map((v, i) => v + dq[i]); const l = Math.hypot(...q); a.q = q.map(v => v / l); a.x = clamp(a.x, -15.5, 15.5); if (a.z > FZ - 1.4) { a.z = FZ - 1.4; a.vz *= -.3; } if (a.z < 1) a.z = 1;
+        const X = Math.floor(a.x) + OX, Z = Math.floor(a.z) + OZ, Y = Math.floor(a.y - a.s * .5) + OY, W = this.world[this.big.i(clamp(X, 0, 65), clamp(Y, 0, this.big.ny - 1), clamp(Z, 0, FZ + 2))]; if (a.vy < 0 && (a.y < a.s / 2 || (W && a.age > .35))) { const top = a.y < a.s / 2 ? a.s / 2 : Math.floor(a.y - a.s * .5) + 1 + a.s / 2; a.y = top; const hit = -a.vy; if (hit > 2.6) { const loud = hit > 5 && (a.thrown || this.n - (this.lastDrop || 0) > 8); a.vy = hit * .32; a.vx *= .6; a.vz = a.vz * .6 + (top > 1 ? 1.2 : 0); a.spin = a.spin.map(v => v * .5); if (!a.quiet && loud) { this.lastDrop = this.n; this.say('drop', clamp(hit / 16, .15, 1) * (a.thrown ? 1 : .5), a.x); } a.quiet = !a.thrown; this.burst([a.x, a.y - .3, a.z], 2, .3); } else if (top > 1.2 && a.age < 6) { a.vy = 1; a.vz += 1.5; } else { a.still = true; a.y = top; this.flatten(a); } } }
+      // loose cubes: once cold they fade out, oldest first, so the hearth never fills up
+      const over = this.loose.length - 46; let o = 0; this.loose = this.loose.filter(a => { if (a.still && (a.age > 60 + a.ph * 50 || o < over)) { o++; a.fade = (a.fade || 0) + DT; } return !(a.fade > 1.4) && a.age < 200; });
+      for (const s of this.sparks) { s.age += DT; const n = noise(s.x * .5, s.y * .4 - this.t, s.z * .5 + s.ph * 9); if (s.rise) { s.vx += n * 14 * DT; s.vy += 3 * DT; s.vz += noise(s.z * .5, s.y * .4, s.ph * 50 + this.t) * 10 * DT; } else { s.vy -= 17 * DT; } s.x += s.vx * DT; s.y += s.vy * DT; s.z += s.vz * DT; if (s.y < s.s / 2) { s.y = s.s / 2; s.vy = 0; s.vx *= .5; s.vz *= .5; } } this.sparks = this.sparks.filter(s => s.age < s.life && s.y < this.H + 4).slice(-170);
+      const top = this.tongues[r() * this.tongues.length | 0]; if (top && r() < (this.lite ? .09 : .20)) this.smoke.push({ x: top.x + (r() - .5) * 3, y: top.y0 + top.h * (.85 + r() * .3), z: top.z, vx: (r() - .5) * .6, vy: 3.4 + r() * 1.6, vz: 0, s: .34 + r() * .2, col: [C.white, C.light, C.medium, C.dark, C.black][r() * 5 | 0], life: 2.6 + r() * 1.8, age: 0, q: yaw(r() * 6), peg: 2, ph: r(), a: .42 });
+      for (const s of this.smoke) { s.age += DT; if (s.age < 0) continue; s.vx += noise(s.x * .2, s.y * .2 - this.t * .5, s.ph * 40) * 3 * DT; s.x += s.vx * DT; s.y += s.vy * DT; s.z += s.vz * DT; } this.smoke = this.smoke.filter(s => s.age < s.life);
+    }
+    /* a cube comes to rest flat on one of its sides, turned any way about the upright */
+    flatten(a) { let best = -2, u = null; for (let d = 0; d < 6; d++) { const v = turn(a.q, ...DIRS[d]); if (v[1] > best) { best = v[1]; u = v; } } const ax = [u[2] * -1, 0, u[0]], s = Math.hypot(...ax); if (s > 1e-5) { const an = Math.asin(clamp(s, 0, 1)), k = Math.sin(an / 2) / s; a.q = mul([u[2] * -k, 0, u[0] * k, Math.cos(an / 2)].map((v, i) => i === 0 ? -u[2] * k : v), a.q); } }
+
+    /* ---- flames: tongues that grow from burning wood, built fresh for every picture on one grid of half-size cubes */
+    flames() {
+      const r = this.r, t = this.t, g = this.fg, F = this.fh; g.occ.fill(0); g.peg.fill(-1); F.fill(0); const T = this.tongues, most = clamp(this.hot.length / 8, 4, this.lite ? 11 : 17);
+      this.top = this.tallView ? 33 : 21; for (let k = 0; k < 2; k++) if (T.length < most && this.hot.length && r() < .5) { const c = this.hot[r() * this.hot.length | 0], front = c.f && r() < .5, cr = 1 - Math.min(1, Math.abs(c.x) / 13), k = r(); if (!T.some(o => Math.hypot(o.x - c.x, o.z - c.z) < (front ? 1.6 : 1.5) && !!o.front === !!front)) T.push(front ? { x: c.x, z: c.z + 1, y0: c.y - .5, h: 2.4 + r() * 3.4, r: .55 + r() * .4, front, age: 0, life: 1.2 + r() * 3, s: r() * 900, lean: (r() - .5) * .5 } : { x: c.x, z: c.z, y0: c.y + .3, h: (3.4 + 9.5 * k * k + r() * 2.2) * (.55 + .6 * cr), r: .72 + .75 * k + r() * .35, age: 0, life: 1.6 + r() * 4.6, s: r() * 900, lean: (r() - .5) * 1.6, fork: r() < .55 ? (r() < .5 ? -1 : 1) : 0 }); }
+      let mass = 0; this.want.fill(0); const nx = g.nx, ny = g.ny, nz = g.nz, sway = noise(t * .23, 7, 1);
+      for (const o of T) { o.age += DT; const e = ss(0, .45, o.age) * ss(o.life, o.life - .7, o.age), H = Math.min(o.h, Math.max(2.5, this.top - o.y0)) * e * (1 + .30 * noise(t * 1.7, o.s, 0) + .22 * noise(t * 4.3, o.s, 5)); o.now = H; if (H < .6) continue; const R = o.r * (.75 + .25 * e), wide = R * 1.9 + 1.2;
+        const x0 = Math.max(0, Math.floor((o.x - wide - 2.4 + 15.5) / SM)), x1 = Math.min(nx - 1, Math.ceil((o.x + wide + 2.4 + 15.5) / SM)), y0 = Math.max(0, Math.floor((o.y0 - 1) / SM)), y1 = Math.min(ny - 1, Math.ceil((o.y0 + H * 1.25 - 1) / SM)), z0 = Math.max(0, Math.floor((o.z - wide) / SM)), z1 = Math.min(nz - 1, Math.ceil((o.z + wide) / SM));
+        for (let y = y0; y <= y1; y++) { const wy = (y + .5) * SM + 1, q = (wy - o.y0) / H; if (q < -.06 || q > 1.22) continue; const cx = o.x + q * (o.lean + sway * 1.3) + (.15 + q) * 1.35 * noise(o.s, wy * .23 - t * 1.6, 3), cz = o.z + q * .8 * noise(o.s + 9, wy * .23 - t * 1.6, 8), pr = R * Math.pow(Math.max(0, 1.06 - q), .72) * (.74 + .62 * Math.sin(Math.min(1, q * 1.15) * Math.PI)) + .12, fx = o.fork ? cx + o.fork * (q - .28) * H * .34 : 0, fr = o.fork && q > .28 ? R * .85 * Math.max(0, .86 - q) * 1.25 : 0;
+          for (let z = z0; z <= z1; z++) { const wz = (z + .5) * SM; for (let x = x0; x <= x1; x++) { const wx = (x + .5) * SM - 15.5; let d = 1 - Math.hypot(wx - cx, wz - cz) / pr; if (fr) d = Math.max(d, 1 - Math.hypot(wx - fx, wz - cz) / fr); if (d < -.95) continue;
+            d += noise(wx * .52 + o.s, wy * .36 - t * 3.1, wz * .5) * (.30 + .62 * Math.max(0, q)) - .06; if (d <= 0) continue; const i = x + nx * (y + ny * z), hh = (1 - q) * .50 + Math.min(1, d) * .70; if (F[i] < hh) F[i] = hh; } } }
+        const m = H * R * R; mass += m; for (let l = 0; l < 5; l++) this.want[l] += m * Math.exp(-Math.pow((o.x - LAMPS[l][0]) / 4.2, 2)); if (o.front) this.want[6] += m * 5; }
+      this.tongues = T.filter(o => o.age < o.life);
+      // no flame inside wood or stone
+      const W = this.world, G = this.big; let tip = 0; for (let z = 0, i = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) if (F[i] > 0) { const X = Math.floor((x + .5) * SM - 15.5) + OX, Y = Math.floor((y + .5) * SM + 1) + OY, Z = Math.floor((z + .5) * SM) + OZ; if (Y < G.ny && W[X + G.nx * (Y + G.ny * Z)]) { F[i] = 0; continue; } g.occ[i] = 1; if (y > tip) tip = y; }
+      // join each tongue from its tip down: every peg points up into the cube above, or sideways to one that leads there
+      let boxed = 0; this.tips = []; for (let y = tip; y >= 0; y--) for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { const i = x + nx * (y + ny * z); if (g.occ[i] && g.peg[i] < 0) { const f = g.join([i], UP, order); boxed += f.boxed; this.tips.push([i, f.n]); } } this.flameBoxed = boxed;
+      this.mass = mass; const glow = this.bed.reduce((a, b) => a + b.glow, 0) / 60; for (let l = 0; l < 5; l++) this.want[l] = .16 + this.want[l] / 72; this.want[5] = .26 + .42 * glow; this.want[6] = .20 + this.want[6] / 120; for (let l = 0; l < NL; l++) this.power[l] += (this.want[l] - this.power[l]) * .34; this.level = clamp(mass / 210, .15, 1.6);
+    }
+    /* where new flames can start: burning cubes with an open top or front */
+    findHot() { const h = []; for (const o of this.things) { if (o.move) continue; for (const i of o.surf) { const f = o.fuel[i]; if (!o.lit[i] || f > .97 || f < .16) continue; const a = o.g.next(i, 2), w = o.world(i), b = Math.floor(w[2] + 1) + OZ, X = Math.floor(w[0]) + OX, Y = Math.floor(w[1]) + OY, up = !this.world[this.big.i(clamp(X, 0, 65), clamp(Y + 1, 0, this.big.ny - 1), clamp(b - 1, 0, FZ + 2))], fr = !this.world[this.big.i(clamp(X, 0, 65), clamp(Y, 0, this.big.ny - 1), clamp(b, 0, FZ + 2))]; void a; if (up || fr) h.push({ x: w[0], y: w[1] + (up ? .5 : 0), z: w[2], f: fr && w[2] > 11 }); } } this.hot = h;
+      const N = this.near.fill(0), g = this.big; for (const c of h) { const X = Math.floor(c.x) + OX, Y = Math.floor(c.y) + OY, Z = Math.floor(c.z) + OZ; for (let z = Math.max(0, Z - 1); z <= Z + 1 && z < g.nz; z++) for (let y = Y; y < Y + 4 && y < g.ny; y++) for (let x = Math.max(0, X - 1); x <= X + 1 && x < g.nx; x++) N[x + g.nx * (y + g.ny * z)] = 1; } }
+
+    /* ---- light. For every open side, how much of each lamp in the fire it can see, past all the other cubes. */
+    ray(x, y, z, l, soft, skip) {
+      const g = this.big, W = this.world, r = this.r, L = LAMPS[l]; let dx = L[0] + (r() - .5) * soft * 2.6 - x, dy = L[1] + (r() - .5) * soft * 1.6 - y, dz = L[2] + (r() - .5) * soft * 2 - z; const len = Math.hypot(dx, dy, dz); dx /= len; dy /= len; dz /= len; x += OX + dx * skip; y += OY + dy * skip; z += OZ + dz * skip;
+      let X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); const sx = dx > 0 ? 1 : -1, sy = dy > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ix = Math.abs(1 / dx), iy = Math.abs(1 / dy), iz = Math.abs(1 / dz); let tx = (dx > 0 ? X + 1 - x : x - X) * ix, ty = (dy > 0 ? Y + 1 - y : y - Y) * iy, tz = (dz > 0 ? Z + 1 - z : z - Z) * iz; const end = len - 1.4 - skip;
+      for (let t = 0; t < end;) { if (tx < ty && tx < tz) { t = tx; tx += ix; X += sx; } else if (ty < tz) { t = ty; ty += iy; Y += sy; } else { t = tz; tz += iz; Z += sz; } if (X < 0 || Y < 0 || Z < 0 || X >= g.nx || Y >= g.ny || Z >= g.nz) return 1; if (t < end && W[X + g.nx * (Y + g.ny * Z)]) return 0; } return 1;
+    }
+    lightHearth() {
+      const g = this.big, S = this.stone, e = this.cam.eye, f = this.faces = []; const at = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < g.nx && y < g.ny && z < g.nz && S[x + g.nx * (y + g.ny * z)] ? 1 : 0;
+      const add = (X, Y, Z, d, peg, tw, col) => { const n = DIRS[d], c = [X + .5 - OX, Y + .5 - OY, Z + .5 - OZ], p = c.map((v, i) => v + n[i] * .5); if ((e[0] - p[0]) * n[0] + (e[1] - p[1]) * n[1] + (e[2] - p[2]) * n[2] <= 0) return; const K = LOOK[peg * 4 + tw][d], u = DIRS[K.u], v = DIRS[K.v], a = [X + n[0], Y + n[1], Z + n[2]], o = [0, 1, 2, 3].map(k => { const i = k & 1 ? 1 : -1, j = k & 2 ? 1 : -1, s1 = at(a[0] + u[0] * i, a[1] + u[1] * i, a[2] + u[2] * i), s2 = at(a[0] + v[0] * j, a[1] + v[1] * j, a[2] + v[2] * j); return AO[3 - (s1 && s2 ? 3 : s1 + s2 + at(a[0] + u[0] * i + v[0] * j, a[1] + u[1] * i + v[1] * j, a[2] + u[2] * i + v[2] * j))]; });
+        f.push({ p, n, u, v, K, col, o, peg: K.shape === PEG, V: new Float32Array(28), G: new Float32Array(28) }); };
+      for (let i = 0; i < g.size; i++) if (g.occ[i]) { const x = i % g.nx, y = (i / g.nx | 0) % g.ny, z = i / (g.nx * g.ny) | 0; for (let d = 0; d < 6; d++) { const k = g.next(i, d); if (k < 0 ? (d === 5 || d === 3) : S[k]) continue; add(x, y, z, d, g.peg[i], this.bigTwist[i], this.bigCol[i]); } }
+      for (const o of this.iron) for (const [x, y, z, peg] of o.list) for (let d = 0; d < 6; d++) { const v = DIRS[d]; if (o.list.some(p => p[0] === x + v[0] && p[1] === y + v[1] && p[2] === z + v[2])) continue; add(x + OX, y + OY, z + OZ, d, peg, (x + y + z) & 3, C.black); }
+      for (const a of f) for (let c = 0; c < 4; c++) { const i = c & 1 ? .42 : -.42, j = c & 2 ? .42 : -.42, x = a.p[0] + a.u[0] * i + a.v[0] * j + a.n[0] * .03, y = a.p[1] + a.u[1] * i + a.v[1] * j + a.n[1] * .03, z = a.p[2] + a.u[2] * i + a.v[2] * j + a.n[2] * .03; for (let l = 0; l < NL; l++) { const L = LAMPS[l], q = c * NL + l; a.G[q] = 1 / (1 + ((L[0] - x) ** 2 + (L[1] - y) ** 2 + (L[2] - z) ** 2) / 34); a.V[q] = (L[0] - x) * a.n[0] + (L[1] - y) * a.n[1] + (L[2] - z) * a.n[2] < -1 ? 0 : (this.ray(x, y, z, l, 1, 0) + this.ray(x, y, z, l, 1, 0)) / 2; } } this.turnAt = 0;
+    }
+    /* look again, a few sides at a time, since the wood that casts the shadows burns away */
+    relight(n) { const f = this.faces; for (let k = 0; k < n; k++) { const a = f[this.turnAt++ % f.length]; for (let c = 0; c < 4; c++) { const i = c & 1 ? .42 : -.42, j = c & 2 ? .42 : -.42, x = a.p[0] + a.u[0] * i + a.v[0] * j + a.n[0] * .03, y = a.p[1] + a.u[1] * i + a.v[1] * j + a.n[1] * .03, z = a.p[2] + a.u[2] * i + a.v[2] * j + a.n[2] * .03; for (let l = 0; l < NL; l++) { const q = c * NL + l; if (a.V[q] || (LAMPS[l][0] - x) * a.n[0] + (LAMPS[l][1] - y) * a.n[1] + (LAMPS[l][2] - z) * a.n[2] > -1) a.V[q] += (this.ray(x, y, z, l, 1, 0) - a.V[q]) * .3; } } } }
+    lightThing(o, cells, tries, blend) { const g = o.g; for (const i of cells) { if (!g.occ[i]) continue; const w = o.world(i); for (let d = 0; d < 6; d++) { const k = g.next(i, d); if (k >= 0 && g.occ[k]) continue; const n = turn(o.q, ...DIRS[d]); for (let l = 0; l < NL; l++) { let s = 0; for (let j = 0; j < tries; j++) s += this.ray(w[0] + n[0] * .53, w[1] + n[1] * .53, w[2] + n[2] * .53, l, 1, o.q === ONE || Math.abs(o.q[0]) + Math.abs(o.q[2]) < .001 && Math.abs(o.q[1] * o.q[3]) < .001 ? .02 : .7); const q = (i * 6 + d) * NL + l; o.seen[q] += (s / tries * 250 - o.seen[q]) * blend; } } } }
+    fresh(o, gone) { const s = new Set(); for (const i of gone) for (let d = 0; d < 6; d++) { const k = o.g.next(i, d); if (k >= 0 && o.g.occ[k]) s.add(k); } if (!this.quietly) this.lightThing(o, s, 2, 1); }
+
+    /* ---- place every cube side that can be seen */
+    compose(first) {
+      const w = this.power, e = this.cam.eye;
+      if (first || this.n % 2 === 0) { const S = this.hearthSides.clear(), P = this.hearthPegs.clear(), L = [0, 0, 0, 0]; for (const a of this.faces) { for (let c = 0; c < 4; c++) { let s = 0, t = 1e-5; for (let l = 0; l < NL; l++) { const k = w[l] * a.G[c * NL + l]; t += k; s += k * a.V[c * NL + l]; } L[c] = s / t; } S.add(a.p[0], a.p[1], a.p[2], 1, a.K.q, RGB[a.col], 1, L, a.o, a.K.shape, 0, 0, 0); if (a.peg) P.add(a.p[0], a.p[1], a.p[2], 1, a.K.q, RGB[a.col], 1, L, a.o, PEG, 0, 0, 0); } }
+      const S = this.sides.clear(), P = this.pegs.clear(), Q = this.smokeP.clear(), V = [0, 0, 0, 0], O = [1, 1, 1, 1];
+      for (const o of this.things) this.placeThing(o, S, P, w, e);
+      this.placeFlames(S, P, e);
+      const single = (a, pile, pegs, al, col, inner, all, vis, open) => { for (let d = 0; d < 6; d++) { const n = turn(a.q, ...DIRS[d]), x = a.x + n[0] * a.s / 2, y = a.y + n[1] * a.s / 2, z = a.z + n[2] * a.s / 2; if ((e[0] - x) * n[0] + (e[1] - y) * n[1] + (e[2] - z) * n[2] <= 0) continue; const K = LOOK[(a.peg || 0) * 4 + (a.tw || 0)][d], q = mul(a.q, K.q), v = vis * (n[1] < -.5 ? .4 : 1); V[0] = V[1] = V[2] = V[3] = v; O[0] = O[1] = O[2] = O[3] = open * (n[1] < -.5 ? .5 : 1); pile.add(x, y, z, a.s, q, RGB[col], al, V, O, K.shape, inner, all, a.ph); if (K.shape === PEG && pegs) pegs.add(x, y, z, a.s, q, RGB[col], al, V, O, PEG, inner, all, a.ph); } };
+      for (const b of this.bed) { const f = b.glow * (.62 + .55 * noise(b.x * .3 + 5, this.t * .35, b.z * .3)); single(b, S, P, 1, b.glow > .95 ? C.red : b.col, Math.max(0, f) * 1.15, b.glow > .95 ? .55 * Math.max(0, f) : 0, .55, .6); }
+      for (const a of this.loose) { const hot = a.glow; if (a.fade) single(a, Q, null, clamp(1 - a.fade / 1.4, 0, 1), a.col, 0, 0, .8, .8); else single(a, S, P, 1, a.col, hot, hot > 1 ? (hot - 1) * .6 : 0, .8, .85); }
+      for (const s of this.sparks) { const k = s.age / s.life; single(s, S, P, 1, k < .4 ? C.yellow : k < .75 ? C.orange : C.red, 0, 2.6 * (1 - k * .75), 0, .3); }
+      this.smoke.sort((a, b) => a.z - b.z); for (const s of this.smoke) if (s.age > 0) { const k = s.age / s.life; single(s, Q, null, s.a * ss(0, .2, k) * ss(1, .5, k), s.col, 0, 0, .6, .9); }
+    }
+    placeThing(o, S, P, w, e) {
+      const g = o.g, plain = o.q === ONE, L = [0, 0, 0, 0], A = [1, 1, 1, 1], N = DIRS.map(d => plain ? d : turn(o.q, ...d)), Qs = {}, G = new Float32Array(NL), t = this.t;
+      for (const i of o.surf) { const p = o.world(i), f = o.fuel[i], lit = o.lit[i], x = i % g.nx, y = (i / g.nx | 0) % g.ny, z = i / (g.nx * g.ny) | 0; let tot = 1e-5; for (let l = 0; l < NL; l++) { const M = LAMPS[l]; G[l] = w[l] / (1 + ((M[0] - p[0]) ** 2 + (M[1] - p[1]) ** 2 + (M[2] - p[2]) ** 2) / 34); tot += G[l]; }
+        let col = o.col[i], inner = 0, all = 0; const h = hash(i, o.s | 0, 6); if (lit) { const b = .5 + .5 * noise(x * .35 + 3, t * .22 + h, (y + z) * .35);
+          if (f > .93) { inner = (1 - f) * 6; } else if (f > .30) { col = C.black; inner = (.30 + .95 * b) * ss(.93, .80, f) * (.55 + .7 * h); } else if (f > .13) { col = h < .5 ? C.red : C.orange; inner = .9; all = .34 + .5 * b; } else { col = h < .45 ? C.light : h < .75 ? C.white : C.medium; inner = .8 * f / .13 * b; } } else if (o.heat[i] > .72 && o.col[i] !== C.black) col = h < (o.heat[i] - .72) * 3.4 ? C.black : col;
+        for (let d = 0; d < 6; d++) { const k = g.next(i, d); if (k >= 0 && g.occ[k]) continue; const n = N[d], X = p[0] + n[0] * .5, Y = p[1] + n[1] * .5, Z = p[2] + n[2] * .5; if ((e[0] - X) * n[0] + (e[1] - Y) * n[1] + (e[2] - Z) * n[2] <= 0) continue; const id = g.peg[i] * 4 + o.twist[i], K = LOOK[id][d], u = DIRS[K.u], v = DIRS[K.v], m = DIRS[d]; let s = 0; const at = (i * 6 + d) * NL; for (let l = 0; l < NL; l++) s += G[l] * o.seen[at + l]; L[0] = L[1] = L[2] = L[3] = s / tot / 250;
+          for (let c = 0; c < 4; c++) { const a = c & 1 ? 1 : -1, b = c & 2 ? 1 : -1, x1 = x + m[0], y1 = y + m[1], z1 = z + m[2], s1 = g.has(x1 + u[0] * a, y1 + u[1] * a, z1 + u[2] * a), s2 = g.has(x1 + v[0] * b, y1 + v[1] * b, z1 + v[2] * b), s3 = g.has(x1 + u[0] * a + v[0] * b, y1 + u[1] * a + v[1] * b, z1 + u[2] * a + v[2] * b); A[c] = AO[3 - (s1 && s2 ? 3 : s1 + s2 + s3)]; }
+          const q = plain ? K.q : Qs[id * 6 + d] || (Qs[id * 6 + d] = mul(o.q, K.q)); S.add(X, Y, Z, 1, q, RGB[col], 1, L, A, K.shape, inner, all, h); if (K.shape === PEG) P.add(X, Y, Z, 1, q, RGB[col], 1, L, A, PEG, inner, all, h); } }
+    }
+    placeFlames(S, P, e) {
+      const g = this.fg, F = this.fh, nx = g.nx, ny = g.ny, V = [0, 0, 0, 0], O = [.3, .3, .3, .3], step = g.step;
+      for (let z = 0, i = 0; z < g.nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++, i++) { if (!g.occ[i]) continue; const cx = (x + .5) * SM - 15.5, cy = (y + .5) * SM + 1, cz = (z + .5) * SM, h = F[i] + (hash(i, 1, 1) - .5) * .10, col = h > .92 ? C.white : h > .60 ? C.yellow : h > .34 ? C.orange : C.red, gl = h > .92 ? 1.1 : h > .60 ? 1.15 + (h - .60) * .9 : h > .34 ? .85 + (h - .34) * .8 : .75 + h * .9;
+        for (let d = 0; d < 6; d++) { const k = i + step[d], edge = d === 0 ? x === nx - 1 : d === 1 ? !x : d === 2 ? y === ny - 1 : d === 3 ? !y : d === 4 ? z === g.nz - 1 : !z; if (!edge && g.occ[k]) continue; const n = DIRS[d], X = cx + n[0] * SM / 2, Y = cy + n[1] * SM / 2, Z = cz + n[2] * SM / 2; if ((e[0] - X) * n[0] + (e[1] - Y) * n[1] + (e[2] - Z) * n[2] <= 0) continue; const K = LOOK[g.peg[i] * 4 + this.ft[i]][d]; S.add(X, Y, Z, SM, K.q, RGB[col], 1, V, O, K.shape, 0, gl, 0); if (K.shape === PEG) P.add(X, Y, Z, SM, K.q, RGB[col], 1, V, O, PEG, 0, gl, 0); } }
+    }
+
+    /* ---- what the player asks for */
+    scene() { return { camera: this.cam, seed: this.seed }; }
+    fixed() { return [this.hearthSides, this.hearthPegs]; }
+    dynamic() { return this.n % 2 ? [this.sides, this.pegs, this.smokeP] : [this.hearthSides, this.hearthPegs, this.sides, this.pegs, this.smokeP]; }
+    tick() {
+      this.n++; this.t += DT; this.events = []; if (this.n % 3 === 0) { for (const o of this.things.slice()) if (!o.move) this.burn(o, DT * 3); this.cleanUp(); } this.happen(); if (this.coming) this.arrive(); this.motion(); if (this.dirty) this.mark(); if (this.n % 6 === 0 || !this.hot.length) this.findHot();
+      for (const b of this.bed) { const c = Math.exp(-(b.x * b.x) / 60 - (b.z - 9) ** 2 / 28), w = c * (.35 + .9 * hash(b.ph * 1e5 | 0, 1, 2)); b.glow += (w - b.glow) * .0006; }
+      this.flames(); this.relight(this.lite ? 24 : 60); for (const o of this.things) { const k = Math.min(o.surf.length, this.lite ? 14 : 34), c = []; for (let j = 0; j < k; j++) c.push(o.surf[(o.at + j) % o.surf.length]); o.at = (o.at + k) % Math.max(1, o.surf.length); this.lightThing(o, c, 1, .3); }
+      this.compose(false); return this.events;
+    }
+    frame(now) { const w = this.power; return { sides: [this.hearthSides, this.sides], pegs: [this.hearthPegs, this.pegs], smoke: this.smokeP, lamps: this.lampPos || (this.lampPos = new Float32Array(LAMPS.flat())), power: w, fire: [3.3, 1.55, .58], amb: [.125 + .06 * this.level, .095 + .034 * this.level, .088 + .018 * this.level], sky: [.03, .035, .05], exposure: 1.15, glow: .34, time: now % 1000, back: [.012, .009, .008] }; }
+
+    /* every connected thing on screen as a bare list of cubes, for the checker */
+    parts() {
+      const out = [], list = (g, k, name) => { const a = []; for (let i = 0; i < g.size; i++) if (g.occ[i]) a.push([i % g.nx, (i / g.nx | 0) % g.ny, i / (g.nx * g.ny) | 0, g.peg[i], k]); out.push([name, a]); };
+      list(this.big, 1, 'hearth'); for (const o of this.iron) out.push(['iron', o.list.map(p => [...p, 1])]); for (const o of this.things) list(o.g, 1, 'wood');
+      const g = this.fg, id = new Int32Array(g.size).fill(-1), root = i => { const s = []; while (id[i] < 0 && g.par[i] >= 0 && g.occ[i]) { s.push(i); i = g.par[i]; } const k = id[i] < 0 ? (id[i] = i) : id[i]; for (const j of s) id[j] = k; return k; }, by = new Map(); for (let i = 0; i < g.size; i++) if (g.occ[i]) { const k = root(i); if (!by.has(k)) by.set(k, []); by.get(k).push([(i % g.nx) * SM, ((i / g.nx | 0) % g.ny) * SM, (i / (g.nx * g.ny) | 0) * SM, g.peg[i], SM]); } for (const a of by.values()) out.push(['flame', a]); return out;
+    }
+  }
+  Yule.logs = Yule.logs || {}; Yule.logs.linkingCubeFire = { Fire, title: 'linking cube fireplace', looks: Object.keys(LOOKS), TICK };
+}
+</script>
+<script>
+/* ==== shared/player.js ==== */
+/* player.js: puts any log on a screen. Owns the start button, full screen, sleep prevention, the
+   picture clock, sound timing, picture quality and the small set of controls. A log supplies
+   { Fire, title, looks, TICK } where Fire has scene(), tick(), frame(), dynamic() and fixed(). */
+var Yule = globalThis.Yule || (globalThis.Yule = {});
+Yule.play = function (log) {
+  const $ = id => document.getElementById(id), KEY = 'yule:' + log.title, DT = 1000 / log.TICK;
+  // area: the most pixels drawn, in millions. The memory it takes grows with it, and phones have little to spare.
+  const LEVELS = {
+    high: { area: 2.6, aa: 4, seg: 20, bloom: true, msaa: true, fps: 30 },
+    medium: { area: 1.2, aa: 2, seg: 16, bloom: true, msaa: true, fps: 30 },
+    light: { area: .7, aa: 1, seg: 12, bloom: false, msaa: false, fps: 20 },
+  }, ORDER = ['light', 'medium', 'high'];
+  const tv = /tizen|web0s|webos|smart-?tv|smarttv|bravia|aft[a-z]|crkey|googletv|viera|hbbtv|roku/i.test(navigator.userAgent) || navigator.deviceMemory <= 2;
+  const hand = /iphone|ipad|ipod|android/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  const set = Object.assign({ volume: .6, quality: 'auto', look: log.looks[0], delay: 0 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* private window: settings last for this visit */ } };
+  let auto = tv ? 'light' : hand ? 'medium' : 'high', cap = 'high', flat = false, canvas = $('fire'), R, fire, ctx, sound, muted = false, begun = false, lock = null, broken = false, checked = false;
+  const levelName = () => { const n = set.quality === 'auto' ? auto : LEVELS[set.quality] ? set.quality : 'high'; return ORDER[Math.min(ORDER.indexOf(n), ORDER.indexOf(cap))]; };
+  const level = () => LEVELS[levelName()], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---- building a scene */
+  const size = () => { const w = innerWidth || 640, h = innerHeight || 360, k = Math.min(devicePixelRatio || 1, Math.sqrt((flat ? .9 : level().area) * 1e6 / (w * h))); return [Math.max(64, w * k | 0), Math.max(64, h * k | 0)]; };
+  let made = null;
+  function renderer() {                                       // 3D if it works here, plain drawing if not
+    const L = level(); if (R && !R.dead && made === L && (R.kind === 'simple') === flat) return;
+    if (R) { try { if (!R.dead) R.destroy(); } catch (e) { /* its graphics are already gone */ } if (R.dead || flat || made.msaa !== L.msaa) newCanvas(); } R = null;
+    if (!flat) try { R = new Yule.Renderer(canvas, L); } catch (e) { flat = true; say('This browser can\'t draw the fire in 3D (' + e.message + '), so this is a simpler drawing of the same cubes.'); newCanvas(); }
+    if (flat) R = new Yule.FlatRenderer(canvas, L); Object.assign(R.opt, L); made = L;
+  }
+  function build(fresh) {
+    const tall = innerHeight > innerWidth;                    // a phone held upright, or a screen hung on its side
+    if (fresh || !fire || fire.tallView !== tall) fire = new log.Fire(Date.now().toString(36) + Math.random().toString(36).slice(2), { look: set.look === 'surprise' ? Math.random() * log.looks.length | 0 : Math.max(0, log.looks.indexOf(set.look)), quality: flat ? 'light' : levelName(), tall });
+    renderer(); fire.quality(flat ? 'light' : levelName()); checked = false; seen = null; same = 0;
+    const [w, h] = size(); canvas.width = w; canvas.height = h;
+    try { R.setScene(fire.scene(), w, h); for (const p of fire.fixed()) R.upload(p); } catch (e) { if (flat) throw e; return simpler(e.message); }
+    if (!R.ready) { $('build').hidden = false; $('build').style.setProperty('--p', 0); } quiet();
+  }
+  function newCanvas() { const x = R && R.gl && !R.dead && R.gl.getExtension('WEBGL_lose_context'), c = canvas.cloneNode(false); c.classList.remove('on'); canvas.replaceWith(c); canvas = c; wire(); if (x) x.loseContext(); } // hands the old picture's memory back at once
+  /* the 3D picture failed in a way that trying again won't cure: draw the same pieces the plain way */
+  function simpler(why) { console.warn('Yule: ' + why); if (flat) return fail(why); flat = true; say('The 3D picture failed on this device (' + why + '), so this is a simpler drawing of the same cubes.'); build(false); }
+  const fail = m => { broken = true; quiet(); $('build').hidden = true; $('card').hidden = true; $('bar').hidden = true; $('sorry').hidden = false; $('why').textContent = m; };
+  let sayT; function say(m, ms) { $('note').textContent = m; $('note').hidden = false; clearTimeout(sayT); sayT = setTimeout(() => { $('note').hidden = true; }, ms || 15000); }
+
+  /* ---- losing the graphics chip. Phones do this when memory runs short, and the picture freezes. The roar
+     stops with the picture, the page says what happened, and the fire is drawn again at a lighter setting. */
+  let losses = 0, saving = null;
+  function lost(why) {
+    if (saving || flat || broken) return; const away = document.visibilityState !== 'visible'; if (!away) losses++; if (R) { R.dead = true; R.ready = false; } quiet();
+    if (!away) cap = ORDER[Math.max(0, ORDER.indexOf(levelName()) - 1)];
+    if (!away) say(why + (losses > 2 ? ' It kept happening, so this is a simpler drawing of the same cubes.' : ' Lighting it again with a lighter picture.')); if (losses > 2) flat = true;
+    const again = () => { if (document.visibilityState !== 'visible') { saving = setTimeout(again, 700); return; } saving = null; try { build(false); } catch (e) { fail(e.message); } };
+    saving = setTimeout(again, 700);
+  }
+  function wire() {
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (e.target === canvas) lost('The picture stopped because this device ran short of graphics memory.'); });
+  }
+  const quiet = () => { if (sound) sound.hush(document.visibilityState !== 'visible' || broken || stalled || !R || !R.ready); };
+
+  /* ---- the clock
+     Pictures change 15 times a second. The next one is worked out early, its sounds are booked on the
+     speaker's own clock for the moment it will be seen, and only then is it shown. */
+  let alive = 0, stalled = false, due = 0, ready = false, last = 0, lastDraw = 0, slow = 0, since = 0, sinceN = 0, prevLevel = .5, seen = null, same = 0, looks = 0, fps = 0;
+  function heardAt(ms) {                                      // page time -> speaker time, allowing for output delay
+    let s = null; try { s = ctx.getOutputTimestamp && ctx.getOutputTimestamp(); } catch (e) { /* older browser */ }
+    if (s && s.performanceTime > 0 && s.contextTime > 0 && Math.abs(s.contextTime - ctx.currentTime) < 1 && Math.abs(s.performanceTime - performance.now()) < 1000) return s.contextTime + (ms - s.performanceTime) / 1000;
+    return ctx.currentTime + (ms - performance.now()) / 1000 - (ctx.outputLatency || ctx.baseLatency || 0);
+  }
+  function prepare() {                                        // work out the next picture and book its sounds
+    const ev = fire.tick(); ready = true;
+    if (sound && !muted && ctx.state === 'running') {
+      for (const e of ev) sound.hit(e, heardAt(due + (e.tick - fire.n) * DT + set.delay));               // the sound chain itself adds about 7 ms, which covers the screen lighting up
+      sound.bed(fire.level, fire.level - prevLevel, heardAt(due + set.delay));
+    } prevLevel = fire.level;
+  }
+  function loop(now) {
+    requestAnimationFrame(loop); alive = performance.now(); if (stalled) { stalled = false; quiet(); } if (broken || saving) return;
+    try {
+      if (R.kind === '3D' && R.gl.isContextLost()) return lost('The picture stopped because this device took its graphics away.');
+      if (!R.ready) {
+        const p = R.bakeStep(begun ? 24 : 12); $('build').style.setProperty('--p', p); if (!R.ready) return;
+      }
+      if (!checked) {                                         // first picture of a new scene
+        for (const p of fire.dynamic()) R.upload(p); R.check(fire.frame(now / 1000, 1)); checked = true; $('build').hidden = true; canvas.classList.add('on'); if (!begun && !$('card').classList.contains('on')) { $('card').classList.add('on'); $('loud').focus(); } // only now can it be started
+        due = now + 60; ready = false; last = lastDraw = since = now; sinceN = slow = 0; quiet(); return;
+      }
+      const wait = 1000 / level().fps - 5, moving = begun || !still; if (now - lastDraw < wait && !(moving && ready && now + 8 >= due)) { if (!R.fine) R.bakeStep(4); return; }
+      if (now - due > 600) { due = now + 30; ready = false; }  // the page was asleep: carry on from here, never race to catch up
+      let fresh = false; if (moving) { if (!ready) prepare(); if (now + 8 >= due) { fresh = true; ready = false; due += DT; } }
+      if (fresh) for (const p of fire.dynamic()) R.upload(p);
+      if (fresh || R.kind === '3D') { R.frame(fire.frame(now / 1000, Math.min(.2, (now - last) / 1000))); last = now; } lastDraw = now;
+      /* Look at the screen itself now and then: if the picture is the same over and over while pieces should
+         be moving, the drawing has failed without saying so. */
+      if (fresh && ++looks % (looks < 60 || same ? 6 : 60) === 0) { const v = R.sample(); same = v === seen || R.dark ? same + 1 : 0; seen = v; if (same > 3) { same = 0; return simpler(R.dark ? 'the picture went blank' : 'the picture was not changing'); } }
+      if (moving && !ready) prepare();                         // use the spare time now, for the picture after this one
+      if (!R.fine) { R.bakeStep(4); since = now; sinceN = 0; return; }  // finer light, worked out while the fire burns
+      sinceN++; if (now - since > 5000) {
+        fps = sinceN * 1000 / (now - since); since = now; sinceN = 0; details();
+        slow = !flat && fps < level().fps * .72 && document.visibilityState === 'visible' ? slow + 1 : 0;
+        if (slow >= 2 && set.quality === 'auto' && levelName() !== 'light') { slow = 0; auto = ORDER[ORDER.indexOf(levelName()) - 1]; build(false); }
+      }
+    } catch (e) { console.error(e); if (R && R.kind === '3D' && R.gl.isContextLost()) lost('The picture stopped because this device took its graphics away.'); else try { simpler(e.message); } catch (x) { fail(x.message); } }
+  }
+  // the crackle belongs to the picture: if the browser stops drawing, it goes quiet too
+  setInterval(() => { if (begun && !stalled && !broken && document.visibilityState === 'visible' && performance.now() - alive > 2500) { stalled = true; quiet(); say('This browser has paused the picture. Tap the screen, or open the page on its own.'); } }, 1000);
+  const details = () => { $('about').textContent = 'Picture: ' + (R ? R.about : 'none') + ', ' + levelName() + (fps ? ', ' + Math.round(fps) + ' a second' : '') + (losses ? ', restarted ' + losses + ' times' : ''); };
+
+  /* ---- starting, sound, sleep */
+  async function awake() { try { if (navigator.wakeLock && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen'); } catch (e) { lock = null; } $('sleep').hidden = !!lock; }
+  function audio() {
+    if (ctx) return; const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    ctx = new A({ latencyHint: 'interactive' }); sound = new Yule.FireSound(ctx, fire.seed, level() === LEVELS.light); if (ctx.resume) ctx.resume();
+  }
+  function full() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (f) try { const p = f.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed here: it still fills the window */ } }
+  function start(loud) {
+    if (begun || broken || !checked) return; begun = true; muted = !loud; if (loud) { audio(); if (sound) sound.volume(set.volume, 2.5); }
+    awake(); $('card').hidden = true; label(); $('bar').hidden = false; details(); show(); $('fullb').focus(); quiet();
+  }
+  function mute(m) { muted = m; if (!m) { audio(); if (ctx && ctx.resume) ctx.resume(); } if (sound) sound.volume(m ? 0 : set.volume); label(); }
+  const label = () => { $('mute').textContent = muted ? 'Turn sound on' : 'Turn sound off'; $('vol').value = Math.round(set.volume * 100); $('delay').value = set.delay; $('delayv').textContent = set.delay ? (set.delay > 0 ? '+' : '−') + Math.abs(set.delay) + ' ms' : 'even'; $('quality').value = set.quality; $('look').value = set.look; };
+
+  /* ---- controls appear on any movement or key and leave by themselves */
+  let timer, away = false; const visible = () => $('bar').classList.contains('on');
+  function hide() { clearTimeout(timer); $('bar').classList.remove('on'); document.body.classList.add('quiet'); if ($('bar').contains(document.activeElement)) canvas.focus(); }
+  function show() { if (!begun || away) return; $('bar').classList.add('on'); document.body.classList.remove('quiet'); clearTimeout(timer); timer = setTimeout(hide, 5000); }
+  let px = -1, py = -1; addEventListener('pointermove', e => { if (Math.abs(e.clientX - px) + Math.abs(e.clientY - py) > 3) { px = e.clientX; py = e.clientY; show(); } });
+  addEventListener('pointerdown', show);
+  addEventListener('keydown', e => {
+    const k = e.key, field = /^(SELECT|INPUT)$/.test(e.target.tagName);
+    if (!begun) { const b = [$('loud'), $('soft')], i = b.indexOf(document.activeElement); if (/^Arrow/.test(k)) { b[i === 0 ? 1 : 0].focus(); e.preventDefault(); } else if (k === 'Enter' && i < 0) start(true); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((k === 'h' || k === 'H') && !e.repeat) { away = !away; if (away) { hide(); say('Controls hidden. Press H to bring them back.', 3000); } else { $('note').hidden = true; show(); } return; }  // H keeps the controls away until H is pressed again
+    if (k === 'm' || k === 'M') { mute(!muted); show(); } else if (k === 'f' || k === 'F') full(); else if (k === 'n' || k === 'N') build(true);
+    else if (!visible()) { if (away && !/^Arrow(Up|Down)$/.test(k)) return; if (k === 'Escape' || k === 'Tab' && !show()) return; if (k === 'ArrowUp' || k === 'ArrowDown') { set.volume = Math.max(0, Math.min(1, set.volume + (k === 'ArrowUp' ? .05 : -.05))); if (sound && !muted) sound.volume(set.volume); save(); label(); } show(); if (!away && /^(Enter| |Arrow)/.test(k)) { $('mute').focus(); e.preventDefault(); } }
+    else { show(); if (k === 'Escape' || k === 'GoBack') hide(); else if (/^Arrow(Left|Right)$/.test(k) && e.target.type !== 'range') { const c = [...$('bar').querySelectorAll('button,input,select')], i = c.indexOf(document.activeElement); c[(i + (k === 'ArrowRight' ? 1 : c.length - 1)) % c.length].focus(); e.preventDefault(); } else if (field) return; }
+  });
+  $('loud').onclick = () => start(true); $('soft').onclick = () => start(false); $('mute').onclick = () => mute(!muted); $('fullb').onclick = full; $('fresh').onclick = () => build(true);
+  $('vol').oninput = e => { set.volume = e.target.value / 100; if (muted && begun) mute(false); else if (sound) sound.volume(set.volume); save(); show(); };
+  $('delay').oninput = e => { set.delay = +e.target.value; save(); label(); show(); };
+  $('quality').onchange = e => { set.quality = e.target.value; cap = 'high'; losses = 0; flat = false; save(); slow = 0; build(false); };
+  $('look').onchange = e => { set.look = e.target.value; save(); build(true); };
+  document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; quiet(); if (on) { ready = false; due = performance.now() + 60; if (begun) awake(); if (ctx && ctx.state !== 'running' && ctx.resume) ctx.resume(); } });
+  // A change of size only stretches or crops the picture at first. It is drawn afresh once the window has settled
+  // into a different shape, so a phone's sliding toolbars can't keep starting it over.
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (broken || saving) return; const [w, h] = size(), a = w / h, b = canvas.width / canvas.height; if (Math.abs(a / b - 1) > .12 || w > canvas.width * 1.25) build(false); }, 700); });
+  for (const l of log.looks) { const o = document.createElement('option'); o.value = o.textContent = l; $('look').append(o); }
+  wire(); try { label(); build(true); } catch (e) { fail(e.message); }
+  requestAnimationFrame(loop);
+  Yule.now = { get fire() { return fire; }, get renderer() { return R; }, get sound() { return sound; }, get quality() { return levelName(); }, lost, set, start };   // for looking inside from the console
+};
+</script>
+<script>Yule.play(Yule.logs.linkingCubeFire);</script>
+</body>
+</html>
